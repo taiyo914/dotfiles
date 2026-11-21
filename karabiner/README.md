@@ -72,6 +72,7 @@ Karabiner-Elements は、あるルールが出したキーをほかのルール�
 | `apple-keyboards-fn-to-option` | fn（地球儀）キー → 右 Option |
 | `apple-keyboards-ctrl-tap-to-esc` | 左 Ctrl タップ → Esc |
 | `apple-keyboards-tab-hold-to-option` | Tab ホールド → 左 Option |
+| `apple-keyboards-eisuu-hold-to-command` | 英数ホールド → 左 Command |
 | `chrome-split-view` | Chrome で `Cmd+D` → 分割ビュー |
 | `chrome-img-width` | Chrome で `Cmd+Ctrl+I` → `<img>` の width を 800 に |
 | `chrome-arrow-tab-switch` | Chrome で `Cmd+↓` / `Cmd+↑` → 次 / 前のタブ |
@@ -349,3 +350,11 @@ JIS の `M` のキーは、`macbook-keyboard-custom-us-layout` の JIS の `:` �
 Magic Keyboard の右 Shift をタップすると `/` を入力する。200 ms 以上長押しするか、ほかのキーと一緒に押すと右 Shift になる。`magic-keyboard-wide-layout` で右 Shift の位置に `/` を置いたため。
 
 左 Shift を押しながらタップすると `?` になる。
+
+### 3-22. `apple-keyboards-eisuu-hold-to-command`
+
+英数キーをタップすると英数に切り替える。200 ms 以上長押しするか、ほかのキーと一緒に押すと左 Command になる。
+
+hold-preferredで、200 ms 以内でも他のキーと組み合わさったときは Command にする。
+
+内蔵キーボードと Magic Keyboard のみ適用。

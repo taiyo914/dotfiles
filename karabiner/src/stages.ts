@@ -1,5 +1,6 @@
 import type { Stage } from './pipe.ts'
 import appleKeyboardsCtrlTapToEsc from './rules/apple-keyboards-ctrl-tap-to-esc.ts'
+import appleKeyboardsEisuuHoldToCommand from './rules/apple-keyboards-eisuu-hold-to-command.ts'
 import appleKeyboardsFnToOption from './rules/apple-keyboards-fn-to-option.ts'
 import appleKeyboardsKanaSymbolLayer from './rules/apple-keyboards-kana-symbol-layer.ts'
 import appleKeyboardsTabHoldToOption from './rules/apple-keyboards-tab-hold-to-option.ts'
@@ -33,6 +34,7 @@ export const stages: Stage[] = [
     appleKeyboardsFnToOption,
     appleKeyboardsCtrlTapToEsc,
     appleKeyboardsTabHoldToOption,
+    appleKeyboardsEisuuHoldToCommand,
     magicKeyboardSlashHoldToShift,
     chromeImgWidth,
   ],
