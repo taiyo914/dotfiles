@@ -77,7 +77,9 @@ Karabiner-Elements は、あるルールが出したキーをほかのルール�
 | `chrome-arrow-tab-switch` | Chrome で `Cmd+↓` / `Cmd+↑` → 次 / 前のタブ |
 | `chrome-zoom-in` | Chrome で `Cmd+Shift+-` → 拡大 |
 | `chrome-new-tab-in-group` | Chrome で `Cmd+T` / `Cmd+Ctrl+T` → タブグループの中 / 外に新しいタブ |
-| `apple-keyboards-custom-us-layout` | 内蔵と Magic Keyboard の JIS キーボードを、少し手を加えた US 配列として使う |
+| `macbook-keyboard-custom-us-layout` | 内蔵の JIS キーボードを、少し手を加えた US 配列として使う |
+| `magic-keyboard-wide-layout` | Magic Keyboard を、右手のアルファベットを 2 つ右にずらした US 配列として使う |
+| `magic-keyboard-slash-hold-to-shift` | Magic Keyboard の右 Shift をタップで `/`、ホールドで右 Shift |
 | `slack-disable-esc` | Slack で Esc を無効にする |
 | `slack-arrow-channel-switch` | Slack で `Cmd+↓` / `Cmd+↑` → 次 / 前のチャンネル。Shift も押すと未読のチャンネルだけ |
 | `shift-backspace-to-delete` | `Shift+Backspace` → Delete forward |
@@ -89,7 +91,7 @@ Karabiner-Elements は、あるルールが出したキーをほかのルール�
 
 前提として、外付けキーボードとの互換性を保つために、**仮想キーボードは ANSI（US 配列）にしている。** 
 
-内蔵キーボードと Magic Keyboard は JIS 配列だが、印字どおりの記号には直さず、US 配列として使っている（`apple-keyboards-custom-us-layout`）。
+内蔵キーボードと Magic Keyboard は JIS 配列だが、印字どおりの記号には直さず、US 配列として使っている。内蔵キーボードは `macbook-keyboard-custom-us-layout`、Magic Keyboard は右手のアルファベットを 2 つ右にずらした `magic-keyboard-wide-layout` を使う。
 
 `apple-keyboards-` で始まるルールは、内蔵キーボードと Magic Keyboard with Touch ID（Vendor ID 1452 / Product ID 666）に適用する。`macbook-keyboard-` で始まるルールは内蔵キーボードだけ、`magic-keyboard-` で始まるルールは Magic Keyboard だけに適用する。
 
@@ -111,7 +113,9 @@ Space を押しながら左手のキーを押すとカーソル移動や削除�
 | Space + `H` / `J` / `K` / `L` / L の右のキー | `0` / `1` / `2` / `3` / `4`                 |
 | Space + `Y` / `U` / `I` / `O` / `P` | `5` / `6` / `7` / `8` / `9`                 |
 
-L の右のキーは、内蔵キーボードと Magic Keyboard では `-` が出るキー（JIS の印字は `;`）。
+L の右のキーは、内蔵キーボードでは `-` が出るキー（JIS の印字は `;`）。
+
+Magic Keyboard では、右手のキーを `magic-keyboard-wide-layout` に合わせて 2 つ右にずらす。たとえば `0` は `H` が出るキー（JIS の印字は `K`）、`4` は `-` が出るキー（JIS の印字は `]`）になる。
 
 数字は下の段のルールにも渡るので、Space と一緒に Shift を押すと、Shift と数字を押したときの記号になる。たとえば Space + Shift + `K` を押すと `@` になる。
 
@@ -119,7 +123,7 @@ L の右のキーは、内蔵キーボードと Magic Keyboard では `-` が出
 
 日本語の入力途中かどうかは、`ime-composing` が記録する変数 `ime_composing` で判断している。Space を単独で押したときは、この変数が 0 のときだけ英数に切り替える。
 
-Space を押している間に、レイヤーのキー以外のキーを押したときは、そのキーをそのまま出す。そのキーは下の段のルールにも渡るので、たとえば Space を押しながら内蔵キーボードの `]` のキーを押しても、`apple-keyboards-custom-us-layout` によって `` ` `` になる。
+Space を押している間に、レイヤーのキー以外のキーを押したときは、そのキーをそのまま出す。そのキーは下の段のルールにも渡るので、たとえば Space を押しながら内蔵キーボードの `]` のキーを押しても、`macbook-keyboard-custom-us-layout` によって `` ` `` になる。
 
 ### 3-2. `apple-keyboards-fn-to-option`
 
@@ -158,9 +162,9 @@ Chrome の分割ビューを `Cmd+D` で開く。Chrome でのみ適用。
 
 `<img>` タグを含む文章を選択して `Cmd+Ctrl+I` を押すと、選択した文章の中の `<img>` タグの width を 800 にし、height を消す。GitHub に貼った画像の大きさをそろえるために使う。Chrome でのみ適用。
 
-### 3-7. `apple-keyboards-custom-us-layout`
+### 3-7. `macbook-keyboard-custom-us-layout`
 
-内蔵キーボードと JIS の Magic Keyboard with Touch ID（Vendor ID 1452 / Product ID 666）を、印字を直さずに US 配列として使う。US 配列から少しだけ手を加えている。
+内蔵キーボードを、印字を直さずに US 配列として使う。US 配列から少しだけ手を加えている。
 
 次のキーだけを変えて、ほかは US 配列の同じ位置のキーのままにする。修飾キーと一緒に押しても同じように変わる。
 
@@ -262,7 +266,7 @@ Chrome で `Cmd+Shift+-` を押すと、ページを拡大する（Chrome の拡
 | `Cmd+-` | 縮小（Chrome にもともとあるショートカット） |
 | `Cmd+Shift+-` | 拡大 |
 
-内蔵キーボードと Magic Keyboard では、JIS の印字が `;` のキーが `-` になる（`apple-keyboards-custom-us-layout`）。
+内蔵キーボードでは JIS の印字が `;` のキー（`macbook-keyboard-custom-us-layout`）、Magic Keyboard では JIS の印字が `]` のキー（`magic-keyboard-wide-layout`）が `-` になる。
 
 注意: Chrome で `Cmd+Shift+-` を押したときの本来の動きは使えなくなる。
 
@@ -299,7 +303,9 @@ Esc を押すと `ime_composing` を 0 に戻すので、続けてもう一度 E
 
 かなキーを単独でタップすると、かなに切り替える。
 
-記号は下の段の `apple-keyboards-custom-us-layout` を通るので、キーを入れ替えたあとに表のとおりの記号になるキーを出している。`C` で出す `:` / `;` も、`apple-keyboards-custom-us-layout` の JIS の `:` のキーと同じ動きになる。
+記号は下の段の `macbook-keyboard-custom-us-layout` と `magic-keyboard-wide-layout` を通るので、キーを入れ替えたあとに表のとおりの記号になるキーを出している。`C` で出す `:` / `;` も、下の段で `;` / `:` を出すキーと同じ動きになる。
+
+Magic Keyboard では、右手のキー（`U` `I` `P` `H` `J` `K` `N` `M`）を `magic-keyboard-wide-layout` に合わせて 2 つ右にずらす。表の文字は、そのキーを押したときに出るアルファベットのまま読めばよい。
 
 注意: かなキーを押してから 0.125 秒以内にほかのキーを押すと、文章を速く打っているとみなして、かなとそのキーを順番に入力する（`space-layer` と同じ）。
 
@@ -317,3 +323,29 @@ Slack でサイドバーのチャンネルや DM を `Cmd+↓` / `Cmd+↑` で�
 Space レイヤーの `Cmd+Space+D` / `Cmd+Space+E` でも同じようにチャンネルを移る。`space-layer` が出した `Cmd+↓` / `Cmd+↑` がこのルールに渡るため。
 
 注意: Slack のメッセージ入力欄での本来の `Cmd+↓` / `Cmd+↑`（文章の末尾 / 先頭にカーソルを移す）と、`Cmd+Shift+↓` / `Cmd+Shift+↑`（末尾 / 先頭まで選択する）は使えなくなる。
+
+### 3-20. `magic-keyboard-wide-layout`
+
+Magic Keyboard with Touch ID（Vendor ID 1452 / Product ID 666）を、右手が担当するアルファベットを 2 つ右のキーに移した US 配列として使う。左右の手の間が広がるので、肩を広げたまま打てる。修飾キーと一緒に押しても同じように変わる。
+
+| JIS の印字 | 数字の段 |
+| - | - |
+| `-` / `^` / `¥` | `=` / なし / なし |
+
+| 段 | JIS の印字 → 入力されるキー |
+| - | - |
+| Q の段 | `Y` → `'`、`U` → `` ` ``、`I` → `Y`、`O` → `U`、`P` → `I`、`@` → `O`、`[` → `P` |
+| A の段 | `H` → `[`、`J` → `]`、`K` → `H`、`L` → `J`、`;` → `K`、`:` → `L`、`]` → `-` |
+| Z の段 | `N` → `\`、`M` → `;`、`,` → `N`、`.` → `M`、`/` → `,`、`_` → `.`、右 Shift → `/`（`magic-keyboard-slash-hold-to-shift`） |
+
+表のキーはどれも、Shift と一緒に押すと US 配列で Shift と一緒に押したときの文字になる（たとえば `'` のキーは `"`）。`^` と `¥` のキーは何も入力しない。
+
+JIS の `M` のキーは、`macbook-keyboard-custom-us-layout` の JIS の `:` のキーと同じように、文字を打つときだけ `:` を先にする（単独で `:`、Shift と一緒で `;`）。
+
+`space-layer` と `apple-keyboards-kana-symbol-layer` の右手のキーも、この配列に合わせて 2 つ右にずらしている。
+
+### 3-21. `magic-keyboard-slash-hold-to-shift`
+
+Magic Keyboard の右 Shift をタップすると `/` を入力する。200 ms 以上長押しするか、ほかのキーと一緒に押すと右 Shift になる。`magic-keyboard-wide-layout` で右 Shift の位置に `/` を置いたため。
+
+左 Shift を押しながらタップすると `?` になる。

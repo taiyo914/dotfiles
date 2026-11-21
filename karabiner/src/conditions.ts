@@ -3,6 +3,9 @@ import { ifApp, ifDevice } from 'karabiner.ts'
 // 内蔵キーボードと Magic Keyboard with Touch ID（Vendor ID 1452 / Product ID 666）のときだけ動かす
 export const ifAppleKeyboards = ifDevice([{ is_built_in_keyboard: true }, { vendor_id: 1452, product_id: 666 }])
 
+// 内蔵キーボードと Magic Keyboard 以外のキーボードのときだけ動かす
+export const ifOtherKeyboards = ifAppleKeyboards.unless()
+
 // MacBook の内蔵キーボードのときだけ動かす
 export const ifMacbookKeyboard = ifDevice({ is_built_in_keyboard: true })
 

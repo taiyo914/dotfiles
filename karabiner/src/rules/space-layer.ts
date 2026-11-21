@@ -1,6 +1,5 @@
-import { ifExpression, ifVar, map, rule, toKey, type ToEvent } from 'karabiner.ts'
-import { ifAppleKeyboards } from '../conditions.ts'
-import { beforeCustomUsLayout } from './apple-keyboards-custom-us-layout.ts'
+import { ifExpression, ifVar, map, rule, toKey, type FromKeyCode, type ToEvent } from 'karabiner.ts'
+import { macbookLayout, magicKeyboardLayout, otherKeyboardsLayout } from '../keyboard-layouts.ts'
 import { unlessImeComposing } from './ime-composing.ts'
 
 const layerActive = 'space_layer'
@@ -24,7 +23,7 @@ const layerKeys = {
   j: toKey('1'),
   k: toKey('2'),
   l: toKey('3'),
-  // L の右のキー。物理キーを受け取る段なので、印字や入れ替えに関係なく semicolon として届く
+  // US 配列で L の右にあるキー。キーボードごとの物理キーは keyboard-layouts.ts の physicalKey で決まる
   semicolon: toKey('4'),
   y: toKey('5'),
   u: toKey('6'),
@@ -60,15 +59,14 @@ export default rule('space-layer').manipulators([
     .to([...tapEvents, setVar(layerActive, 0), setVar(layerUsed, 1), { from_event: true }])
     .condition(ifVar(layerActive, 1), ifExpression(`system.now.milliseconds - ${pressedAt} < 125`)),
 
-  // 内蔵と Magic Keyboard では、キーを入れ替える下の段のルールを通ったあとに表のとおりのキーになるキーを出す
-  ...Object.entries(layerKeys).flatMap(([key, event]) => [
-    map(key as 'e', null, 'any')
-      .to([setVar(layerUsed, 1), beforeCustomUsLayout(event)])
-      .condition(ifVar(layerActive, 1), ifAppleKeyboards),
-    map(key as 'e', null, 'any')
-      .to([setVar(layerUsed, 1), event])
-      .condition(ifVar(layerActive, 1)),
-  ]),
+  // キーボードごとに、右手を置く位置のキーで受けて、キーを入れ替える下の段のルールを通ったあとに表のとおりのキーになるキーを出す
+  ...[magicKeyboardLayout, macbookLayout, otherKeyboardsLayout].flatMap((layout) =>
+    Object.entries(layerKeys).map(([key, event]) =>
+      map(layout.physicalKey(key as FromKeyCode), null, 'any')
+        .to([setVar(layerUsed, 1), layout.beforeLayout(event)])
+        .condition(ifVar(layerActive, 1), layout.condition),
+    ),
+  ),
 
   map({ any: 'key_code', modifiers: { optional: ['any'] } })
     .to([setVar(layerUsed, 1), { from_event: true }])

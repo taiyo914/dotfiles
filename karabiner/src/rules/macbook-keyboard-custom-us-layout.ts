@@ -1,5 +1,5 @@
 import { map, rule, type FromKeyCode, type ToEvent, type ToKeyCode } from 'karabiner.ts'
-import { ifAppleKeyboards } from '../conditions.ts'
+import { ifMacbookKeyboard } from '../conditions.ts'
 
 // JIS キーボードのキーを、US 配列のどのキーとして扱うか。ここに書いていないキーは US 配列の同じ位置のキーのまま
 const keys: Array<[FromKeyCode, ToKeyCode]> = [
@@ -21,13 +21,13 @@ const colonFirst = [
   map('quote', 'shift', 'caps_lock').to('semicolon'),
 ]
 
-// 内蔵と Magic Keyboard の JIS キーボードを、少し手を加えた US 配列として使う
-export default rule('apple-keyboards-custom-us-layout', ifAppleKeyboards).manipulators([
+// 内蔵の JIS キーボードを、少し手を加えた US 配列として使う
+export default rule('macbook-keyboard-custom-us-layout', ifMacbookKeyboard).manipulators([
   ...colonFirst,
   ...keys.map(([from, to]) => map(from, null, 'any').to(to)),
 ])
 
-// このルールを通ったあとに event のキーになるように、内蔵と Magic Keyboard から届く JIS のキーに置き換える
+// このルールを通ったあとに event のキーになるように、内蔵キーボードから届く JIS のキーに置き換える
 // 1 段目のルールが出したキーもこのルールを通るため、1 段目で決まった文字を出したいときに使う
 export function beforeCustomUsLayout(event: ToEvent): ToEvent {
   if (!('key_code' in event)) return event

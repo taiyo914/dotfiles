@@ -1,6 +1,6 @@
-import { ifExpression, ifVar, map, rule, toKey, type ToEvent } from 'karabiner.ts'
+import { ifExpression, ifVar, map, rule, toKey, type FromKeyCode, type ToEvent } from 'karabiner.ts'
 import { ifAppleKeyboards } from '../conditions.ts'
-import { beforeCustomUsLayout } from './apple-keyboards-custom-us-layout.ts'
+import { macbookLayout, magicKeyboardLayout } from '../keyboard-layouts.ts'
 
 const layerActive = 'kana_layer'
 const layerUsed = 'kana_used'
@@ -24,7 +24,7 @@ const layerKeys: Record<string, ToEvent> = {
   j: toKey('open_bracket'), // [
   k: toKey('close_bracket'), // ]
   x: toKey('1', 'left_shift'), // !
-  // : / ; のキー。Shift なしで : になるのは、下の段の apple-keyboards-custom-us-layout が「単独なら :、Shift と一緒なら ;」にするため
+  // : / ; のキー。Shift なしで : になるのは、下の段の macbook-keyboard-custom-us-layout と magic-keyboard-wide-layout が「単独なら :、Shift と一緒なら ;」にするため
   c: toKey('semicolon'),
   v: toKey('backslash', 'left_shift'), // |
   b: toKey('backslash'), // \
@@ -49,10 +49,12 @@ export default rule('apple-keyboards-kana-symbol-layer', ifAppleKeyboards).manip
     .to([tapEvent, setVar(layerActive, 0), setVar(layerUsed, 1), { from_event: true }])
     .condition(ifVar(layerActive, 1), ifExpression(`system.now.milliseconds - ${pressedAt} < 125`)),
 
-  ...Object.entries(layerKeys).map(([key, event]) =>
-    map(key as 'q', null, 'any')
-      .to([setVar(layerUsed, 1), beforeCustomUsLayout(event)])
-      .condition(ifVar(layerActive, 1)),
+  ...[magicKeyboardLayout, macbookLayout].flatMap((layout) =>
+    Object.entries(layerKeys).map(([key, event]) =>
+      map(layout.physicalKey(key as FromKeyCode), null, 'any')
+        .to([setVar(layerUsed, 1), layout.beforeLayout(event)])
+        .condition(ifVar(layerActive, 1), layout.condition),
+    ),
   ),
 
   map({ any: 'key_code', modifiers: { optional: ['any'] } })

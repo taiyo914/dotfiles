@@ -1,6 +1,5 @@
 import type { Stage } from './pipe.ts'
 import appleKeyboardsCtrlTapToEsc from './rules/apple-keyboards-ctrl-tap-to-esc.ts'
-import appleKeyboardsCustomUsLayout from './rules/apple-keyboards-custom-us-layout.ts'
 import appleKeyboardsFnToOption from './rules/apple-keyboards-fn-to-option.ts'
 import appleKeyboardsKanaSymbolLayer from './rules/apple-keyboards-kana-symbol-layer.ts'
 import appleKeyboardsTabHoldToOption from './rules/apple-keyboards-tab-hold-to-option.ts'
@@ -13,7 +12,10 @@ import ctrlEmacs from './rules/ctrl-emacs.ts'
 import imeComposing from './rules/ime-composing.ts'
 import imeDisableEsc from './rules/ime-disable-esc.ts'
 import macbookKeyboardDisabled from './rules/macbook-keyboard-disabled.ts'
+import macbookKeyboardCustomUsLayout from './rules/macbook-keyboard-custom-us-layout.ts'
 import magicKeyboardDisabled from './rules/magic-keyboard-disabled.ts'
+import magicKeyboardSlashHoldToShift from './rules/magic-keyboard-slash-hold-to-shift.ts'
+import magicKeyboardWideLayout from './rules/magic-keyboard-wide-layout.ts'
 import shiftBackspaceToDelete from './rules/shift-backspace-to-delete.ts'
 import slackArrowChannelSwitch from './rules/slack-arrow-channel-switch.ts'
 import slackDisableEsc from './rules/slack-disable-esc.ts'
@@ -31,9 +33,10 @@ export const stages: Stage[] = [
     appleKeyboardsFnToOption,
     appleKeyboardsCtrlTapToEsc,
     appleKeyboardsTabHoldToOption,
+    magicKeyboardSlashHoldToShift,
     chromeImgWidth,
   ],
-  appleKeyboardsCustomUsLayout,
+  [macbookKeyboardCustomUsLayout, magicKeyboardWideLayout],
   [ctrlEmacs, shiftBackspaceToDelete],
   [chromeArrowTabSwitch, chromeSplitView, chromeZoomIn, chromeNewTabInGroup, slackArrowChannelSwitch],
   [slackDisableEsc, imeDisableEsc],
