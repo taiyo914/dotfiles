@@ -1,10 +1,11 @@
 // herdr のサイドバーに、エージェントの状態ごとに違うアイコンを出す。
 //
 // herdr のプラグインはサイドバーに直接文字を書けない。そのため、このスクリプトが
-// 各ペインとスペースに「$icon_working」などのトークンとして「アイコン ワークスペース名」の文字を送り、
+// 各ペインとスペースに「$icon_working」などのトークンとして「アイコン 名前」の文字を送り、
+// 名前は、エージェントのペインならエージェントが付けたターミナルの題名、スペースならワークスペース名にする。
 // config.toml のサイドバーの行の設定でそのトークンを表示する。
 // 今の状態のトークンだけに文字が入るので、config.toml で状態ごとに色を変えられる。
-// herdr は別々のトークンの間に必ず「 · 」を入れるので、アイコンとワークスペース名を1つのトークンにまとめている。
+// herdr は別々のトークンの間に必ず「 · 」を入れるので、アイコンと名前を1つのトークンにまとめている。
 //
 // Node.js に最初から入っている機能だけを使うので、npm install はいらない。
 // herdr-icons (https://github.com/dzhiganov/herdr-icons) の minimal セットを参考にした。
@@ -170,7 +171,7 @@ async function currentTargets() {
       kind: "pane",
       id: agent.pane_id,
       state: shownState(agent),
-      label: labels.get(agent.workspace_id) ?? "",
+      label: agent.terminal_title_stripped || labels.get(agent.workspace_id) || "",
       extras: { [PROJECT_TOKEN]: projectName(agent.foreground_cwd ?? agent.cwd) },
     });
   }
@@ -367,7 +368,7 @@ async function main() {
   const reporter = new IconReporter();
   let targets = new Map();
   let polledAt = 0;
-  let lastContact = Date.now();
+  let failuresInARow = 0;
   try {
     while (!stopping) {
       const now = Date.now();
@@ -377,11 +378,13 @@ async function main() {
           targets = await currentTargets();
         }
         await reporter.update(targets, now);
-        lastContact = now;
+        failuresInARow = 0;
       } catch {
         // herdr が再起動するとトークンが消えるので、つながり直したら全部送り直す
         reporter.forgetAll();
-        if (now - lastContact > GIVE_UP_MS) return;
+        // 最後に成功した時刻からの経過時間で判断しないのは、Mac のスリープ中の時間も数えてしまい、起きた直後の1回の失敗で止まってしまうため
+        failuresInARow++;
+        if (failuresInARow * POLL_MS > GIVE_UP_MS) return;
       }
       const interval = reporter.animating ? ANIMATION_TICK_MS : POLL_MS;
       await sleep(Math.max(0, interval - (Date.now() - now)));
