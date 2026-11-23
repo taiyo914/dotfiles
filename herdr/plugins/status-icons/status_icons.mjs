@@ -2,7 +2,9 @@
 //
 // herdr のプラグインはサイドバーに直接文字を書けない。そのため、このスクリプトが
 // 各ペインとスペースに「$icon_working」などのトークンとして「アイコン 名前」の文字を送り、
-// 名前は、エージェントのペインならエージェントが付けたターミナルの題名、スペースならワークスペース名にする。
+// 名前は、スペースならワークスペース名にする。エージェントのペインならペインの名前にし、
+// ペインに名前がなければエージェントが付けたターミナルの題名にする。
+// ペインの名前は claude/scripts/auto-title.sh が最初の質問から作って付ける。
 // config.toml のサイドバーの行の設定でそのトークンを表示する。
 // 今の状態のトークンだけに文字が入るので、config.toml で状態ごとに色を変えられる。
 // herdr は別々のトークンの間に必ず「 · 」を入れるので、アイコンと名前を1つのトークンにまとめている。
@@ -164,6 +166,7 @@ async function currentTargets() {
   ]);
   const workspaces = workspaceList.workspaces ?? [];
   const labels = new Map(workspaces.map((w) => [w.workspace_id, w.label ?? ""]));
+  const paneLabels = new Map((paneList.panes ?? []).map((p) => [p.pane_id, p.label ?? ""]));
   const dirs = workspaceDirs(agentList.agents ?? [], paneList.panes ?? []);
   const targets = new Map();
   for (const agent of agentList.agents ?? []) {
@@ -171,7 +174,11 @@ async function currentTargets() {
       kind: "pane",
       id: agent.pane_id,
       state: shownState(agent),
-      label: agent.terminal_title_stripped || labels.get(agent.workspace_id) || "",
+      label:
+        paneLabels.get(agent.pane_id) ||
+        agent.terminal_title_stripped ||
+        labels.get(agent.workspace_id) ||
+        "",
       extras: { [PROJECT_TOKEN]: projectName(agent.foreground_cwd ?? agent.cwd) },
     });
   }
