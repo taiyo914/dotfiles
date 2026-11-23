@@ -15,6 +15,7 @@ import imeDisableEsc from './rules/ime-disable-esc.ts'
 import macbookKeyboardDisabled from './rules/macbook-keyboard-disabled.ts'
 import macbookKeyboardCustomUsLayout from './rules/macbook-keyboard-custom-us-layout.ts'
 import magicKeyboardDisabled from './rules/magic-keyboard-disabled.ts'
+import magicKeyboardEisuuDisabled from './rules/magic-keyboard-eisuu-disabled.ts'
 import magicKeyboardRightCommandTapToEisuu from './rules/magic-keyboard-right-command-tap-to-eisuu.ts'
 import magicKeyboardSlashHoldToShift from './rules/magic-keyboard-slash-hold-to-shift.ts'
 import magicKeyboardWideLayout from './rules/magic-keyboard-wide-layout.ts'
@@ -30,6 +31,8 @@ export const stages: Stage[] = [
   [
     macbookKeyboardDisabled,
     magicKeyboardDisabled,
+    // Space やかなを押している間も英数キーを無効にするため、レイヤーのルールより上に置く
+    magicKeyboardEisuuDisabled,
     spaceLayer,
     appleKeyboardsKanaSymbolLayer,
     appleKeyboardsFnToOption,

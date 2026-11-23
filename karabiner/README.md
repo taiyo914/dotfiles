@@ -85,6 +85,7 @@ Karabiner-Elements は、あるルールが出したキーをほかのルール�
 | `magic-keyboard-wide-layout` | Magic Keyboard を、右手のアルファベットを 2 つ右にずらした US 配列として使う |
 | `magic-keyboard-slash-hold-to-shift` | Magic Keyboard の右 Shift をタップで `/`、ホールドで右 Shift |
 | `magic-keyboard-right-command-tap-to-eisuu` | Magic Keyboard の右 Command タップ → 英数 |
+| `magic-keyboard-eisuu-disabled` | Magic Keyboard の左の英数キーを無効化。右 Command で英数に切り替える練習用 |
 | `slack-disable-esc` | Slack で Esc を無効にする |
 | `slack-arrow-channel-switch` | Slack で `Cmd+↓` / `Cmd+↑` → 次 / 前のチャンネル。Shift も押すと未読のチャンネルだけ |
 | `shift-backspace-to-delete` | `Shift+Backspace` → Delete forward |
@@ -388,3 +389,11 @@ Magic Keyboard の右 Command をタップすると、英数に切り替える�
 `magic-keyboard-wide-layout` でかなキーと右 Command を入れ替えているので、実際に押すのは印字がかなのキー。印字が右 Command のキーはかなキーとして記号レイヤー（タップでかな）になる。英数とかなの切り替えが右手だけで済む。
 
 hold-preferredで、200 ms 以内でも他のキーと組み合わさったときは Command にする。
+
+### 3-24. `magic-keyboard-eisuu-disabled`
+
+Magic Keyboard の左の英数キーを無効にする。タップしても英数に切り替わらず、長押ししても左 Command にならない。英数への切り替えを、右 Command のタップ（`magic-keyboard-right-command-tap-to-eisuu`）だけで行う練習のため。
+
+Space やかなを押している間も無効にするため、`src/stages.ts` の 1 段目で `space-layer` より上に置く。
+
+普段は ON。やめたいときは Karabiner の画面で OFF にする。`npm run build` を実行すると ON に戻る。
