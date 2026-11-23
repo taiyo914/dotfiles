@@ -1,6 +1,6 @@
 import { ifExpression, ifVar, map, rule, toKey, type FromKeyCode, type ToEvent } from 'karabiner.ts'
 import { ifAppleKeyboards } from '../conditions.ts'
-import { macbookLayout, magicKeyboardLayout } from '../keyboard-layouts.ts'
+import { appleKeyboardLayouts } from '../keyboard-layouts.ts'
 
 const layerActive = 'kana_layer'
 const layerUsed = 'kana_used'
@@ -39,17 +39,23 @@ const setNow = (name: string): ToEvent => ({ set_variable: { name, expression: '
 const ifLayerUnused = { type: 'variable_if', name: layerUsed, value: 0 } as const
 
 // かなキー長押しで記号レイヤー、タップでかなにする
+// キーボードごとに、配列のルールでかなキーになる物理キーで受け、配列のルールを通ったあとにかなになるキーを出す
 export default rule('apple-keyboards-kana-symbol-layer', ifAppleKeyboards).manipulators([
-  map('japanese_kana', null, 'any')
-    .to([setVar(layerActive, 1), setVar(layerUsed, 0), setNow(pressedAt)])
-    .toAfterKeyUp([setVar(layerActive, 0), { ...tapEvent, conditions: [ifLayerUnused] }]),
+  ...appleKeyboardLayouts.map((layout) =>
+    map(layout.keyBeforeLayout('japanese_kana') as FromKeyCode, null, 'any')
+      .to([setVar(layerActive, 1), setVar(layerUsed, 0), setNow(pressedAt)])
+      .toAfterKeyUp([setVar(layerActive, 0), { ...layout.beforeLayout(tapEvent), conditions: [ifLayerUnused] }])
+      .condition(layout.condition),
+  ),
 
   // かなキーを押してから 0.125 秒以内にほかのキーを押したら、文章を速く打っているとみなして、かなとそのキーを順番に出す
-  map({ any: 'key_code', modifiers: { optional: ['any'] } })
-    .to([tapEvent, setVar(layerActive, 0), setVar(layerUsed, 1), { from_event: true }])
-    .condition(ifVar(layerActive, 1), ifExpression(`system.now.milliseconds - ${pressedAt} < 125`)),
+  ...appleKeyboardLayouts.map((layout) =>
+    map({ any: 'key_code', modifiers: { optional: ['any'] } })
+      .to([layout.beforeLayout(tapEvent), setVar(layerActive, 0), setVar(layerUsed, 1), { from_event: true }])
+      .condition(ifVar(layerActive, 1), ifExpression(`system.now.milliseconds - ${pressedAt} < 125`), layout.condition),
+  ),
 
-  ...[magicKeyboardLayout, macbookLayout].flatMap((layout) =>
+  ...appleKeyboardLayouts.flatMap((layout) =>
     Object.entries(layerKeys).map(([key, event]) =>
       map(layout.physicalKey(key as FromKeyCode), null, 'any')
         .to([setVar(layerUsed, 1), layout.beforeLayout(event)])

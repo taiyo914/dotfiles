@@ -15,6 +15,7 @@ import imeDisableEsc from './rules/ime-disable-esc.ts'
 import macbookKeyboardDisabled from './rules/macbook-keyboard-disabled.ts'
 import macbookKeyboardCustomUsLayout from './rules/macbook-keyboard-custom-us-layout.ts'
 import magicKeyboardDisabled from './rules/magic-keyboard-disabled.ts'
+import magicKeyboardRightCommandTapToEisuu from './rules/magic-keyboard-right-command-tap-to-eisuu.ts'
 import magicKeyboardSlashHoldToShift from './rules/magic-keyboard-slash-hold-to-shift.ts'
 import magicKeyboardWideLayout from './rules/magic-keyboard-wide-layout.ts'
 import shiftBackspaceToDelete from './rules/shift-backspace-to-delete.ts'
@@ -36,6 +37,7 @@ export const stages: Stage[] = [
     appleKeyboardsTabHoldToOption,
     appleKeyboardsEisuuHoldToCommand,
     magicKeyboardSlashHoldToShift,
+    magicKeyboardRightCommandTapToEisuu,
     chromeImgWidth,
   ],
   [macbookKeyboardCustomUsLayout, magicKeyboardWideLayout],

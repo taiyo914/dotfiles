@@ -1,8 +1,8 @@
-import { map, rule, type FromKeyCode, type ToEvent, type ToKeyCode } from 'karabiner.ts'
+import { map, rule, type FromKeyCode, type ToKeyCode } from 'karabiner.ts'
 import { ifMacbookKeyboard } from '../conditions.ts'
 
 // JIS キーボードのキーを、US 配列のどのキーとして扱うか。ここに書いていないキーは US 配列の同じ位置のキーのまま
-const keys: Array<[FromKeyCode, ToKeyCode]> = [
+export const customUsLayoutKeys: Array<[FromKeyCode, ToKeyCode]> = [
   // JIS の - のキーを ' / " にする。JIS の ^ のキーは US 配列と同じ = / + のまま
   ['hyphen', 'quote'],
   // JIS の ¥ のキーを \ / | にする
@@ -15,7 +15,7 @@ const keys: Array<[FromKeyCode, ToKeyCode]> = [
   ['quote', 'semicolon'],
 ]
 
-// JIS の : のキーで、単独なら :、Shift と一緒なら ; を入力する。Cmd などと一緒のときは上の keys のとおり ; のキーとして送り、ショートカットを変えない
+// JIS の : のキーで、単独なら :、Shift と一緒なら ; を入力する。Cmd などと一緒のときは上の customUsLayoutKeys のとおり ; のキーとして送り、ショートカットを変えない
 const colonFirst = [
   map('quote', null, 'caps_lock').to('semicolon', 'left_shift'),
   map('quote', 'shift', 'caps_lock').to('semicolon'),
@@ -24,13 +24,5 @@ const colonFirst = [
 // 内蔵の JIS キーボードを、少し手を加えた US 配列として使う
 export default rule('macbook-keyboard-custom-us-layout', ifMacbookKeyboard).manipulators([
   ...colonFirst,
-  ...keys.map(([from, to]) => map(from, null, 'any').to(to)),
+  ...customUsLayoutKeys.map(([from, to]) => map(from, null, 'any').to(to)),
 ])
-
-// このルールを通ったあとに event のキーになるように、内蔵キーボードから届く JIS のキーに置き換える
-// 1 段目のルールが出したキーもこのルールを通るため、1 段目で決まった文字を出したいときに使う
-export function beforeCustomUsLayout(event: ToEvent): ToEvent {
-  if (!('key_code' in event)) return event
-  const jisKey = keys.find(([, to]) => to === event.key_code)?.[0]
-  return jisKey ? { ...event, key_code: jisKey as ToKeyCode } : event
-}

@@ -14,6 +14,9 @@
 	- ルールをつなぐ仕組み
 - `src/conditions.ts`
 	- 複数のルールで使う条件（キーボードの種類、アプリ）
+- `src/keyboard-layouts.ts`
+	- 1 段目のルールで、キーボードごとに変える必要があるものをまとめた場所。1 段目のルールは物理キーを受け取り、出したキーは 2 段目の配列のルール（`macbook-keyboard-custom-us-layout` と `magic-keyboard-wide-layout`）を通るため
+	- 配列のルールの「物理キー → US 配列のキー」の一覧から、「配列のルールを通ったあとに、あるキーになる物理キー」を求める。配列のルールにキーの入れ替えを足せば、1 段目のルールもそれに合わせて変わる
 - `karabiner.json`
 	- 実際に karabiner が読み込む設定ファイル
 	- Complex Modifications のルールは `npm run build` で作り直すので、直接編集しない。デバイスの設定など、ほかの部分は Karabiner の画面で変えてよい
@@ -81,6 +84,7 @@ Karabiner-Elements は、あるルールが出したキーをほかのルール�
 | `macbook-keyboard-custom-us-layout` | 内蔵の JIS キーボードを、少し手を加えた US 配列として使う |
 | `magic-keyboard-wide-layout` | Magic Keyboard を、右手のアルファベットを 2 つ右にずらした US 配列として使う |
 | `magic-keyboard-slash-hold-to-shift` | Magic Keyboard の右 Shift をタップで `/`、ホールドで右 Shift |
+| `magic-keyboard-right-command-tap-to-eisuu` | Magic Keyboard の右 Command タップ → 英数 |
 | `slack-disable-esc` | Slack で Esc を無効にする |
 | `slack-arrow-channel-switch` | Slack で `Cmd+↓` / `Cmd+↑` → 次 / 前のチャンネル。Shift も押すと未読のチャンネルだけ |
 | `shift-backspace-to-delete` | `Shift+Backspace` → Delete forward |
@@ -352,6 +356,10 @@ JIS の `M` のキーは、`macbook-keyboard-custom-us-layout` の JIS の `:` �
 
 `space-layer` と `apple-keyboards-kana-symbol-layer` の右手のキーも、この配列に合わせて 2 つ右にずらしている。
 
+さらに、かなキーと右 Command を入れ替える。印字が右 Command のキーを押している間は `apple-keyboards-kana-symbol-layer` の記号レイヤーになり、タップするとかなに切り替わる。印字がかなのキーは右 Command になる（タップで英数。`magic-keyboard-right-command-tap-to-eisuu`）。
+
+記号レイヤーなど 1 段目のルールは、`src/keyboard-layouts.ts` を使って、この入れ替えに合わせた物理キーで受ける。
+
 ### 3-21. `magic-keyboard-slash-hold-to-shift`
 
 Magic Keyboard の右 Shift をタップすると `/` を入力する。200 ms 以上長押しするか、ほかのキーと一緒に押すと右 Shift になる。`magic-keyboard-wide-layout` で右 Shift の位置に `/` を置いたため。
@@ -365,3 +373,11 @@ Magic Keyboard の右 Shift をタップすると `/` を入力する。200 ms �
 hold-preferredで、200 ms 以内でも他のキーと組み合わさったときは Command にする。
 
 内蔵キーボードと Magic Keyboard のみ適用。
+
+### 3-23. `magic-keyboard-right-command-tap-to-eisuu`
+
+Magic Keyboard の右 Command をタップすると、英数に切り替える。200 ms 以上長押しするか、ほかのキーと一緒に押すと右 Command になる。
+
+`magic-keyboard-wide-layout` でかなキーと右 Command を入れ替えているので、実際に押すのは印字がかなのキー。印字が右 Command のキーはかなキーとして記号レイヤー（タップでかな）になる。英数とかなの切り替えが右手だけで済む。
+
+hold-preferredで、200 ms 以内でも他のキーと組み合わさったときは Command にする。
