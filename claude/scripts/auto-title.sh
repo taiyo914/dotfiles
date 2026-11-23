@@ -1,7 +1,9 @@
 #!/bin/bash
 # Claude Code の UserPromptSubmit hook から呼ぶ
-# herdr の space（workspace）にまだ名前がないときだけ、質問の内容から「タスクの要約」の名前を Haiku に作らせて、space の名前にする
-# 一度名前を付けた space の名前は変えない。付け直したいときは /retitle コマンドを使う
+# herdr の pane にまだ名前がないときに、質問の内容から「タスクの要約」の名前を Haiku に作らせて、pane の名前にする
+# pane の名前は、サイドバーのエージェントの行に出る（herdr/plugins/status-icons を参照）
+# space（workspace）にもまだ名前がなければ、同じ名前を space にも付ける。同じ space の 2 つ目以降の Claude は space の名前を変えない
+# 一度付けた名前は変えない。pane と space の名前を付け直したいときは /retitle コマンドを使う
 # 名前を作るのに数秒かかるので、裏で動かしてすぐに終わる（質問の送信を待たせない）
 
 # 名前を作るための claude -p から呼ばれたときは何もしない
@@ -38,8 +40,13 @@ has_default_label() {
   # pane が別の workspace に移動していることがあるので、今いる workspace を調べる
   workspace=$(printf '%s' "$pane_info" | jq -r '.result.pane.workspace_id')
   cwd=$(printf '%s' "$pane_info" | jq -r '.result.pane.cwd // empty')
+  pane_label=$(printf '%s' "$pane_info" | jq -r '.result.pane.label // empty')
   current=$("$herdr" workspace get "$workspace" | jq -r '.result.workspace.label // empty') || exit 0
-  has_default_label "$current" "$cwd" || exit 0
+  needs_pane_title=false
+  needs_space_title=false
+  [ -z "$pane_label" ] && needs_pane_title=true
+  has_default_label "$current" "$cwd" && needs_space_title=true
+  [ "$needs_pane_title" = true ] || [ "$needs_space_title" = true ] || exit 0
 
   [ -f "$rules_file" ] || { log "error: $rules_file がない"; exit 0; }
   system="あなたは、ターミナルの space に付ける短い名前を作る係です。
@@ -68,8 +75,14 @@ ${prompt:0:1000}") || { log "error: claude -p が失敗した"; exit 0; }
     log "skip (名前が空): $answer"
     exit 0
   fi
-  "$herdr" workspace rename "$workspace" "$title" >/dev/null
-  log "rename: $current -> $title"
+  if [ "$needs_pane_title" = true ]; then
+    "$herdr" pane rename "$HERDR_PANE_ID" "$title" >/dev/null
+    log "rename pane: $title"
+  fi
+  if [ "$needs_space_title" = true ]; then
+    "$herdr" workspace rename "$workspace" "$title" >/dev/null
+    log "rename space: $current -> $title"
+  fi
 ) </dev/null >/dev/null 2>&1 &
 
 exit 0
