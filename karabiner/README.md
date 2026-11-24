@@ -20,6 +20,8 @@
 - `karabiner.json`
 	- 実際に karabiner が読み込む設定ファイル
 	- Complex Modifications のルールは `npm run build` で作り直すので、直接編集しない。デバイスの設定など、ほかの部分は Karabiner の画面で変えてよい
+	- Karabiner の画面で設定を変えると、Karabiner がファイル全体を自分の形式（4 スペースのインデント、キーはアルファベット順、初期値と同じ設定は省く）で書き直す。`npm run build` も同じ形式で書き出すので、画面で設定を変えても、実際に変えた部分しか git の差分に出ない
+	- `npm run build` は、インデントと改行をそろえるために Karabiner に付いている `karabiner_cli --format-json` を使う
 - `scripts/`
 	- ルールから呼ぶスクリプト
 - `automatic_backups/`

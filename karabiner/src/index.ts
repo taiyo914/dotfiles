@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { complexModifications } from 'karabiner.ts'
+import { formatLikeKarabiner } from './karabiner-format.ts'
 import { pipe } from './pipe.ts'
 import { stages } from './stages.ts'
 
@@ -10,7 +11,7 @@ const configPath = fileURLToPath(new URL('../karabiner.json', import.meta.url))
 const config = JSON.parse(readFileSync(configPath, 'utf8'))
 const profile = config.profiles.find((p: { name: string }) => p.name === 'Default profile')
 profile.complex_modifications = complexModifications(pipe(...stages))
-const json = JSON.stringify(config, null, 2) + '\n'
+const json = formatLikeKarabiner(config)
 if (process.argv.includes('--dry-run')) {
   process.stdout.write(json)
 } else {
