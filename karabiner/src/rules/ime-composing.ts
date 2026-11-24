@@ -16,6 +16,11 @@ export default rule('ime-composing').manipulators([
       .toVar(imeComposing, 1)
       .condition(ifInputSource({ language: '^ja$' })),
   ),
+  // Ctrl + Backspace は確定した文字を変換の途中に戻すキーなので、入力途中とみなす
+  map('delete_or_backspace', 'control', 'caps_lock')
+    .to('delete_or_backspace', 'left_control')
+    .toVar(imeComposing, 1)
+    .condition(ifInputSource({ language: '^ja$' })),
 ])
 
 // 日本語の入力途中でないときだけ出すキーにする
