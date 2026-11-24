@@ -1229,10 +1229,11 @@ class TaskKanbanView extends BasesView {
       return;
     }
 
-    if (status === "DONE" && tasks.length > 0) {
-      const archiveEl = headerEl.createSpan({ cls: "task-kanban-header-button", attr: { "aria-label": "全部アーカイブ" } });
+    const staleTasks = tasks.filter(isStaleDone);
+    if (status === "DONE" && staleTasks.length > 0) {
+      const archiveEl = headerEl.createSpan({ cls: "task-kanban-header-button", attr: { "aria-label": "古いタスクをアーカイブ" } });
       setIcon(archiveEl, "archive");
-      archiveEl.addEventListener("click", () => this.archiveAll(tasks));
+      archiveEl.addEventListener("click", () => this.archiveAll(staleTasks));
     }
 
     for (const task of tasks) this.renderCard(columnEl, task, index);
