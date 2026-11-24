@@ -278,7 +278,14 @@ return {
   {
     "stevearc/conform.nvim",
     opts = function(_, opts)
-      opts.formatters_by_ft.ruby = {}
+      -- .streerc があるプロジェクトでは保存時に syntax_tree で整形する。ないプロジェクトでは syntax_tree を使わず、ruby-lsp（rubocop）で整形する
+      opts.formatters_by_ft.ruby = { "syntax_tree" }
+      opts.formatters = opts.formatters or {}
+      opts.formatters.syntax_tree = {
+        command = "bundle",
+        args = { "exec", "stree", "write", "$FILENAME" },
+        require_cwd = true,
+      }
     end,
   },
 }
