@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Ambient light auto theme",
+  "version": "1.0",
+  "description": "Ambient light for YouTube の光の明るさに合わせて、YouTube のライトテーマとダークテーマを自動で切り替える",
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["content.js"],
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "css": ["style.css"]
+    }
+  ]
+}

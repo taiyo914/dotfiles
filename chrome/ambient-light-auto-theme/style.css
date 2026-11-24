@@ -1,0 +1,49 @@
+/* テーマを切り替えている間、切り替え前の画面の画像から切り替え後の画面へ、content.js が決めた時間をかけて入れ替える */
+/* YouTube もタイトル周りや右の列に View Transition の名前を付けていて、そこは 0.25 秒で入れ替わってしまうので、root だけでなくすべての名前に時間を指定する */
+html[data-ambient-auto-theme-transition]::view-transition-group(*),
+html[data-ambient-auto-theme-transition]::view-transition-old(*),
+html[data-ambient-auto-theme-transition]::view-transition-new(*) {
+  animation-duration: var(--ambient-auto-theme-transition-duration);
+}
+
+/* 入れ替えの間、動画プレイヤーだけは画像にせず、再生中の映像をそのまま見せる。プレイヤーまで画像にすると、止まった映像が入れ替えの間ずっと重なって見えるため */
+html[data-ambient-auto-theme-transition] #movie_player {
+  view-transition-name: ambient-auto-theme-player;
+}
+html[data-ambient-auto-theme-transition]::view-transition-old(ambient-auto-theme-player) {
+  display: none;
+}
+html[data-ambient-auto-theme-transition]::view-transition-group(ambient-auto-theme-player),
+html[data-ambient-auto-theme-transition]::view-transition-new(ambient-auto-theme-player) {
+  animation: none;
+}
+
+/* Ambient light for YouTube 本体の CSS が使う文字色の変数を、テーマごとに定義する。今の YouTube はこの変数を定義しておらず、本体が色を付けたチップなどの文字が、テーマに関係なく黒になってしまうため */
+/* 灰色の文字は、下の「日付やいいねの数」と同じ色にそろえる */
+html {
+  --yt-spec-text-primary: #0f0f0f;
+  --yt-spec-text-secondary: #2a2a2a;
+}
+html[dark] {
+  --yt-spec-text-primary: #f1f1f1;
+  --yt-spec-text-secondary: #e0e0e0;
+}
+
+/* 日付・いいねの数・チャンネル登録者数・再生回数などの灰色の文字を、ライトテーマではより黒に、ダークテーマではより白に近づけ、アンビエントライトの上でも読みやすくする */
+/* YouTube はこの灰色を名前が意味のない変数で決めているので、YouTube の更新で変数名が変わったら、この指定は効かなくなる。:root:root は、同じ変数を決めている YouTube の指定より優先させるため */
+:root:root:not([dark]) {
+  --t4a6da19e16bf221a: #2a2a2a;
+}
+:root:root[dark] {
+  --t4a6da19e16bf221a: #e0e0e0;
+}
+
+/* ダークテーマで、白く塗られたボタン（チャンネル登録など）の文字を黒にする。YouTube の CSS がこの文字をテーマに関係なく白にしていて、白いボタンの上で読めないため */
+html[dark] .ytSpecButtonShapeNextMono.ytSpecButtonShapeNextFilled {
+  color: #0f0f0f;
+}
+
+/* 説明欄などの文字を、今のテーマの文字色にする。YouTube は表示した時点のテーマの文字色（ダークは白、ライトは rgb(19, 19, 19)）を style 属性に直接書き込むので、テーマを切り替えた後も古い色が残るため */
+.ytAttributedStringLinkInheritColor:is([style*="color: rgb(255, 255, 255)"], [style*="color: rgb(19, 19, 19)"]) {
+  color: inherit !important;
+}
