@@ -119,3 +119,12 @@ vim.api.nvim_create_autocmd("FileType", {
     vim.opt_local.spell = false
   end,
 })
+
+-- Markdown では保存時に Prettier などで自動整形しない。箇条書きのスペース4つのインデントが2つに変えられてしまうため
+-- 必要なときは <leader>cf で手動で整形できる
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = "markdown",
+  callback = function()
+    vim.b.autoformat = false
+  end,
+})
