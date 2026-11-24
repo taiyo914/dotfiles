@@ -162,6 +162,7 @@ rows = [
 ]
 
 # Claude の2行目には、status-icons が送る $project でエージェントが動いているプロジェクト名を出す
+# Claude の1行目にはタブの名前を出さない。タブの名前は tab-names プラグインが付ける「claude」になり、見なくてもわかるため
 [ui.sidebar.agents.rows_by_agent]
 claude = [
   [
@@ -170,7 +171,6 @@ claude = [
     { token = "$icon_done", fg = "#4dff8f" },
     { token = "$icon_idle", fg = "#ffffff" },
     { token = "$icon_unknown", fg = "#c8cbd3" },
-    "tab",
   ],
   [
     "$project",
