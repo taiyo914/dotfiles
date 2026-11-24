@@ -1,4 +1,4 @@
--- グローバル検索（<leader>k と <leader>sg）とファイル検索（<leader>j）の入力欄が空のときに、過去に検索した文字列を候補に出す。
+-- グローバル検索（<leader>k と <leader>sg）、ファイル検索（<leader>j）、ファイル内検索（<leader>l）の入力欄が空のときに、過去に検索した文字列を候補に出す。
 -- 履歴は snacks.nvim が内部で持っているデータ（picker.history）から読む。
 -- 履歴の上で Ctrl + x を押すと、その履歴を消す。
 
@@ -45,11 +45,13 @@ local function history_items(picker, main_field)
   return items
 end
 
+-- 履歴の候補を表示する。履歴でない候補は format_item（省略したらファイルパス付きの表示）で表示する
 ---@param main_field "search"|"pattern"
-local function format_history(main_field)
+---@param format_item? snacks.picker.format
+local function format_history(main_field, format_item)
   return function(item, picker)
     if not item.history then
-      return Snacks.picker.format.file(item, picker)
+      return (format_item or Snacks.picker.format.file)(item, picker)
     end
     local sub_text = main_field == "search" and item.hist_pattern or item.hist_search
     -- \u{f1da} は Nerd Font の「履歴」アイコン
@@ -147,7 +149,8 @@ local PAD = " "
 -- プレビュー欄の行番号の設定（number）の元の値。最初にプレビューを表示したときに覚える
 local default_number ---@type boolean?
 
-local function history_preview(preview_history)
+-- 履歴の候補なら preview_history で、履歴でない候補なら preview_item（省略したらファイルの中身）でプレビューする
+local function history_preview(preview_history, preview_item)
   ---@param ctx snacks.picker.preview.ctx
   return function(ctx)
     -- 履歴のプレビューでは、行番号の列を出さない。
@@ -170,7 +173,7 @@ local function history_preview(preview_history)
       ctx.preview:set_title(ctx.item.text)
       return preview_history(ctx)
     end
-    return Snacks.picker.preview.file(ctx)
+    return (preview_item or Snacks.picker.preview.file)(ctx)
   end
 end
 
@@ -386,6 +389,169 @@ local function preview_matching_files(ctx)
   end)
 end
 
+-- 「行番号  行の内容」の 1 行を作り、ヒットした部分に色を付ける。data は rg --json の match の data
+local function add_matched_line(result, data, line_number_width)
+  local row = #result.lines
+  local number = PAD
+    .. Snacks.picker.util.align(tostring(data.line_number), line_number_width, { align = "right" })
+    .. "  "
+  local text = (data.lines.text or ""):gsub("\r?\n$", "")
+  result.marks[#result.marks + 1] = { row = row, col = 0, end_col = #number, hl = "LineNr" }
+  for _, submatch in ipairs(data.submatches) do
+    result.marks[#result.marks + 1] = {
+      row = row,
+      col = #number + submatch.start,
+      end_col = #number + submatch["end"],
+      hl = "SnacksPickerMatch",
+      priority = 200,
+    }
+  end
+  result.lines[#result.lines + 1] = number .. text
+end
+
+-- 履歴の文字列で今のファイルを検索したときにヒットする行の一覧を、プレビュー欄に表示する
+---@param ctx snacks.picker.preview.ctx
+local function preview_file_lines(ctx)
+  local item = ctx.item
+  local opts = ctx.picker.opts --[[@as snacks.picker.grep.Config]]
+  require("code_scope").hide_preview_context()
+
+  if item.hist_lines then
+    return show_preview(ctx, item.hist_lines)
+  end
+  show_preview(ctx, searching_result())
+
+  local pattern, pargs = Snacks.picker.util.parse(item.hist_search)
+  local cmd = { "rg", "--json", "--smart-case" }
+  if opts.regex == false then
+    cmd[#cmd + 1] = "--fixed-strings"
+  end
+  vim.list_extend(cmd, opts.args or {})
+  vim.list_extend(cmd, pargs)
+  vim.list_extend(cmd, { "--", pattern, opts.dirs[1] })
+
+  vim.system(
+    cmd,
+    { text = true },
+    vim.schedule_wrap(function(res)
+      local matched_lines, match_count = {}, 0
+      for line in (res.stdout or ""):gmatch("[^\n]+") do
+        if vim.startswith(line, '{"type":"match"') then
+          local data = vim.json.decode(line).data
+          matched_lines[#matched_lines + 1] = data
+          match_count = match_count + #data.submatches
+        end
+      end
+      local result = result_with_header(("%d lines, %d matches"):format(#matched_lines, match_count))
+      for _, data in ipairs(matched_lines) do
+        add_matched_line(result, data, opts.line_number_width or 1)
+      end
+      item.hist_lines = result
+      show_preview(ctx, result)
+    end)
+  )
+end
+
+-- その行を囲むクラスや関数の名前を、外側から順に返す。同じ行は何度も表示するので、一度調べた結果を picker に覚えておく
+---@param picker snacks.Picker
+local function scope_names_of(picker, item)
+  picker.code_scope_names = picker.code_scope_names or {}
+  local row = item.pos[1] - 1
+  if not picker.code_scope_names[row] then
+    picker.code_scope_names[row] = require("code_scope").scope_names(item.buf, row, item.pos[2])
+  end
+  return picker.code_scope_names[row]
+end
+
+-- 一覧の全部の行が、外側から何個目までのクラスや関数を同じにしているかを返す。一覧の中身が変わったときだけ数え直す
+---@param picker snacks.Picker
+local function common_scope_depth(picker)
+  local cache = picker.code_scope_common
+  if cache and cache.items == picker.list.items and cache.count == picker.list:count() then
+    return cache.depth
+  end
+  local first_names, depth = nil, 0
+  for item in picker:iter() do
+    if item.buf and item.pos then
+      local names = scope_names_of(picker, item)
+      if not first_names then
+        first_names, depth = names, #names
+      end
+      depth = math.min(depth, #names)
+      for i = 1, depth do
+        if names[i] ~= first_names[i] then
+          depth = i - 1
+          break
+        end
+      end
+      if depth == 0 then
+        break
+      end
+    end
+  end
+  picker.code_scope_common = { items = picker.list.items, count = picker.list:count(), depth = depth }
+  return depth
+end
+
+-- その行を囲むクラスや関数の名前を「Foo › bar」の形で返す。一覧の全部の行が同じクラスや関数の中にあるときは、その共通の部分を省く
+---@param picker snacks.Picker
+local function scope_label(picker, item)
+  local names = scope_names_of(picker, item)
+  return table.concat(names, " › ", common_scope_depth(picker) + 1, #names)
+end
+
+-- 今のファイルの中を検索した結果を、ファイルパスを付けずに「行番号  囲むクラスや関数  行の内容」で表示する
+---@type snacks.picker.format
+local function format_line_without_file(item, picker)
+  local line_number =
+    Snacks.picker.util.align(tostring(item.pos[1]), picker.opts.line_number_width or 1, { align = "right" })
+  local ret = { { line_number, "LineNr" }, { "  " } } ---@type snacks.picker.Highlight[]
+  local scope = item.buf and scope_label(picker, item) or ""
+  if scope ~= "" then
+    ret[#ret + 1] = { scope, "SnacksPickerDir" }
+    ret[#ret + 1] = { "  " }
+  end
+  if item.line then
+    -- 行頭の字下げを消して、囲むクラスや関数の名前のすぐ後ろに行の内容を出す。ヒットした位置も、消した分だけ前にずらす
+    local indent = #item.line:match("^%s*")
+    local positions = {}
+    for _, position in ipairs(item.positions or {}) do
+      if position > indent then
+        positions[#positions + 1] = position - indent
+      end
+    end
+    Snacks.picker.highlight.matches(ret, positions, Snacks.picker.highlight.offset(ret))
+    Snacks.picker.highlight.format(item, item.line:sub(indent + 1), ret)
+  end
+  return ret
+end
+
+-- ファイル内検索のプレビュー。ファイルを表示した後に、treesitter-context と同じように、上に外側のクラスや関数の先頭の行を出す。
+-- snacks.nvim がプレビュー欄のカーソルを一致した行に動かし終わってから調べるので、後で実行する
+---@param ctx snacks.picker.preview.ctx
+local function preview_file_with_context(ctx)
+  local result = Snacks.picker.preview.file(ctx)
+  local preview_win = ctx.preview.win.win
+  vim.schedule(function()
+    local current = ctx.picker:current({ resolve = false })
+    if current and not current.history then
+      require("code_scope").show_preview_context(preview_win)
+    else
+      require("code_scope").hide_preview_context()
+    end
+  end)
+  return result
+end
+
+-- 入力が空なら履歴を返し、入力があれば通常の grep を実行する
+local function grep_or_history(opts, ctx)
+  record_cwd_in_history(ctx.picker)
+  if ctx.filter.search == "" then
+    return history_items(ctx.picker, "search")
+  end
+  return require("snacks.picker.source.grep").grep(opts, ctx)
+end
+
 return {
   {
     "folke/snacks.nvim",
@@ -396,16 +562,17 @@ return {
         },
         sources = {
           grep = {
-            -- 入力が空なら履歴を返し、入力があれば通常の grep を実行する
-            finder = function(opts, ctx)
-              record_cwd_in_history(ctx.picker)
-              if ctx.filter.search == "" then
-                return history_items(ctx.picker, "search")
-              end
-              return require("snacks.picker.source.grep").grep(opts, ctx)
-            end,
+            finder = grep_or_history,
             format = format_history("search"),
             preview = history_preview(preview_grep_files),
+            confirm = confirm_history,
+            win = delete_history_win,
+          },
+          -- ファイル内検索では、一覧にファイルパスの代わりに囲むクラスや関数を出し、履歴のプレビューにはヒットする行の一覧を出す
+          grep_file = {
+            finder = grep_or_history,
+            format = format_history("search", format_line_without_file),
+            preview = history_preview(preview_file_lines, preview_file_with_context),
             confirm = confirm_history,
             win = delete_history_win,
           },

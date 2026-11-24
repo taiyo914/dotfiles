@@ -58,6 +58,34 @@ local function search_vendor_bundle_too(opts)
   end
 end
 
+-- 今のファイルの中だけを、Perl の正規表現で検索する picker を開く。search を渡すと、その文字列を入力した状態で開く
+---@param search? string
+local function grep_current_file(search)
+  local file = vim.api.nvim_buf_get_name(0)
+  if file == "" or not vim.uv.fs_stat(file) then
+    return Snacks.notify.warn(
+      "ファイルとして保存されていないので、検索できません",
+      { title = "Grep File" }
+    )
+  end
+  if vim.bo.modified then
+    Snacks.notify.warn("保存していない変更は、検索の対象になりません", { title = "Grep File" })
+  end
+  Snacks.picker.pick("grep_file", {
+    target_buf = vim.api.nvim_get_current_buf(),
+    dirs = { file },
+    search = search,
+    line_number_width = #tostring(vim.api.nvim_buf_line_count(0)),
+  })
+end
+
+-- ビジュアルモードで選んでいる文字列（複数の行なら 1 行目）を、正規表現の中でそのままの文字として扱われるように、記号の前に \ を付けて返す
+local function selected_text_as_regex()
+  local lines = vim.fn.getregion(vim.fn.getpos("v"), vim.fn.getpos("."), { type = vim.fn.mode() })
+  local escaped = (lines[1] or ""):gsub("[\\^$.|?*+()%[%]{}]", "\\%0")
+  return escaped
+end
+
 -- picker を画面の 9 割の大きさで開き、上から検索欄・一覧・プレビューの順に並べる。画面の幅に関係なくプレビューを一覧の下に出す
 local preview_below_layout = {
   layout = {
@@ -83,6 +111,23 @@ return {
       { "<leader>k", LazyVim.pick("grep"), desc = "Grep (Root Dir)" },
       { "<leader><space>", function() Snacks.lazygit({ cwd = LazyVim.root.git() }) end, desc = "Lazygit (Root Dir)" },
       { "<leader>/", false },
+      -- <leader>l で今のファイルの中だけを検索する。ビジュアルモードでは、選んでいる文字列を入力した状態で開く。
+      -- LazyVim の <leader>l（Lazy を開く）は上書きする。Lazy は :Lazy で開ける
+      {
+        "<leader>l",
+        function()
+          grep_current_file()
+        end,
+        desc = "Grep Current File",
+      },
+      {
+        "<leader>l",
+        function()
+          grep_current_file(selected_text_as_regex())
+        end,
+        mode = "x",
+        desc = "Grep Selection in Current File",
+      },
     },
     opts = {
       picker = {
@@ -122,6 +167,28 @@ return {
             sort = { fields = { "score:desc", "file", "idx" } },
             config = search_vendor_bundle_too,
             layout = preview_below_layout,
+          },
+          -- <leader>l の、今のファイルの中だけを検索する picker。rg に -P を付けて、Perl と同じ書き方の正規表現（先読み・後読みなど）を使えるようにする。
+          -- 履歴と、一覧の表示のしかたは picker-history.lua で設定している
+          grep_file = {
+            finder = "grep",
+            regex = true,
+            live = true,
+            supports_live = true,
+            show_empty = true,
+            args = { "-P" },
+            layout = preview_below_layout,
+            -- 一致した行に、開いているバッファを結びつける。こうすると、プレビュー欄にそのバッファがそのまま出て、
+            -- treesitter で囲むクラスや関数を調べられる（code_scope.lua）
+            transform = function(item, ctx)
+              if item.file then
+                item.buf = ctx.picker.opts.target_buf
+              end
+            end,
+            -- picker を閉じたら、プレビュー欄の上に出していた外側のクラスや関数の行も消す
+            on_close = function()
+              require("code_scope").hide_preview_context()
+            end,
           },
           -- LSP の一覧（gd、gr、gI、gy、<leader>ss など）も、プレビューを一覧の下に出す
           lsp_declarations = { layout = preview_below_layout },
