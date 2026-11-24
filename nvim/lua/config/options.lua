@@ -12,5 +12,8 @@ vim.opt.virtualedit = "all"
 -- マウスホイール1段で、縦に1行、横に4列スクロールする
 vim.opt.mousescroll = "ver:1,hor:4"
 
+-- 行番号を、カーソルからの相対的な距離ではなく、ファイルの先頭から数えた行番号で表示する
+vim.opt.relativenumber = false
+
 -- ファイルツリーやファイル検索で、.git がある上のフォルダではなく、nvim を起動したフォルダを使う
 vim.g.root_spec = { "cwd" }
