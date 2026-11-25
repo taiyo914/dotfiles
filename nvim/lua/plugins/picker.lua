@@ -165,6 +165,8 @@ return {
             -- rg は複数のスレッドで探すので、並べ替えないとファイルの順番が毎回変わる。live grep では検索欄が空扱いなので sort_empty も要る
             matcher = { sort_empty = true },
             sort = { fields = { "score:desc", "#file", "file", "idx" } },
+            -- rg に -P を付けて、Perl と同じ書き方の正規表現（先読み・後読みなど）を使えるようにする
+            args = { "-P" },
             config = search_vendor_bundle_too,
             layout = preview_below_layout,
           },
