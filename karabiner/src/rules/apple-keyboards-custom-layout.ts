@@ -1,13 +1,13 @@
 import { map, rule, type FromKeyCode, type ToKeyCode } from 'karabiner.ts'
-import { ifMagicKeyboard } from '../conditions.ts'
+import { ifAppleKeyboards } from '../conditions.ts'
 
-// magic-keyboard-slash-hold-to-shift が / を出すときに送るキー。Magic Keyboard にはないキーなので、押して届くことはない
-// / のキーそのものを送ると、下の wideLayoutKeys で JIS の / のキーとして , に変わってしまうため
+// apple-keyboards-slash-hold-to-shift が / を出すときに送るキー。内蔵キーボードにも Magic Keyboard にもないキーなので、押して届くことはない
+// / のキーそのものを送ると、下の customLayoutKeys で JIS の / のキーとして , に変わってしまうため
 export const slashFromRightShift: ToKeyCode = 'f20'
 
-// JIS の Magic Keyboard のキーを、US 配列のどのキーとして扱うか。右手のアルファベットを 2 つ右のキーに移し、空いたキーに記号を置く
+// JIS キーボードのキーを、US 配列のどのキーとして扱うか。右手のアルファベットを 2 つ右のキーに移し、空いたキーに記号を置く
 // ここに書いていないキーは US 配列の同じ位置のキーのまま
-export const wideLayoutKeys: Array<[FromKeyCode, ToKeyCode]> = [
+export const customLayoutKeys: Array<[FromKeyCode, ToKeyCode]> = [
   // 数字の段: JIS の - のキーを = / + にし、^ と ¥ のキーは何も入力しない
   ['hyphen', 'equal_sign'],
   ['equal_sign', 'vk_none'],
@@ -41,16 +41,16 @@ export const wideLayoutKeys: Array<[FromKeyCode, ToKeyCode]> = [
   ['right_command', 'japanese_kana'],
 ]
 
-// JIS の M のキーで、単独なら :、Shift と一緒なら ; を入力する。Cmd などと一緒のときは上の wideLayoutKeys のとおり ; のキーとして送り、ショートカットを変えない
+// JIS の M のキーで、単独なら :、Shift と一緒なら ; を入力する。Cmd などと一緒のときは上の customLayoutKeys のとおり ; のキーとして送り、ショートカットを変えない
 const colonFirst = [
   map('m', null, 'caps_lock').to('semicolon', 'left_shift'),
   map('m', 'shift', 'caps_lock').to('semicolon'),
 ]
 
-// Magic Keyboard を、右手のアルファベットを 2 つ右にずらした US 配列として使う
-export default rule('magic-keyboard-wide-layout', ifMagicKeyboard).manipulators([
+// 内蔵キーボードと Magic Keyboard を、右手のアルファベットを 2 つ右にずらした US 配列として使う
+export default rule('apple-keyboards-custom-layout', ifAppleKeyboards).manipulators([
   ...colonFirst,
-  ...wideLayoutKeys.map(([from, to]) => map(from, null, 'any').to(to)),
+  ...customLayoutKeys.map(([from, to]) => map(from, null, 'any').to(to)),
 ])
 
 // US 配列で key の位置にあるキーを、右手の分だけ 2 つ右にずらした物理キー。左手のキーはそのまま
@@ -72,6 +72,6 @@ const shiftedRightHandKeys: Partial<Record<FromKeyCode, FromKeyCode>> = {
   period: 'international1',
 }
 
-export function onWideLayout(key: FromKeyCode): FromKeyCode {
+export function onCustomLayout(key: FromKeyCode): FromKeyCode {
   return shiftedRightHandKeys[key] ?? key
 }

@@ -1,7 +1,7 @@
 import { ifApp, ifDevice, type DeviceIdentifier } from 'karabiner.ts'
 
 // Magic Keyboard with Touch ID を見分けるための ID
-export const magicKeyboardIdentifier: DeviceIdentifier = { vendor_id: 1452, product_id: 666 }
+const magicKeyboardIdentifier: DeviceIdentifier = { vendor_id: 1452, product_id: 666 }
 
 // 内蔵キーボードと Magic Keyboard with Touch ID（Vendor ID 1452 / Product ID 666）のときだけ動かす
 export const ifAppleKeyboards = ifDevice([{ is_built_in_keyboard: true }, magicKeyboardIdentifier])

@@ -1,7 +1,6 @@
 import type { ConditionBuilder, FromKeyCode, ToEvent, ToKeyCode } from 'karabiner.ts'
-import { ifMacbookKeyboard, ifMagicKeyboard, ifOtherKeyboards } from './conditions.ts'
-import { customUsLayoutKeys } from './rules/macbook-keyboard-custom-us-layout.ts'
-import { onWideLayout, wideLayoutKeys } from './rules/magic-keyboard-wide-layout.ts'
+import { ifAppleKeyboards, ifOtherKeyboards } from './conditions.ts'
+import { customLayoutKeys, onCustomLayout } from './rules/apple-keyboards-custom-layout.ts'
 
 // 1 段目のルールで、キーボードごとに変える必要があるものをまとめたもの
 // 1 段目のルールは物理キーを受け取り、出したキーは 2 段目の配列のルールを通るため
@@ -31,9 +30,5 @@ function layoutFrom(
   }
 }
 
-export const macbookLayout = layoutFrom(ifMacbookKeyboard, customUsLayoutKeys)
-export const magicKeyboardLayout = layoutFrom(ifMagicKeyboard, wideLayoutKeys, onWideLayout)
+export const appleKeyboardsLayout = layoutFrom(ifAppleKeyboards, customLayoutKeys, onCustomLayout)
 export const otherKeyboardsLayout = layoutFrom(ifOtherKeyboards, [])
-
-// 内蔵キーボードと Magic Keyboard のルールで、キーボードごとに分けて書くときに使う
-export const appleKeyboardLayouts = [magicKeyboardLayout, macbookLayout]

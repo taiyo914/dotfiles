@@ -1,8 +1,11 @@
 import type { Stage } from './pipe.ts'
 import appleKeyboardsCtrlTapToEsc from './rules/apple-keyboards-ctrl-tap-to-esc.ts'
+import appleKeyboardsCustomLayout from './rules/apple-keyboards-custom-layout.ts'
 import appleKeyboardsEisuuHoldToCommand from './rules/apple-keyboards-eisuu-hold-to-command.ts'
 import appleKeyboardsFnToOption from './rules/apple-keyboards-fn-to-option.ts'
 import appleKeyboardsKanaSymbolLayer from './rules/apple-keyboards-kana-symbol-layer.ts'
+import appleKeyboardsRightCommandTapToEisuu from './rules/apple-keyboards-right-command-tap-to-eisuu.ts'
+import appleKeyboardsSlashHoldToShift from './rules/apple-keyboards-slash-hold-to-shift.ts'
 import appleKeyboardsTabHoldToOption from './rules/apple-keyboards-tab-hold-to-option.ts'
 import chromeArrowTabSwitch from './rules/chrome-arrow-tab-switch.ts'
 import chromeImgWidth from './rules/chrome-img-width.ts'
@@ -13,12 +16,7 @@ import ctrlEmacs from './rules/ctrl-emacs.ts'
 import imeComposing from './rules/ime-composing.ts'
 import imeDisableEsc from './rules/ime-disable-esc.ts'
 import macbookKeyboardDisabled from './rules/macbook-keyboard-disabled.ts'
-import macbookKeyboardCustomUsLayout from './rules/macbook-keyboard-custom-us-layout.ts'
 import magicKeyboardDisabled from './rules/magic-keyboard-disabled.ts'
-import magicKeyboardEisuuDisabled from './rules/magic-keyboard-eisuu-disabled.ts'
-import magicKeyboardRightCommandTapToEisuu from './rules/magic-keyboard-right-command-tap-to-eisuu.ts'
-import magicKeyboardSlashHoldToShift from './rules/magic-keyboard-slash-hold-to-shift.ts'
-import magicKeyboardWideLayout from './rules/magic-keyboard-wide-layout.ts'
 import shiftBackspaceToDelete from './rules/shift-backspace-to-delete.ts'
 import slackArrowChannelSwitch from './rules/slack-arrow-channel-switch.ts'
 import slackDisableEsc from './rules/slack-disable-esc.ts'
@@ -31,19 +29,17 @@ export const stages: Stage[] = [
   [
     macbookKeyboardDisabled,
     magicKeyboardDisabled,
-    // Space やかなを押している間も英数キーを無効にするため、レイヤーのルールより上に置く
-    magicKeyboardEisuuDisabled,
     spaceLayer,
     appleKeyboardsKanaSymbolLayer,
     appleKeyboardsFnToOption,
     appleKeyboardsCtrlTapToEsc,
     appleKeyboardsTabHoldToOption,
     appleKeyboardsEisuuHoldToCommand,
-    magicKeyboardSlashHoldToShift,
-    magicKeyboardRightCommandTapToEisuu,
+    appleKeyboardsSlashHoldToShift,
+    appleKeyboardsRightCommandTapToEisuu,
     chromeImgWidth,
   ],
-  [macbookKeyboardCustomUsLayout, magicKeyboardWideLayout],
+  appleKeyboardsCustomLayout,
   [ctrlEmacs, shiftBackspaceToDelete],
   [chromeArrowTabSwitch, chromeSplitView, chromeZoomIn, chromeNewTabInGroup, slackArrowChannelSwitch],
   [slackDisableEsc, imeDisableEsc],

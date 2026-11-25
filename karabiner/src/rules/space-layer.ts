@@ -9,7 +9,7 @@ import {
   type ToEvent,
   type ToKeyCode,
 } from 'karabiner.ts'
-import { macbookLayout, magicKeyboardLayout, otherKeyboardsLayout, type KeyboardLayout } from '../keyboard-layouts.ts'
+import { appleKeyboardsLayout, otherKeyboardsLayout, type KeyboardLayout } from '../keyboard-layouts.ts'
 import { unlessImeComposing } from './ime-composing.ts'
 
 const layerActive = 'space_layer'
@@ -53,7 +53,7 @@ const withConditions = (event: ToEvent, conditions: Condition[]): ToEvent => ({
   conditions: [...conditions, ...(event.conditions ?? [])],
 })
 
-const layouts = [magicKeyboardLayout, macbookLayout, otherKeyboardsLayout]
+const layouts = [appleKeyboardsLayout, otherKeyboardsLayout]
 
 // Space を押してすぐにレイヤーのキーを押したとき、レイヤーか文章かの判定を保留しているキーの番号。0 なら保留していない
 const pendingKey = 'space_pending_key'

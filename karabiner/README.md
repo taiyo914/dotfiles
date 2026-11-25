@@ -15,7 +15,7 @@
 - `src/conditions.ts`
 	- 複数のルールで使う条件（キーボードの種類、アプリ）
 - `src/keyboard-layouts.ts`
-	- 1 段目のルールで、キーボードごとに変える必要があるものをまとめた場所。1 段目のルールは物理キーを受け取り、出したキーは 2 段目の配列のルール（`macbook-keyboard-custom-us-layout` と `magic-keyboard-wide-layout`）を通るため
+	- 1 段目のルールで、キーボードごとに変える必要があるものをまとめた場所。1 段目のルールは物理キーを受け取り、出したキーは 2 段目の配列のルール（`apple-keyboards-custom-layout`）を通るため
 	- 配列のルールの「物理キー → US 配列のキー」の一覧から、「配列のルールを通ったあとに、あるキーになる物理キー」を求める。配列のルールにキーの入れ替えを足せば、1 段目のルールもそれに合わせて変わる
 - `karabiner.json`
 	- 実際に karabiner が読み込む設定ファイル
@@ -83,12 +83,9 @@ Karabiner-Elements は、あるルールが出したキーをほかのルール�
 | `chrome-arrow-tab-switch` | Chrome で `Cmd+↓` / `Cmd+↑` → 次 / 前のタブ |
 | `chrome-zoom-in` | Chrome で `Cmd+Shift+-` → 拡大 |
 | `chrome-new-tab-in-group` | Chrome で `Cmd+T` / `Cmd+Ctrl+T` → タブグループの中 / 外に新しいタブ |
-| `macbook-keyboard-custom-us-layout` | 内蔵の JIS キーボードを、少し手を加えた US 配列として使う |
-| `macbook-keyboard-wide-layout` | ON にすると、内蔵キーボードを Magic Keyboard と同じ `magic-keyboard-wide-layout` で使う。Karabiner の画面で都度 ON / OFF する |
-| `magic-keyboard-wide-layout` | Magic Keyboard を、右手のアルファベットを 2 つ右にずらした US 配列として使う |
-| `magic-keyboard-slash-hold-to-shift` | Magic Keyboard の右 Shift をタップで `/`、ホールドで右 Shift |
-| `magic-keyboard-right-command-tap-to-eisuu` | Magic Keyboard の右 Command タップ → 英数 |
-| `magic-keyboard-eisuu-disabled` | Magic Keyboard の左の英数キーを無効化。右 Command で英数に切り替える練習用 |
+| `apple-keyboards-custom-layout` | 内蔵キーボードと Magic Keyboard を、右手のアルファベットを 2 つ右にずらした US 配列として使う |
+| `apple-keyboards-slash-hold-to-shift` | 右 Shift をタップで `/`、ホールドで右 Shift |
+| `apple-keyboards-right-command-tap-to-eisuu` | 右 Command タップ → 英数 |
 | `slack-disable-esc` | Slack で Esc を無効にする |
 | `slack-arrow-channel-switch` | Slack で `Cmd+↓` / `Cmd+↑` → 次 / 前のチャンネル。Shift も押すと未読のチャンネルだけ |
 | `shift-backspace-to-delete` | `Shift+Backspace` → Delete forward |
@@ -100,7 +97,7 @@ Karabiner-Elements は、あるルールが出したキーをほかのルール�
 
 前提として、外付けキーボードとの互換性を保つために、**仮想キーボードは ANSI（US 配列）にしている。** 
 
-内蔵キーボードと Magic Keyboard は JIS 配列だが、印字どおりの記号には直さず、US 配列として使っている。内蔵キーボードは `macbook-keyboard-custom-us-layout`、Magic Keyboard は右手のアルファベットを 2 つ右にずらした `magic-keyboard-wide-layout` を使う。
+内蔵キーボードと Magic Keyboard は JIS 配列だが、印字どおりの記号には直さず、US 配列として使っている。どちらも右手のアルファベットを 2 つ右にずらした `apple-keyboards-custom-layout` を使い、同じ動きにしている。
 
 `apple-keyboards-` で始まるルールは、内蔵キーボードと Magic Keyboard with Touch ID（Vendor ID 1452 / Product ID 666）に適用する。`macbook-keyboard-` で始まるルールは内蔵キーボードだけ、`magic-keyboard-` で始まるルールは Magic Keyboard だけに適用する。
 
@@ -122,9 +119,7 @@ Space を押しながら左手のキーを押すとカーソル移動や削除�
 | Space + `H` / `J` / `K` / `L` / L の右のキー | `0` / `1` / `2` / `3` / `4`                 |
 | Space + `Y` / `U` / `I` / `O` / `P` | `5` / `6` / `7` / `8` / `9`                 |
 
-L の右のキーは、内蔵キーボードでは `-` が出るキー（JIS の印字は `;`）。
-
-Magic Keyboard では、右手のキーを `magic-keyboard-wide-layout` に合わせて 2 つ右にずらす。たとえば `0` は `H` が出るキー（JIS の印字は `K`）、`4` は `-` が出るキー（JIS の印字は `]`）になる。
+内蔵キーボードと Magic Keyboard では、右手のキーを `apple-keyboards-custom-layout` に合わせて 2 つ右にずらす。たとえば `0` は `H` が出るキー（JIS の印字は `K`）、`4` は `-` が出るキー（JIS の印字は `]`）になる。
 
 数字は下の段のルールにも渡るので、Space と一緒に Shift を押すと、Shift と数字を押したときの記号になる。たとえば Space + Shift + `K` を押すと `@` になる。
 
@@ -139,7 +134,7 @@ Magic Keyboard では、右手のキーを `magic-keyboard-wide-layout` に合�
 
 日本語の入力途中かどうかは、`ime-composing` が記録する変数 `ime_composing` で判断している。Space を単独で押したときは、この変数が 0 のときだけ英数に切り替える。
 
-Space を押している間に、レイヤーのキー以外のキーを押したときは、そのキーをそのまま出す。そのキーは下の段のルールにも渡るので、たとえば Space を押しながら内蔵キーボードの `]` のキーを押しても、`macbook-keyboard-custom-us-layout` によって `` ` `` になる。
+Space を押している間に、レイヤーのキー以外のキーを押したときは、そのキーをそのまま出す。そのキーは下の段のルールにも渡るので、たとえば Space を押しながら JIS の `]` のキーを押しても、`apple-keyboards-custom-layout` によって `-` になる。
 
 ### 3-2. `apple-keyboards-fn-to-option`
 
@@ -178,34 +173,40 @@ Chrome の分割ビューを `Cmd+D` で開く。Chrome でのみ適用。
 
 `<img>` タグを含む文章を選択して `Cmd+Ctrl+I` を押すと、選択した文章の中の `<img>` タグの width を 800 にし、height を消す。GitHub に貼った画像の大きさをそろえるために使う。Chrome でのみ適用。
 
-### 3-7. `macbook-keyboard-custom-us-layout`
+### 3-7. `apple-keyboards-custom-layout`
 
-内蔵キーボードを、印字を直さずに US 配列として使う。US 配列から少しだけ手を加えている。
-
-次のキーだけを変えて、ほかは US 配列の同じ位置のキーのままにする。修飾キーと一緒に押しても同じように変わる。
+内蔵キーボードと Magic Keyboard with Touch ID（Vendor ID 1452 / Product ID 666）を、右手が担当するアルファベットを 2 つ右のキーに移した US 配列として使う。左右の手の間が広がるので、肩を広げたまま打てる。修飾キーと一緒に押しても同じように変わる。
 
 数字のキーは JIS の印字どおりの数字のまま使う。
 
-| 押すキー（JIS の印字） | US 配列のどのキーとして扱うか |
+| JIS の印字 | 数字の段 |
 | - | - |
-| `-` | `'` / `"` |
-| `¥` | `\` / `\|` |
-| `]` | `` ` `` / `~` |
-| `;` | `-` / `_` |
-| `:` | `;` / `:` |
+| `-` / `^` / `¥` | `=` / なし / なし |
 
-さらに、JIS の `:` のキーは、文字を打つときだけ `:` を先にする。Cmd・Ctrl・Option と一緒に押したときは US 配列の `;` のキーのまま送るので、ショートカットはアプリの説明どおりのキーで使える。
+| 段 | JIS の印字 → 入力されるキー |
+| - | - |
+| Q の段 | `Y` → `'`、`U` → `` ` ``、`I` → `Y`、`O` → `U`、`P` → `I`、`@` → `O`、`[` → `P` |
+| A の段 | `H` → `[`、`J` → `]`、`K` → `H`、`L` → `J`、`;` → `K`、`:` → `L`、`]` → `-` |
+| Z の段 | `N` → `\`、`M` → `;`、`,` → `N`、`.` → `M`、`/` → `,`、`_` → `.`、右 Shift → `/`（`apple-keyboards-slash-hold-to-shift`） |
 
-| 押し方（JIS の `:` のキー） | 入力されるもの |
+表のキーはどれも、Shift と一緒に押すと US 配列で Shift と一緒に押したときの文字になる（たとえば `'` のキーは `"`）。`^` と `¥` のキーは何も入力しない。
+
+さらに、JIS の `M` のキーは、文字を打つときだけ `:` を先にする。Cmd・Ctrl・Option と一緒に押したときは US 配列の `;` のキーのまま送るので、ショートカットはアプリの説明どおりのキーで使える。
+
+| 押し方（JIS の `M` のキー） | 入力されるもの |
 | - | - |
 | 単独 | `:` |
 | `Shift` と一緒 | `;` |
 | `Cmd` と一緒 | `Cmd+;` |
 | `Cmd+Shift` と一緒 | `Cmd+Shift+;`（= `Cmd+:`） |
 
-ほかのキーは US 配列の同じ位置のキーとして扱う。たとえば `^` のキーは `=` / `+`、`@` のキーは `[` / `{`、`[` のキーは `]` / `}` になる。`_` のキーには何も割り当てていない。
+Cmd と一緒に押しても入れ替えるので、たとえば Ghostty では `Cmd+]`（印字）で文字を縮小できる（`Cmd+-` が送られる）。
 
-Cmd と一緒に押しても入れ替えるので、たとえば Ghostty では `Cmd+;`（印字）で文字を縮小できる（`Cmd+-` が送られる）。
+`space-layer` と `apple-keyboards-kana-symbol-layer` の右手のキーも、この配列に合わせて 2 つ右にずらしている。
+
+さらに、かなキーと右 Command を入れ替える。印字が右 Command のキーを押している間は `apple-keyboards-kana-symbol-layer` の記号レイヤーになり、タップするとかなに切り替わる。印字がかなのキーは右 Command になる（タップで英数。`apple-keyboards-right-command-tap-to-eisuu`）。
+
+記号レイヤーなど 1 段目のルールは、`src/keyboard-layouts.ts` を使って、この入れ替えに合わせた物理キーで受ける。
 
 ### 3-8. `slack-disable-esc`
 
@@ -283,7 +284,7 @@ Chrome で `Cmd+Shift+-` を押すと、ページを拡大する（Chrome の拡
 | `Cmd+-` | 縮小（Chrome にもともとあるショートカット） |
 | `Cmd+Shift+-` | 拡大 |
 
-内蔵キーボードでは JIS の印字が `;` のキー（`macbook-keyboard-custom-us-layout`）、Magic Keyboard では JIS の印字が `]` のキー（`magic-keyboard-wide-layout`）が `-` になる。
+内蔵キーボードと Magic Keyboard では、JIS の印字が `]` のキーが `-` になる（`apple-keyboards-custom-layout`）。
 
 注意: Chrome で `Cmd+Shift+-` を押したときの本来の動きは使えなくなる。
 
@@ -320,9 +321,9 @@ Esc を押すと `ime_composing` を 0 に戻すので、続けてもう一度 E
 
 かなキーを単独でタップすると、かなに切り替える。
 
-記号は下の段の `macbook-keyboard-custom-us-layout` と `magic-keyboard-wide-layout` を通るので、キーを入れ替えたあとに表のとおりの記号になるキーを出している。`C` で出す `:` / `;` も、下の段で `;` / `:` を出すキーと同じ動きになる。
+記号は下の段の `apple-keyboards-custom-layout` を通るので、キーを入れ替えたあとに表のとおりの記号になるキーを出している。`C` で出す `:` / `;` も、下の段で `;` / `:` を出すキーと同じ動きになる。
 
-Magic Keyboard では、右手のキー（`U` `I` `P` `H` `J` `K` `N` `M`）を `magic-keyboard-wide-layout` に合わせて 2 つ右にずらす。表の文字は、そのキーを押したときに出るアルファベットのまま読めばよい。
+右手のキー（`U` `I` `P` `H` `J` `K` `N` `M`）は、`apple-keyboards-custom-layout` に合わせて 2 つ右にずらす。表の文字は、そのキーを押したときに出るアルファベットのまま読めばよい。
 
 注意: かなキーを押してから 0.125 秒以内にほかのキーを押すと、`space-layer` と同じように次のように判定する。
 
@@ -348,37 +349,13 @@ Space レイヤーの `Cmd+Space+D` / `Cmd+Space+E` でも同じようにチャ�
 
 注意: Slack のメッセージ入力欄での本来の `Cmd+↓` / `Cmd+↑`（文章の末尾 / 先頭にカーソルを移す）と、`Cmd+Shift+↓` / `Cmd+Shift+↑`（末尾 / 先頭まで選択する）は使えなくなる。
 
-### 3-20. `magic-keyboard-wide-layout`
+### 3-20. `apple-keyboards-slash-hold-to-shift`
 
-Magic Keyboard with Touch ID（Vendor ID 1452 / Product ID 666）を、右手が担当するアルファベットを 2 つ右のキーに移した US 配列として使う。左右の手の間が広がるので、肩を広げたまま打てる。修飾キーと一緒に押しても同じように変わる。
-
-| JIS の印字 | 数字の段 |
-| - | - |
-| `-` / `^` / `¥` | `=` / なし / なし |
-
-| 段 | JIS の印字 → 入力されるキー |
-| - | - |
-| Q の段 | `Y` → `'`、`U` → `` ` ``、`I` → `Y`、`O` → `U`、`P` → `I`、`@` → `O`、`[` → `P` |
-| A の段 | `H` → `[`、`J` → `]`、`K` → `H`、`L` → `J`、`;` → `K`、`:` → `L`、`]` → `-` |
-| Z の段 | `N` → `\`、`M` → `;`、`,` → `N`、`.` → `M`、`/` → `,`、`_` → `.`、右 Shift → `/`（`magic-keyboard-slash-hold-to-shift`） |
-
-表のキーはどれも、Shift と一緒に押すと US 配列で Shift と一緒に押したときの文字になる（たとえば `'` のキーは `"`）。`^` と `¥` のキーは何も入力しない。
-
-JIS の `M` のキーは、`macbook-keyboard-custom-us-layout` の JIS の `:` のキーと同じように、文字を打つときだけ `:` を先にする（単独で `:`、Shift と一緒で `;`）。
-
-`space-layer` と `apple-keyboards-kana-symbol-layer` の右手のキーも、この配列に合わせて 2 つ右にずらしている。
-
-さらに、かなキーと右 Command を入れ替える。印字が右 Command のキーを押している間は `apple-keyboards-kana-symbol-layer` の記号レイヤーになり、タップするとかなに切り替わる。印字がかなのキーは右 Command になる（タップで英数。`magic-keyboard-right-command-tap-to-eisuu`）。
-
-記号レイヤーなど 1 段目のルールは、`src/keyboard-layouts.ts` を使って、この入れ替えに合わせた物理キーで受ける。
-
-### 3-21. `magic-keyboard-slash-hold-to-shift`
-
-Magic Keyboard の右 Shift をタップすると `/` を入力する。200 ms 以上長押しするか、ほかのキーと一緒に押すと右 Shift になる。`magic-keyboard-wide-layout` で右 Shift の位置に `/` を置いたため。
+右 Shift をタップすると `/` を入力する。200 ms 以上長押しするか、ほかのキーと一緒に押すと右 Shift になる。`apple-keyboards-custom-layout` で右 Shift の位置に `/` を置いたため。内蔵キーボードと Magic Keyboard のみ適用。
 
 左 Shift を押しながらタップすると `?` になる。
 
-### 3-22. `apple-keyboards-eisuu-hold-to-command`
+### 3-21. `apple-keyboards-eisuu-hold-to-command`
 
 英数キーをタップすると英数に切り替える。200 ms 以上長押しするか、ほかのキーと一緒に押すと左 Command になる。
 
@@ -386,43 +363,10 @@ hold-preferredで、200 ms 以内でも他のキーと組み合わさったと�
 
 内蔵キーボードと Magic Keyboard のみ適用。
 
-### 3-23. `magic-keyboard-right-command-tap-to-eisuu`
+### 3-22. `apple-keyboards-right-command-tap-to-eisuu`
 
-Magic Keyboard の右 Command をタップすると、英数に切り替える。200 ms 以上長押しするか、ほかのキーと一緒に押すと右 Command になる。
+右 Command をタップすると、英数に切り替える。200 ms 以上長押しするか、ほかのキーと一緒に押すと右 Command になる。内蔵キーボードと Magic Keyboard のみ適用。
 
-`magic-keyboard-wide-layout` でかなキーと右 Command を入れ替えているので、実際に押すのは印字がかなのキー。印字が右 Command のキーはかなキーとして記号レイヤー（タップでかな）になる。英数とかなの切り替えが右手だけで済む。
+`apple-keyboards-custom-layout` でかなキーと右 Command を入れ替えているので、実際に押すのは印字がかなのキー。印字が右 Command のキーはかなキーとして記号レイヤー（タップでかな）になる。英数とかなの切り替えが右手だけで済む。
 
 hold-preferredで、200 ms 以内でも他のキーと組み合わさったときは Command にする。
-
-### 3-24. `magic-keyboard-eisuu-disabled`
-
-Magic Keyboard の左の英数キーを無効にする。タップしても英数に切り替わらず、長押ししても左 Command にならない。英数への切り替えを、右 Command のタップ（`magic-keyboard-right-command-tap-to-eisuu`）だけで行う練習のため。
-
-Space やかなを押している間も無効にするため、`src/stages.ts` の 1 段目で `space-layer` より上に置く。
-
-普段は ON。やめたいときは Karabiner の画面で OFF にする。`npm run build` を実行すると ON に戻る。
-
-`macbook-keyboard-wide-layout` を ON にしても、内蔵キーボードの英数キーは無効にならない。
-
-### 3-25. `macbook-keyboard-wide-layout`
-
-ON にすると、内蔵キーボードを Magic Keyboard とまったく同じ動きにする。`macbook-keyboard-custom-us-layout` の代わりに `magic-keyboard-wide-layout` の配列になり、`space-layer` や記号レイヤーの右手のキー、右 Shift の `/`、かなキーと右 Command の入れ替えなども Magic Keyboard と同じになる。
-
-普段は OFF。切り替えたいときに Karabiner の画面の Complex Modifications で ON / OFF する。`npm run build` を実行すると OFF に戻る。
-
-| このルール | 内蔵キーボードの配列 |
-| - | - |
-| OFF | `macbook-keyboard-custom-us-layout` |
-| ON | `magic-keyboard-wide-layout` |
-
-`macbook-keyboard-custom-us-layout` は画面で OFF にしなくてよい。このルールを ON にすると、このルールが先に判定されるので、`macbook-keyboard-custom-us-layout` は内蔵キーボードでは使われなくなる。
-
-配列のルールは 2 段目にあるので、画面で ON / OFF を切り替えられない（「1-3. ルールのつなぎ方」）。そのため、`npm run build` のときに、`pipe()` でつないだあとの全部のルールから Magic Keyboard で動くものを集めて、内蔵キーボードで動くように書き換えたものを 1 つのルールにしている。ルールのソースは書かず、`src/rules/macbook-keyboard-wide-layout.ts` がこの書き換えをする。Magic Keyboard のルールを追加・変更すれば、このルールも合わせて変わる。
-
-`magic-keyboard-eisuu-disabled` だけは、Magic Keyboard の練習用なので内蔵キーボードには使わない。
-
-`macbook-keyboard-disabled` はこのルールより先に判定されるので、ON にしていても掃除のときにキーを無効にできる。
-
-`npm test` で、このルールを ON にしたときの内蔵キーボードの動きが、Magic Keyboard の動きと同じになるかを確かめられる。
-
-注意: Karabiner に書き出すルールが Magic Keyboard の分だけ増えるので、`karabiner.json` が大きくなる（約 6 MB から約 9.5 MB）。
