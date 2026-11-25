@@ -78,6 +78,12 @@ keybind = cmd+b=unbind
 keybind = cmd+arrow_down=unbind
 keybind = cmd+arrow_up=unbind
 
+# コピーモード
+# cmd+f = herdr のコピーモードに入り、すぐに検索窓を開く（Ghostty の検索は herdr の過去のログを探せないので使わない）
+# herdr には「コピーモードに入ってすぐ検索する」機能がないので、herdr に cmd+f（\x1b[102;9u）と ? の2つのキーを続けて送る
+# / ではなく ? にしているのは、画面の一番下から上（新しい出力から古い出力）に向かって探すため
+keybind = cmd+f=text:\x1b[102;9u?
+
 # 以下は Ghostty に割り当てがないので unbind しなくても herdr に届く
 # cmd+shift+n = space の名前を変える
 # ctrl+1〜9 = 番号の space へ移動

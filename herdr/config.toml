@@ -46,6 +46,13 @@ switch_workspace = "ctrl+1..9"
 rename_workspace = ["prefix+shift+w", "cmd+shift+n"]
 toggle_sidebar = ["prefix+b", "cmd+b"]
 
+# コピーモード
+# cmd + f でコピーモードに入る。画面の外の過去のログも含めて文字を探せる
+# hint: Ghostty の cmd + f は、この cmd + f と ? を続けて送り、コピーモードに入ってすぐ検索窓が開くようにしている（ghostty/config を参照）
+# hint: Claude Code のペインでは、herdr のログに会話が残らないので「いま表示されている画面」の中からしか探せない
+#       Claude Code の過去の会話は、Claude Code が持っている検索（ctrl + o → /）で探す
+copy_mode = "cmd+f"
+
 # ペイン、タブ、スペースを閉じるときに、中の nvim を終了するスクリプトを走らせる
 close_pane = ""
 close_tab = ""
