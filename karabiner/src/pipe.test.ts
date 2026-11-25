@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { BasicManipulator, Condition, ToEvent } from 'karabiner.ts'
 import { pipe, type PipeRule, type Stage } from './pipe.ts'
+import withMacbookKeyboardWideLayout from './rules/macbook-keyboard-wide-layout.ts'
 import { stages } from './stages.ts'
 
 // pipe() が作ったルールを Karabiner と同じ方法（上から順に、最初に合ったものだけ使う）で動かした結果が、
@@ -174,5 +175,36 @@ test('今の設定で、pipe() の結果が段ごとに順番に通した結果�
       'system.now.milliseconds - kana_down_ms < 125',
     ]),
   ])
+  assert.ok(checked > 0)
+})
+
+test('macbook-keyboard-wide-layout を ON にすると、内蔵キーボードが Magic Keyboard と同じ動きになる', () => {
+  const piped = pipe(...stages)
+  const macbookRules = withMacbookKeyboardWideLayout(piped)
+    .map((r) => (r.description?.startsWith('macbook-keyboard-wide-layout') ? { ...r, enabled: true } : r))
+    .filter((r) => r.enabled !== false)
+  const magicRules = piped.filter((r) => r.enabled !== false && r.description !== 'magic-keyboard-eisuu-disabled')
+  const keys = [
+    ...new Set(piped.flatMap((r) => r.manipulators.map((m) => (m.from as { key_code?: string }).key_code ?? 'x'))),
+  ]
+  const modifiers = ['left_shift', 'left_command', 'left_control', 'left_option', 'right_command', 'caps_lock']
+  const worlds = [
+    ...worldsFor([
+      'system.now.milliseconds - space_tap_ms < 200',
+      'system.now.milliseconds - space_down_ms < 125',
+      'system.now.milliseconds - kana_down_ms < 125',
+    ]),
+  ].filter((w) => w.device === 'macbook')
+  let checked = 0
+  for (const world of worlds) {
+    for (const key of keys) {
+      for (const held of combinations(modifiers, 2)) {
+        const expected = runComposed(magicRules, key, held, { ...world, device: 'magic' })
+        const actual = runComposed(macbookRules, key, held, world)
+        assert.deepEqual(actual, expected, `${key} + [${held}] / ${JSON.stringify(world)}`)
+        checked++
+      }
+    }
+  }
   assert.ok(checked > 0)
 })

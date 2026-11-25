@@ -84,6 +84,7 @@ Karabiner-Elements は、あるルールが出したキーをほかのルール�
 | `chrome-zoom-in` | Chrome で `Cmd+Shift+-` → 拡大 |
 | `chrome-new-tab-in-group` | Chrome で `Cmd+T` / `Cmd+Ctrl+T` → タブグループの中 / 外に新しいタブ |
 | `macbook-keyboard-custom-us-layout` | 内蔵の JIS キーボードを、少し手を加えた US 配列として使う |
+| `macbook-keyboard-wide-layout` | ON にすると、内蔵キーボードを Magic Keyboard と同じ `magic-keyboard-wide-layout` で使う。Karabiner の画面で都度 ON / OFF する |
 | `magic-keyboard-wide-layout` | Magic Keyboard を、右手のアルファベットを 2 つ右にずらした US 配列として使う |
 | `magic-keyboard-slash-hold-to-shift` | Magic Keyboard の右 Shift をタップで `/`、ホールドで右 Shift |
 | `magic-keyboard-right-command-tap-to-eisuu` | Magic Keyboard の右 Command タップ → 英数 |
@@ -400,3 +401,28 @@ Magic Keyboard の左の英数キーを無効にする。タップしても英�
 Space やかなを押している間も無効にするため、`src/stages.ts` の 1 段目で `space-layer` より上に置く。
 
 普段は ON。やめたいときは Karabiner の画面で OFF にする。`npm run build` を実行すると ON に戻る。
+
+`macbook-keyboard-wide-layout` を ON にしても、内蔵キーボードの英数キーは無効にならない。
+
+### 3-25. `macbook-keyboard-wide-layout`
+
+ON にすると、内蔵キーボードを Magic Keyboard とまったく同じ動きにする。`macbook-keyboard-custom-us-layout` の代わりに `magic-keyboard-wide-layout` の配列になり、`space-layer` や記号レイヤーの右手のキー、右 Shift の `/`、かなキーと右 Command の入れ替えなども Magic Keyboard と同じになる。
+
+普段は OFF。切り替えたいときに Karabiner の画面の Complex Modifications で ON / OFF する。`npm run build` を実行すると OFF に戻る。
+
+| このルール | 内蔵キーボードの配列 |
+| - | - |
+| OFF | `macbook-keyboard-custom-us-layout` |
+| ON | `magic-keyboard-wide-layout` |
+
+`macbook-keyboard-custom-us-layout` は画面で OFF にしなくてよい。このルールを ON にすると、このルールが先に判定されるので、`macbook-keyboard-custom-us-layout` は内蔵キーボードでは使われなくなる。
+
+配列のルールは 2 段目にあるので、画面で ON / OFF を切り替えられない（「1-3. ルールのつなぎ方」）。そのため、`npm run build` のときに、`pipe()` でつないだあとの全部のルールから Magic Keyboard で動くものを集めて、内蔵キーボードで動くように書き換えたものを 1 つのルールにしている。ルールのソースは書かず、`src/rules/macbook-keyboard-wide-layout.ts` がこの書き換えをする。Magic Keyboard のルールを追加・変更すれば、このルールも合わせて変わる。
+
+`magic-keyboard-eisuu-disabled` だけは、Magic Keyboard の練習用なので内蔵キーボードには使わない。
+
+`macbook-keyboard-disabled` はこのルールより先に判定されるので、ON にしていても掃除のときにキーを無効にできる。
+
+`npm test` で、このルールを ON にしたときの内蔵キーボードの動きが、Magic Keyboard の動きと同じになるかを確かめられる。
+
+注意: Karabiner に書き出すルールが Magic Keyboard の分だけ増えるので、`karabiner.json` が大きくなる（約 6 MB から約 9.5 MB）。

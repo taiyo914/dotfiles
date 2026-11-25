@@ -1,7 +1,10 @@
-import { ifApp, ifDevice } from 'karabiner.ts'
+import { ifApp, ifDevice, type DeviceIdentifier } from 'karabiner.ts'
+
+// Magic Keyboard with Touch ID を見分けるための ID
+export const magicKeyboardIdentifier: DeviceIdentifier = { vendor_id: 1452, product_id: 666 }
 
 // 内蔵キーボードと Magic Keyboard with Touch ID（Vendor ID 1452 / Product ID 666）のときだけ動かす
-export const ifAppleKeyboards = ifDevice([{ is_built_in_keyboard: true }, { vendor_id: 1452, product_id: 666 }])
+export const ifAppleKeyboards = ifDevice([{ is_built_in_keyboard: true }, magicKeyboardIdentifier])
 
 // 内蔵キーボードと Magic Keyboard 以外のキーボードのときだけ動かす
 export const ifOtherKeyboards = ifAppleKeyboards.unless()
@@ -10,7 +13,7 @@ export const ifOtherKeyboards = ifAppleKeyboards.unless()
 export const ifMacbookKeyboard = ifDevice({ is_built_in_keyboard: true })
 
 // Magic Keyboard with Touch ID のときだけ動かす
-export const ifMagicKeyboard = ifDevice({ vendor_id: 1452, product_id: 666 })
+export const ifMagicKeyboard = ifDevice(magicKeyboardIdentifier)
 
 // 前面のアプリが Chrome / Slack のときだけ動かす
 export const ifChrome = ifApp(/^com\.google\.Chrome$/)
