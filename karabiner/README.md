@@ -14,12 +14,11 @@
 	- ルールをつなぐ仕組み
 - `src/conditions.ts`
 	- 複数のルールで使う条件（キーボードの種類、アプリ）
-- `src/keyboard-layouts.ts`
-	- 1 段目のルールで、キーボードごとに変える必要があるものをまとめた場所。1 段目のルールは物理キーを受け取り、出したキーは 2 段目の配列のルール（`apple-keyboards-custom-layout`）を通るため
-	- 配列のルールの「物理キー → US 配列のキー」の一覧から、「配列のルールを通ったあとに、あるキーになる物理キー」を求める。配列のルールにキーの入れ替えを足せば、1 段目のルールもそれに合わせて変わる
+- `src/apple-keyboards-layout.ts`
+	- 内蔵キーボードと Magic Keyboard の配列（キーの付け替え）。ルールではなく、`npm run build` で Simple Modifications として書き出す（「3-7. 内蔵キーボードと Magic Keyboard の配列」）
 - `karabiner.json`
 	- 実際に karabiner が読み込む設定ファイル
-	- Complex Modifications のルールは `npm run build` で作り直すので、直接編集しない。デバイスの設定など、ほかの部分は Karabiner の画面で変えてよい
+	- Complex Modifications のルールと、内蔵キーボードと Magic Keyboard の Simple Modifications（`src/apple-keyboards-layout.ts` のキーの付け替え）は `npm run build` で作り直すので、直接編集しない。ほかのデバイスの設定など、ほかの部分は Karabiner の画面で変えてよい
 	- Karabiner の画面で設定を変えると、Karabiner がファイル全体を自分の形式（4 スペースのインデント、キーはアルファベット順、初期値と同じ設定は省く）で書き直す。`npm run build` も同じ形式で書き出すので、画面で設定を変えても、実際に変えた部分しか git の差分に出ない
 	- `npm run build` は、インデントと改行をそろえるために Karabiner に付いている `karabiner_cli --format-json` を使う
 - `scripts/`
@@ -46,7 +45,7 @@ Karabiner-Elements は、あるルールが出したキーをほかのルール�
 
 - 上の段のルールが出したキーは、下の段のルールに渡る
 - 同じ段に並べたルールは、上にあるものが先に判定され、お互いの出力は受け取らない
-- 1 段目は物理キーを受け取る
+- 1 段目は、押したキーを受け取る。内蔵キーボードと Magic Keyboard では、`src/apple-keyboards-layout.ts` の Simple Modifications でキーを付け替えたあとのキーを受け取る。Simple Modifications は、どのルールよりも先に当たるため
 - タップと長押しで動きを変えるルール（`to_if_alone` などを使うルール）は 1 段目にしか置けない。Karabiner には、ほかのルールが出したキーを押した時間や離したタイミングを調べる方法がないため
 - 2 段目以降のルールは Karabiner の画面で ON / OFF を切り替えられない。前の段のルールに組み込まれるため
 
@@ -83,7 +82,7 @@ Karabiner-Elements は、あるルールが出したキーをほかのルール�
 | `chrome-arrow-tab-switch` | Chrome で `Cmd+↓` / `Cmd+↑` → 次 / 前のタブ |
 | `chrome-zoom-in` | Chrome で `Cmd+Shift+-` → 拡大 |
 | `chrome-new-tab-in-group` | Chrome で `Cmd+T` / `Cmd+Ctrl+T` → タブグループの中 / 外に新しいタブ |
-| `apple-keyboards-custom-layout` | 内蔵キーボードと Magic Keyboard を、右手のアルファベットを 2 つ右にずらした US 配列として使う |
+| `apple-keyboards-colon-first` | JIS の `M` のキー（配列の付け替えで `;` のキー）を、単独で `:`、Shift と一緒で `;` にする |
 | `apple-keyboards-slash-hold-to-shift` | 右 Shift をタップで `/`、ホールドで右 Shift |
 | `apple-keyboards-right-command-tap-to-eisuu` | 右 Command タップ → 英数 |
 | `slack-disable-esc` | Slack で Esc を無効にする |
@@ -97,7 +96,7 @@ Karabiner-Elements は、あるルールが出したキーをほかのルール�
 
 前提として、外付けキーボードとの互換性を保つために、**仮想キーボードは ANSI（US 配列）にしている。** 
 
-内蔵キーボードと Magic Keyboard は JIS 配列だが、印字どおりの記号には直さず、US 配列として使っている。どちらも右手のアルファベットを 2 つ右にずらした `apple-keyboards-custom-layout` を使い、同じ動きにしている。
+内蔵キーボードと Magic Keyboard は JIS 配列だが、印字どおりの記号には直さず、US 配列として使っている。どちらも右手のアルファベットを 2 つ右にずらした配列（「3-7. 内蔵キーボードと Magic Keyboard の配列」）を使い、同じ動きにしている。
 
 `apple-keyboards-` で始まるルールは、内蔵キーボードと Magic Keyboard with Touch ID（Vendor ID 1452 / Product ID 666）に適用する。`macbook-keyboard-` で始まるルールは内蔵キーボードだけ、`magic-keyboard-` で始まるルールは Magic Keyboard だけに適用する。
 
@@ -119,7 +118,7 @@ Space を押しながら左手のキーを押すとカーソル移動や削除�
 | Space + `H` / `J` / `K` / `L` / L の右のキー | `0` / `1` / `2` / `3` / `4`                 |
 | Space + `Y` / `U` / `I` / `O` / `P` | `5` / `6` / `7` / `8` / `9`                 |
 
-内蔵キーボードと Magic Keyboard では、右手のキーを `apple-keyboards-custom-layout` に合わせて 2 つ右にずらす。たとえば `0` は `H` が出るキー（JIS の印字は `K`）、`4` は `-` が出るキー（JIS の印字は `]`）になる。
+内蔵キーボードと Magic Keyboard では、右手のキーが配列に合わせて 2 つ右にずれる。たとえば `0` は `H` が出るキー（JIS の印字は `K`）、`4` は `-` が出るキー（JIS の印字は `]`）になる。
 
 数字は下の段のルールにも渡るので、Space と一緒に Shift を押すと、Shift と数字を押したときの記号になる。たとえば Space + Shift + `K` を押すと `@` になる。
 
@@ -134,7 +133,7 @@ Space を押しながら左手のキーを押すとカーソル移動や削除�
 
 日本語の入力途中かどうかは、`ime-composing` が記録する変数 `ime_composing` で判断している。Space を単独で押したときは、この変数が 0 のときだけ英数に切り替える。
 
-Space を押している間に、レイヤーのキー以外のキーを押したときは、そのキーをそのまま出す。そのキーは下の段のルールにも渡るので、たとえば Space を押しながら JIS の `]` のキーを押しても、`apple-keyboards-custom-layout` によって `-` になる。
+Space を押している間に、レイヤーのキー以外のキーを押したときは、そのキーをそのまま出す。そのキーは下の段のルールにも渡るので、たとえば Space を押しながら JIS の `M` のキーを押しても、`apple-keyboards-colon-first` によって `:` になる。
 
 ### 3-2. `apple-keyboards-fn-to-option`
 
@@ -173,7 +172,9 @@ Chrome の分割ビューを `Cmd+D` で開く。Chrome でのみ適用。
 
 `<img>` タグを含む文章を選択して `Cmd+Ctrl+I` を押すと、選択した文章の中の `<img>` タグの width を 800 にし、height を消す。GitHub に貼った画像の大きさをそろえるために使う。Chrome でのみ適用。
 
-### 3-7. `apple-keyboards-custom-layout`
+### 3-7. 内蔵キーボードと Magic Keyboard の配列
+
+これはルールではなく、`src/apple-keyboards-layout.ts` に書いたキーの付け替え。
 
 内蔵キーボードと Magic Keyboard with Touch ID（Vendor ID 1452 / Product ID 666）を、右手が担当するアルファベットを 2 つ右のキーに移した US 配列として使う。左右の手の間が広がるので、肩を広げたまま打てる。修飾キーと一緒に押しても同じように変わる。
 
@@ -191,22 +192,17 @@ Chrome の分割ビューを `Cmd+D` で開く。Chrome でのみ適用。
 
 表のキーはどれも、Shift と一緒に押すと US 配列で Shift と一緒に押したときの文字になる（たとえば `'` のキーは `"`）。`^` と `¥` のキーは何も入力しない。
 
-さらに、JIS の `M` のキーは、文字を打つときだけ `:` を先にする。Cmd・Ctrl・Option と一緒に押したときは US 配列の `;` のキーのまま送るので、ショートカットはアプリの説明どおりのキーで使える。
-
-| 押し方（JIS の `M` のキー） | 入力されるもの |
-| - | - |
-| 単独 | `:` |
-| `Shift` と一緒 | `;` |
-| `Cmd` と一緒 | `Cmd+;` |
-| `Cmd+Shift` と一緒 | `Cmd+Shift+;`（= `Cmd+:`） |
+さらに、JIS の `M` のキーは、文字を打つときだけ `:` を先にする（`apple-keyboards-colon-first`）。
 
 Cmd と一緒に押しても入れ替えるので、たとえば Ghostty では `Cmd+]`（印字）で文字を縮小できる（`Cmd+-` が送られる）。
 
-`space-layer` と `apple-keyboards-kana-symbol-layer` の右手のキーも、この配列に合わせて 2 つ右にずらしている。
+`space-layer` と `apple-keyboards-kana-symbol-layer` の右手のキーも、この配列に合わせて 2 つ右にずれる。
 
 さらに、かなキーと右 Command を入れ替える。印字が右 Command のキーを押している間は `apple-keyboards-kana-symbol-layer` の記号レイヤーになり、タップするとかなに切り替わる。印字がかなのキーは右 Command になる（タップで英数。`apple-keyboards-right-command-tap-to-eisuu`）。
 
-記号レイヤーなど 1 段目のルールは、`src/keyboard-layouts.ts` を使って、この入れ替えに合わせた物理キーで受ける。
+キーの付け替えは、Complex Modifications のルールではなく、内蔵キーボードと Magic Keyboard の Simple Modifications に書く（`npm run build` で `karabiner.json` に書き出す）。Simple Modifications はどのルールよりも先に当たるので、ほかのルールは付け替えたあとのキーを受け取る。たとえば記号レイヤーは、印字が右 Command のキーを「かなキー」として受け取る。そのため、ほかのルールはキーボードごとに受けるキーを変えなくてよい。
+
+Karabiner の画面では、Simple Modifications のタブでデバイスを選ぶと付け替えを確かめられる。画面で変えても、`npm run build` を実行すると `src/apple-keyboards-layout.ts` のとおりに戻る。
 
 ### 3-8. `slack-disable-esc`
 
@@ -284,7 +280,7 @@ Chrome で `Cmd+Shift+-` を押すと、ページを拡大する（Chrome の拡
 | `Cmd+-` | 縮小（Chrome にもともとあるショートカット） |
 | `Cmd+Shift+-` | 拡大 |
 
-内蔵キーボードと Magic Keyboard では、JIS の印字が `]` のキーが `-` になる（`apple-keyboards-custom-layout`）。
+内蔵キーボードと Magic Keyboard では、JIS の印字が `]` のキーが `-` になる（「3-7. 内蔵キーボードと Magic Keyboard の配列」）。
 
 注意: Chrome で `Cmd+Shift+-` を押したときの本来の動きは使えなくなる。
 
@@ -321,9 +317,9 @@ Esc を押すと `ime_composing` を 0 に戻すので、続けてもう一度 E
 
 かなキーを単独でタップすると、かなに切り替える。
 
-記号は下の段の `apple-keyboards-custom-layout` を通るので、キーを入れ替えたあとに表のとおりの記号になるキーを出している。`C` で出す `:` / `;` も、下の段で `;` / `:` を出すキーと同じ動きになる。
+`C` で出す `:` / `;` は、下の段の `apple-keyboards-colon-first` を通るので、JIS の `M` のキーと同じ動き（単独なら `:`、Shift と一緒なら `;`）になる。
 
-右手のキー（`U` `I` `P` `H` `J` `K` `N` `M`）は、`apple-keyboards-custom-layout` に合わせて 2 つ右にずらす。表の文字は、そのキーを押したときに出るアルファベットのまま読めばよい。
+右手のキー（`U` `I` `P` `H` `J` `K` `N` `M`）は、配列に合わせて 2 つ右にずれる。表の文字は、そのキーを押したときに出るアルファベットのまま読めばよい。
 
 注意: かなキーを押してから 0.125 秒以内にほかのキーを押すと、`space-layer` と同じように次のように判定する。
 
@@ -351,7 +347,7 @@ Space レイヤーの `Cmd+Space+D` / `Cmd+Space+E` でも同じようにチャ�
 
 ### 3-20. `apple-keyboards-slash-hold-to-shift`
 
-右 Shift をタップすると `/` を入力する。200 ms 以上長押しするか、ほかのキーと一緒に押すと右 Shift になる。`apple-keyboards-custom-layout` で右 Shift の位置に `/` を置いたため。内蔵キーボードと Magic Keyboard のみ適用。
+右 Shift をタップすると `/` を入力する。200 ms 以上長押しするか、ほかのキーと一緒に押すと右 Shift になる。配列の付け替えで、右 Shift の位置に `/` を置いたため。内蔵キーボードと Magic Keyboard のみ適用。
 
 左 Shift を押しながらタップすると `?` になる。
 
@@ -367,6 +363,21 @@ hold-preferredで、200 ms 以内でも他のキーと組み合わさったと�
 
 右 Command をタップすると、英数に切り替える。200 ms 以上長押しするか、ほかのキーと一緒に押すと右 Command になる。内蔵キーボードと Magic Keyboard のみ適用。
 
-`apple-keyboards-custom-layout` でかなキーと右 Command を入れ替えているので、実際に押すのは印字がかなのキー。印字が右 Command のキーはかなキーとして記号レイヤー（タップでかな）になる。英数とかなの切り替えが右手だけで済む。
+配列の付け替えでかなキーと右 Command を入れ替えているので、実際に押すのは印字がかなのキー。印字が右 Command のキーはかなキーとして記号レイヤー（タップでかな）になる。英数とかなの切り替えが右手だけで済む。
 
 hold-preferredで、200 ms 以内でも他のキーと組み合わさったときは Command にする。
+
+### 3-23. `apple-keyboards-colon-first`
+
+JIS の `M` のキー（配列の付け替えで `;` になるキー）は、文字を打つときだけ `:` を先にする。Cmd・Ctrl・Option と一緒に押したときは US 配列の `;` のキーのまま送るので、ショートカットはアプリの説明どおりのキーで使える。内蔵キーボードと Magic Keyboard のみ適用。
+
+| 押し方（JIS の `M` のキー） | 入力されるもの |
+| - | - |
+| 単独 | `:` |
+| `Shift` と一緒 | `;` |
+| `Cmd` と一緒 | `Cmd+;` |
+| `Cmd+Shift` と一緒 | `Cmd+Shift+;`（= `Cmd+:`） |
+
+配列の付け替えは Simple Modifications でやっているが、この部分は修飾キーによって動きを変える必要があり、Simple Modifications ではできないので、ルールにしている。
+
+ほかのルールが出した `;` も受けるように、`src/stages.ts` の 2 段目に置く。たとえば Space を押しながら JIS の `M` のキーを押したときや、記号レイヤーの `C` も `:` になる。

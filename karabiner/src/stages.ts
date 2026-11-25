@@ -1,6 +1,6 @@
 import type { Stage } from './pipe.ts'
+import appleKeyboardsColonFirst from './rules/apple-keyboards-colon-first.ts'
 import appleKeyboardsCtrlTapToEsc from './rules/apple-keyboards-ctrl-tap-to-esc.ts'
-import appleKeyboardsCustomLayout from './rules/apple-keyboards-custom-layout.ts'
 import appleKeyboardsEisuuHoldToCommand from './rules/apple-keyboards-eisuu-hold-to-command.ts'
 import appleKeyboardsFnToOption from './rules/apple-keyboards-fn-to-option.ts'
 import appleKeyboardsKanaSymbolLayer from './rules/apple-keyboards-kana-symbol-layer.ts'
@@ -39,7 +39,7 @@ export const stages: Stage[] = [
     appleKeyboardsRightCommandTapToEisuu,
     chromeImgWidth,
   ],
-  appleKeyboardsCustomLayout,
+  appleKeyboardsColonFirst,
   [ctrlEmacs, shiftBackspaceToDelete],
   [chromeArrowTabSwitch, chromeSplitView, chromeZoomIn, chromeNewTabInGroup, slackArrowChannelSwitch],
   [slackDisableEsc, imeDisableEsc],

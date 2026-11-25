@@ -5,11 +5,12 @@ import {
   rule,
   toKey,
   type Condition,
+  type ConditionBuilder,
   type FromKeyCode,
   type ToEvent,
   type ToKeyCode,
 } from 'karabiner.ts'
-import { appleKeyboardsLayout, otherKeyboardsLayout, type KeyboardLayout } from '../keyboard-layouts.ts'
+import { ifAppleKeyboards, ifOtherKeyboards } from '../conditions.ts'
 import { unlessImeComposing } from './ime-composing.ts'
 
 const layerActive = 'space_layer'
@@ -18,7 +19,7 @@ const pressedAt = 'space_down_ms'
 const tappedAt = 'space_tap_ms'
 
 // Space を押している間にキーを押したときに出すキー。左手はカーソル移動と削除、右手は数字
-const layerKeys = {
+const commonLayerKeys = {
   e: toKey('up_arrow'),
   s: toKey('left_arrow'),
   d: toKey('down_arrow'),
@@ -33,14 +34,21 @@ const layerKeys = {
   j: toKey('1'),
   k: toKey('2'),
   l: toKey('3'),
-  // US 配列で L の右にあるキー。キーボードごとの物理キーは keyboard-layouts.ts の physicalKey で決まる
-  semicolon: toKey('4'),
   y: toKey('5'),
   u: toKey('6'),
   i: toKey('7'),
   o: toKey('8'),
   p: toKey('9'),
 }
+
+type LayerKey = { key: FromKeyCode; event: ToEvent; condition?: ConditionBuilder }
+
+// 4 は L の右のキーに置く。内蔵キーボードと Magic Keyboard では配列の付け替え（src/apple-keyboards-layout.ts）で L の右のキーが - になるので、キーボードごとに受けるキーを変える
+const layerKeys: LayerKey[] = [
+  ...Object.entries(commonLayerKeys).map(([key, event]) => ({ key: key as FromKeyCode, event })),
+  { key: 'hyphen', event: toKey('4'), condition: ifAppleKeyboards },
+  { key: 'semicolon', event: toKey('4'), condition: ifOtherKeyboards },
+]
 
 // Space をタップしたときに出すキー。Space を入力して英数に切り替える
 const tapEvents: ToEvent[] = [toKey('spacebar'), unlessImeComposing(toKey('japanese_eisuu'))]
@@ -53,39 +61,40 @@ const withConditions = (event: ToEvent, conditions: Condition[]): ToEvent => ({
   conditions: [...conditions, ...(event.conditions ?? [])],
 })
 
-const layouts = [appleKeyboardsLayout, otherKeyboardsLayout]
+const onKeyboard = (condition?: ConditionBuilder) => (condition ? [condition] : [])
 
 // Space を押してすぐにレイヤーのキーを押したとき、レイヤーか文章かの判定を保留しているキーの番号。0 なら保留していない
 const pendingKey = 'space_pending_key'
-const pendingPhysicalKeys = [
-  ...new Set(layouts.flatMap((layout) => Object.keys(layerKeys).map((key) => layout.physicalKey(key as FromKeyCode)))),
-]
-const ifPending = (physicalKey: FromKeyCode) =>
-  ({ type: 'variable_if', name: pendingKey, value: pendingPhysicalKeys.indexOf(physicalKey) + 1 }) as const
+const pendingKeys = layerKeys.map(({ key }) => key)
+const ifPending = (key: FromKeyCode) =>
+  ({ type: 'variable_if', name: pendingKey, value: pendingKeys.indexOf(key) + 1 }) as const
 const ifSpaceHeld = { type: 'variable_if', name: layerActive, value: 1 } as const
 const ifSpaceReleased = { type: 'variable_if', name: layerActive, value: 0 } as const
 
 // 保留していたキーを、文章を打っていたものとして Space のあとに入力する
-const typeAfterSpace = (physicalKey: FromKeyCode, conditions: Condition[]): ToEvent[] => [
-  ...[...tapEvents, toKey(physicalKey as ToKeyCode)].map((e) => withConditions(e, conditions)),
+const typeAfterSpace = (key: FromKeyCode, conditions: Condition[]): ToEvent[] => [
+  ...[...tapEvents, toKey(key as ToKeyCode)].map((e) => withConditions(e, conditions)),
   withConditions(setVar(layerActive, 0), conditions),
 ]
 
 // Space を押してから 0.125 秒以内にレイヤーのキーを押したら、すぐには何も出さず、先に離したほうで決める
 // そのキーを先に離したら（Space はまだ押している）レイヤーのキー、Space を先に離したら文章として Space とそのキーを入力する
 // 離す前にほかのキーを押したら、文章を打っているとみなして Space とそのキーを先に入力する
-function pendingLayerKey(layout: KeyboardLayout, key: string, event: ToEvent) {
-  const physicalKey = layout.physicalKey(key as FromKeyCode)
-  return map(physicalKey, null, 'any')
-    .to([setVar(pendingKey, pendingPhysicalKeys.indexOf(physicalKey) + 1), setVar(layerUsed, 1)])
+function pendingLayerKey({ key, event, condition }: LayerKey) {
+  return map(key, null, 'any')
+    .to([setVar(pendingKey, pendingKeys.indexOf(key) + 1), setVar(layerUsed, 1)])
     .toAfterKeyUp([
-      withConditions(layout.beforeLayout(event), [ifPending(physicalKey), ifSpaceHeld]),
-      ...typeAfterSpace(physicalKey, [ifPending(physicalKey), ifSpaceReleased]),
+      withConditions(event, [ifPending(key), ifSpaceHeld]),
+      ...typeAfterSpace(key, [ifPending(key), ifSpaceReleased]),
       setVar(pendingKey, 0),
     ])
-    .toDelayedAction([], [...typeAfterSpace(physicalKey, [ifPending(physicalKey)]), setVar(pendingKey, 0)])
+    .toDelayedAction([], [...typeAfterSpace(key, [ifPending(key)]), setVar(pendingKey, 0)])
     .parameters({ 'basic.to_delayed_action_delay_milliseconds': 1000 })
-    .condition(ifVar(layerActive, 1), layout.condition, ifExpression(`system.now.milliseconds - ${pressedAt} < 125`))
+    .condition(
+      ifVar(layerActive, 1),
+      ...onKeyboard(condition),
+      ifExpression(`system.now.milliseconds - ${pressedAt} < 125`),
+    )
 }
 
 // Space 長押しで矢印・削除レイヤー、タップで Space ＋ 英数にする
@@ -109,20 +118,17 @@ export default rule('space-layer').manipulators([
       { ...setNow(tappedAt), conditions: [ifLayerUnused] },
     ]),
 
-  ...layouts.flatMap((layout) => Object.entries(layerKeys).map(([key, event]) => pendingLayerKey(layout, key, event))),
+  ...layerKeys.map(pendingLayerKey),
 
   // Space を押してから 0.125 秒以内にレイヤーのキー以外を押したら、文章を速く打っているとみなして Space とそのキーを順番に出す
   map({ any: 'key_code', modifiers: { optional: ['any'] } })
     .to([...tapEvents, setVar(layerActive, 0), setVar(layerUsed, 1), { from_event: true }])
     .condition(ifVar(layerActive, 1), ifExpression(`system.now.milliseconds - ${pressedAt} < 125`)),
 
-  // キーボードごとに、右手を置く位置のキーで受けて、キーを入れ替える下の段のルールを通ったあとに表のとおりのキーになるキーを出す
-  ...layouts.flatMap((layout) =>
-    Object.entries(layerKeys).map(([key, event]) =>
-      map(layout.physicalKey(key as FromKeyCode), null, 'any')
-        .to([setVar(layerUsed, 1), layout.beforeLayout(event)])
-        .condition(ifVar(layerActive, 1), layout.condition),
-    ),
+  ...layerKeys.map(({ key, event, condition }) =>
+    map(key, null, 'any')
+      .to([setVar(layerUsed, 1), event])
+      .condition(ifVar(layerActive, 1), ...onKeyboard(condition)),
   ),
 
   map({ any: 'key_code', modifiers: { optional: ['any'] } })

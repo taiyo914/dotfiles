@@ -6,6 +6,13 @@ const magicKeyboardIdentifier: DeviceIdentifier = { vendor_id: 1452, product_id:
 // 内蔵キーボードと Magic Keyboard with Touch ID（Vendor ID 1452 / Product ID 666）のときだけ動かす
 export const ifAppleKeyboards = ifDevice([{ is_built_in_keyboard: true }, magicKeyboardIdentifier])
 
+// karabiner.json の devices で、内蔵キーボードと Magic Keyboard with Touch ID を指すもの
+// 内蔵キーボードは Vendor ID と Product ID を持たないので、is_keyboard だけで指す（karabiner_cli --list-connected-devices で確かめられる）
+export const appleKeyboardIdentifiers = [
+  { is_keyboard: true },
+  { is_keyboard: true, ...magicKeyboardIdentifier },
+]
+
 // 内蔵キーボードと Magic Keyboard 以外のキーボードのときだけ動かす
 export const ifOtherKeyboards = ifAppleKeyboards.unless()
 
