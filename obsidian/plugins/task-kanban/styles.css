@@ -403,6 +403,32 @@ body {
   --icon-size: 16px;
 }
 
+/* よく使う絵文字の横並び。行を選んでいるときは、行全体ではなく ← → で選んでいる絵文字だけに色を付ける */
+.task-kanban-emoji-favorites {
+  display: flex;
+  gap: 4px;
+  cursor: default;
+}
+
+.suggestion-item.task-kanban-emoji-favorites.is-selected {
+  background: none;
+}
+
+.task-kanban-emoji-favorite {
+  padding: 2px 8px;
+  border-radius: var(--radius-s);
+  font-size: 1.4em;
+  cursor: pointer;
+}
+
+.task-kanban-emoji-favorite:hover {
+  background: var(--background-modifier-hover);
+}
+
+.task-kanban-emoji-favorites.is-selected .task-kanban-emoji-favorite.is-current {
+  background: var(--background-modifier-active-hover);
+}
+
 /* 「候補が見つかりませんでした」などの選べない案内の行と、検索している間の検索の項目。選べないので、選んでいる行の色も付けない */
 .task-kanban-emoji-suggestion.is-message,
 .task-kanban-emoji-suggestion.is-message.is-selected,

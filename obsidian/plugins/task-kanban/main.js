@@ -102,6 +102,9 @@ const EMOJI_SHELL = "/bin/zsh";
 const EMOJI_SHELL_ARGS = ["-l", "-i", "-c", 'emoji "$1"', "zsh"];
 const EMOJI_TIMEOUT = 60 * 1000;
 
+// 絵文字を選ぶ画面の一番上に横並びで出す、よく使う絵文字
+const FAVORITE_EMOJIS = ["👀", "♻️", "📘", "🔥"];
+
 // 前後のカードの order の差がこれより小さくなったら、列の order を 1, 2, 3... に振り直す
 const MIN_ORDER_GAP = 1e-6;
 
@@ -710,8 +713,8 @@ function isSingleEmoji(text) {
 }
 
 // 絵文字を選ぶ画面。絵文字を入力して Enter で決めるか、Claude に出してもらった候補から選ぶ。
-// 一覧の項目は kind で分ける: input（入力した絵文字を使う）/ emoji（決める絵文字）/ search-input（入力した文字から候補を探す）/
-// search-title（タイトルから候補を探す）/ remove（絵文字を外す）/ message（選べない案内）
+// 一覧の項目は kind で分ける: favorites（よく使う絵文字の横並び）/ input（入力した絵文字を使う）/ emoji（決める絵文字）/
+// search-input（入力した文字から候補を探す）/ search-title（タイトルから候補を探す）/ remove（絵文字を外す）/ message（選べない案内）
 class EmojiSuggestModal extends SuggestModal {
   constructor(app, { label, title, candidates, search, onChoose, onClosed }) {
     super(app);
@@ -725,12 +728,24 @@ class EmojiSuggestModal extends SuggestModal {
     this.message = null;
     this.searchingKind = null;
     this.lastQuery = "";
+    this.favoriteIndex = 0;
     this.selectOnlyWhenMouseMoves();
+    this.scope.register([], "ArrowLeft", () => this.moveFavorite(-1));
+    this.scope.register([], "ArrowRight", () => this.moveFavorite(1));
     this.setPlaceholder("絵文字を入力して Enter");
   }
 
+  // よく使う絵文字の行を選んでいるときだけ、← → で選ぶ絵文字を動かす。それ以外では false を返さず、入力欄のカーソルを普通に動かす
+  moveFavorite(step) {
+    const selected = this.chooser.values?.[this.chooser.selectedItem];
+    if (selected?.kind !== "favorites") return true;
+    this.favoriteIndex = Math.min(Math.max(this.favoriteIndex + step, 0), FAVORITE_EMOJIS.length - 1);
+    this.favoriteEls?.forEach((el, i) => el.toggleClass("is-current", i === this.favoriteIndex));
+    return false;
+  }
+
   // 画面が開いたときや一覧を作り直したときに、カーソルの下に項目が出ると、マウスを動かしていなくても mousemove が届き、
-  // Obsidian がカーソルの下の項目を選んでしまう。先頭の「入力した絵文字を使う」を選んだままにするため、
+  // Obsidian がカーソルの下の項目を選んでしまう。先頭の項目（よく使う絵文字か「入力した絵文字を使う」）を選んだままにするため、
   // Obsidian の「カーソルの下の項目を選ぶ」機能（公開 API ではない）を止めて、カーソルの位置が変わったときだけ自分で選ぶ
   selectOnlyWhenMouseMoves() {
     this.chooser.shouldSelectOnHover?.(false);
@@ -750,7 +765,9 @@ class EmojiSuggestModal extends SuggestModal {
       this.message = null;
     }
 
-    const items = [{ kind: "input", emoji: q, name: "入力した絵文字を使う" }];
+    // 文字を入力したら Enter で「入力した絵文字を使う」を選べるように、よく使う絵文字は入力欄が空のときだけ出す
+    const items = q ? [] : [{ kind: "favorites" }];
+    items.push({ kind: "input", emoji: q, name: "入力した絵文字を使う" });
     if (this.message) items.push({ kind: "message", ...this.message });
     for (const c of this.candidates) items.push({ kind: "emoji", ...c });
     if (this.search) {
@@ -769,6 +786,10 @@ class EmojiSuggestModal extends SuggestModal {
   }
 
   renderSuggestion(item, el) {
+    if (item.kind === "favorites") {
+      this.renderFavorites(el);
+      return;
+    }
     el.addClass("task-kanban-emoji-suggestion");
     el.toggleClass("is-message", item.kind === "message");
     el.toggleClass("is-error", Boolean(item.isError));
@@ -785,11 +806,25 @@ class EmojiSuggestModal extends SuggestModal {
     el.createSpan({ cls: "task-kanban-emoji-suggestion-name", text: item.name });
   }
 
+  renderFavorites(el) {
+    el.addClass("task-kanban-emoji-favorites");
+    this.favoriteEls = FAVORITE_EMOJIS.map((emoji, i) => {
+      const favoriteEl = el.createSpan({ cls: "task-kanban-emoji-favorite", text: emoji });
+      favoriteEl.toggleClass("is-current", i === this.favoriteIndex);
+      favoriteEl.dataset.index = String(i);
+      return favoriteEl;
+    });
+  }
+
   // 入力した絵文字を使うとき、候補を探すとき、案内の行では画面を閉じない。それ以外は通常どおり閉じて onChooseSuggestion に進む
   selectSuggestion(item, evt) {
     const q = this.inputEl.value.trim();
     if (item.kind === "input") {
       this.chooseInput(q, evt);
+      return;
+    }
+    if (item.kind === "favorites") {
+      this.chooseFavorite(evt);
       return;
     }
     if (item.kind === "message" || item.disabled) return;
@@ -810,6 +845,14 @@ class EmojiSuggestModal extends SuggestModal {
       return;
     }
     super.selectSuggestion(item, evt);
+  }
+
+  // クリックしたときはクリックした絵文字に、Enter のときは ← → で選んでいる絵文字に決める。絵文字の間をクリックしたときは何もしない
+  chooseFavorite(evt) {
+    const clickedEl = evt instanceof MouseEvent ? evt.target.closest(".task-kanban-emoji-favorite") : null;
+    if (evt instanceof MouseEvent && !clickedEl) return;
+    const index = clickedEl ? Number(clickedEl.dataset.index) : this.favoriteIndex;
+    super.selectSuggestion({ kind: "emoji", emoji: FAVORITE_EMOJIS[index] }, evt);
   }
 
   chooseInput(text, evt) {
