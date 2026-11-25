@@ -27,7 +27,11 @@ end
 
 -- nvim を起動したときに、ファイルツリーを最初から開いておく
 -- カーソルはファイルツリーに移さず、編集画面に残す
+-- 環境変数 NVIM_NO_EXPLORER が入っているときは開かない（Claude Code の Ctrl+G で開いたときなど）
 local function on_start()
+  if vim.env.NVIM_NO_EXPLORER then
+    return
+  end
   Snacks.explorer({ cwd = LazyVim.root(), enter = false })
 end
 

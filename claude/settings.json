@@ -1,7 +1,8 @@
 {
   "env": {
     "ENABLE_TOOL_SEARCH": "true",
-    "CLAUDE_CODE_PLUGIN_DIRS": "~/.claude/mods/heading-underline"
+    "CLAUDE_CODE_PLUGIN_DIRS": "~/.claude/mods/heading-underline",
+    "VISUAL": "herdr-editor.sh"
   },
   "attribution": {
     "commit": "",

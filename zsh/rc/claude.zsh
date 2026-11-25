@@ -3,6 +3,10 @@
 # claudecodeの画面設定
 export CLAUDE_CODE_NO_FLICKER=1
 
+# settings.json の VISUAL に書いた herdr-editor.sh を、パスなしの名前で見つけられるようにする
+# Claude Code はエディタをシェルを通さずに起動し ~ や $HOME を展開しないので、名前だけで呼べるようにしている
+export PATH="$DOTFILES/claude/scripts:$PATH"
+
 cc() {
   local model
   case "$1" in
