@@ -30,6 +30,8 @@ const commonLayerKeys = {
   r: toKey('right_arrow', 'left_option'),
   q: toKey('delete_or_backspace', 'left_option'),
   t: toKey('delete_forward'),
+  // かなキーのタップはかなに切り替えるので、Space と一緒に押したら英数に切り替える
+  japanese_kana: toKey('japanese_eisuu'),
   h: toKey('0'),
   j: toKey('1'),
   k: toKey('2'),

@@ -84,13 +84,14 @@ Karabiner-Elements は、あるルールが出したキーをほかのルール�
 | `chrome-new-tab-in-group` | Chrome で `Cmd+T` / `Cmd+Ctrl+T` → タブグループの中 / 外に新しいタブ |
 | `apple-keyboards-colon-first` | JIS の `M` のキー（配列の付け替えで `;` のキー）を、単独で `:`、Shift と一緒で `;` にする |
 | `apple-keyboards-slash-hold-to-shift` | 右 Shift をタップで `/`、ホールドで右 Shift |
-| `apple-keyboards-right-command-tap-to-eisuu` | 右 Command タップ → 英数 |
+| `apple-keyboards-right-command-tap-to-backspace` | 右 Command タップ → Backspace |
 | `slack-disable-esc` | Slack で Esc を無効にする |
 | `slack-arrow-channel-switch` | Slack で `Cmd+↓` / `Cmd+↑` → 次 / 前のチャンネル。Shift も押すと未読のチャンネルだけ |
 | `shift-backspace-to-delete` | `Shift+Backspace` → Delete forward |
 | `ctrl-emacs` | Ctrl + H/D/F/B/N/P/A/E/U → Emacs 風の移動・削除 |
 | `ime-composing` | 日本語の入力途中かどうかを変数 `ime_composing` に記録する |
 | `ime-disable-esc` | 日本語の入力途中に Esc を押しても文字が消えないようにする |
+| `ctrl-h-d-disabled` | `Ctrl+H` / `Ctrl+D` を無効にする（ほかの消し方に慣れる練習用） |
 
 ## 3. 各ルールの使い方
 
@@ -115,7 +116,7 @@ Space を押しながら左手のキーを押すとカーソル移動や削除�
 | Space + `W` / `R`             | 1 単語左 / 右（`Option+←` / `Option+→`）               |
 | Space + `Q`                   | カーソルの左の 1 単語を削除（`Option+Delete`）                 |
 | Space + `T`                   | カーソルの右の 1 文字を削除（`Delete forward`）                |
-| Space + `H` / `J` / `K` / `L` / L の右のキー | `0` / `1` / `2` / `3` / `4`                 |
+| Space + かなキー（印字は右 Command） | 英数に切り替える。かなキーのタップはかなに切り替えるので、どちらもかなキーで切り替えられる || Space + `H` / `J` / `K` / `L` / L の右のキー | `0` / `1` / `2` / `3` / `4`                 |
 | Space + `Y` / `U` / `I` / `O` / `P` | `5` / `6` / `7` / `8` / `9`                 |
 
 内蔵キーボードと Magic Keyboard では、右手のキーが配列に合わせて 2 つ右にずれる。たとえば `0` は `H` が出るキー（JIS の印字は `K`）、`4` は `-` が出るキー（JIS の印字は `]`）になる。
@@ -198,7 +199,7 @@ Cmd と一緒に押しても入れ替えるので、たとえば Ghostty では 
 
 `space-layer` と `apple-keyboards-kana-symbol-layer` の右手のキーも、この配列に合わせて 2 つ右にずれる。
 
-さらに、かなキーと右 Command を入れ替える。印字が右 Command のキーを押している間は `apple-keyboards-kana-symbol-layer` の記号レイヤーになり、タップするとかなに切り替わる。印字がかなのキーは右 Command になる（タップで英数。`apple-keyboards-right-command-tap-to-eisuu`）。
+さらに、かなキーと右 Command を入れ替える。印字が右 Command のキーを押している間は `apple-keyboards-kana-symbol-layer` の記号レイヤーになり、タップするとかなに切り替わる。印字がかなのキーは右 Command になる（タップで Backspace。`apple-keyboards-right-command-tap-to-backspace`）。
 
 キーの付け替えは、Complex Modifications のルールではなく、内蔵キーボードと Magic Keyboard の Simple Modifications に書く（`npm run build` で `karabiner.json` に書き出す）。Simple Modifications はどのルールよりも先に当たるので、ほかのルールは付け替えたあとのキーを受け取る。たとえば記号レイヤーは、印字が右 Command のキーを「かなキー」として受け取る。そのため、ほかのルールはキーボードごとに受けるキーを変えなくてよい。
 
@@ -230,6 +231,8 @@ Shift や Cmd と一緒に押したとき（たとえば `Shift+Esc` で全チ�
 | `Ctrl+U`            | 行頭までを消す（`Cmd+Backspace`）               |              |
 
 注意： vim では cmd をうまく認識してくれないため、 ctrl A/E/U はうまくうごかない
+
+注意: `ctrl-h-d-disabled` を ON にしている間は、`Ctrl+H` / `Ctrl+D` を押しても何も起きない（「3-24. `ctrl-h-d-disabled`」）。
 
 ### 3-11. `magic-keyboard-disabled`
 
@@ -359,13 +362,26 @@ hold-preferredで、200 ms 以内でも他のキーと組み合わさったと�
 
 内蔵キーボードと Magic Keyboard のみ適用。
 
-### 3-22. `apple-keyboards-right-command-tap-to-eisuu`
+### 3-22. `apple-keyboards-right-command-tap-to-backspace`
 
-右 Command をタップすると、英数に切り替える。200 ms 以上長押しするか、ほかのキーと一緒に押すと右 Command になる。内蔵キーボードと Magic Keyboard のみ適用。
+右 Command をタップすると Backspace になる。200 ms 以上長押しするか、ほかのキーと一緒に押すと右 Command になる。内蔵キーボードと Magic Keyboard のみ適用。
 
-配列の付け替えでかなキーと右 Command を入れ替えているので、実際に押すのは印字がかなのキー。印字が右 Command のキーはかなキーとして記号レイヤー（タップでかな）になる。英数とかなの切り替えが右手だけで済む。
+配列の付け替えでかなキーと右 Command を入れ替えているので、実際に押すのは印字がかなのキー。印字が右 Command のキーはかなキーとして記号レイヤー（タップでかな）になる。
+
+| 操作 | 結果 |
+| - | - |
+| タップ | Backspace（左の 1 文字を消す） |
+| 素早く 2 回押して、2 回目を長押し | 押している間、Backspace が連続で入力される |
+| Shift を押しながらタップ | Delete forward（右の 1 文字を消す）。下の段の `shift-backspace-to-delete` に渡るため |
+| 長押し、またはほかのキーと一緒に押す | 右 Command |
 
 hold-preferredで、200 ms 以内でも他のキーと組み合わさったときは Command にする。
+
+長押しは右 Command に使っているので、そのままでは Backspace を連続で入力できない。そのため、`space-layer` の Space と同じように、タップしてから 200 ms 以内にもう一度押したら、押している間 Backspace を連続で入力する。
+
+英数には、Space + かなキー（印字は右 Command）、Space のタップ、左の英数キーのタップで切り替える。
+
+注意: タップして Backspace を出してから 200 ms 以内に、ショートカットのつもりで右 Command を押すと、右 Command にならずに Backspace が出る。
 
 ### 3-23. `apple-keyboards-colon-first`
 
@@ -381,3 +397,13 @@ JIS の `M` のキー（配列の付け替えで `;` になるキー）は、文
 配列の付け替えは Simple Modifications でやっているが、この部分は修飾キーによって動きを変える必要があり、Simple Modifications ではできないので、ルールにしている。
 
 ほかのルールが出した `;` も受けるように、`src/stages.ts` の 2 段目に置く。たとえば Space を押しながら JIS の `M` のキーを押したときや、記号レイヤーの `C` も `:` になる。
+
+### 3-24. `ctrl-h-d-disabled`
+
+`Ctrl+H` / `Ctrl+D` を押しても何も起きないようにする。`Ctrl+H` / `Ctrl+D` 以外の消し方に慣れる練習のため。
+
+Karabiner の画面でこのルールを OFF にすると、`Ctrl+H` / `Ctrl+D` は `ctrl-emacs` の動き（Backspace / Delete forward）に戻る。ただし、`npm run build` を実行すると ON に戻る。
+
+`ctrl-emacs` は下の段にあり、このルールの出力を受け取る。そのため、`Ctrl+H` / `Ctrl+D` をそのまま出すのではなく、何も入力しないキー（`vk_none`）を出している。
+
+注意: ターミナルの `Ctrl+D`（入力の終わりを知らせるキー）も使えなくなる。

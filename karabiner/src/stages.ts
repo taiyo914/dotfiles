@@ -4,7 +4,7 @@ import appleKeyboardsCtrlTapToEsc from './rules/apple-keyboards-ctrl-tap-to-esc.
 import appleKeyboardsEisuuHoldToCommand from './rules/apple-keyboards-eisuu-hold-to-command.ts'
 import appleKeyboardsFnToOption from './rules/apple-keyboards-fn-to-option.ts'
 import appleKeyboardsKanaSymbolLayer from './rules/apple-keyboards-kana-symbol-layer.ts'
-import appleKeyboardsRightCommandTapToEisuu from './rules/apple-keyboards-right-command-tap-to-eisuu.ts'
+import appleKeyboardsRightCommandTapToBackspace from './rules/apple-keyboards-right-command-tap-to-backspace.ts'
 import appleKeyboardsSlashHoldToShift from './rules/apple-keyboards-slash-hold-to-shift.ts'
 import appleKeyboardsTabHoldToOption from './rules/apple-keyboards-tab-hold-to-option.ts'
 import chromeArrowTabSwitch from './rules/chrome-arrow-tab-switch.ts'
@@ -13,6 +13,7 @@ import chromeNewTabInGroup from './rules/chrome-new-tab-in-group.ts'
 import chromeSplitView from './rules/chrome-split-view.ts'
 import chromeZoomIn from './rules/chrome-zoom-in.ts'
 import ctrlEmacs from './rules/ctrl-emacs.ts'
+import ctrlHDDisabled from './rules/ctrl-h-d-disabled.ts'
 import imeComposing from './rules/ime-composing.ts'
 import imeDisableEsc from './rules/ime-disable-esc.ts'
 import macbookKeyboardDisabled from './rules/macbook-keyboard-disabled.ts'
@@ -31,12 +32,13 @@ export const stages: Stage[] = [
     magicKeyboardDisabled,
     spaceLayer,
     appleKeyboardsKanaSymbolLayer,
+    ctrlHDDisabled,
     appleKeyboardsFnToOption,
     appleKeyboardsCtrlTapToEsc,
     appleKeyboardsTabHoldToOption,
     appleKeyboardsEisuuHoldToCommand,
     appleKeyboardsSlashHoldToShift,
-    appleKeyboardsRightCommandTapToEisuu,
+    appleKeyboardsRightCommandTapToBackspace,
     chromeImgWidth,
   ],
   appleKeyboardsColonFirst,
