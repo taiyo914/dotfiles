@@ -85,6 +85,7 @@ Karabiner-Elements は、あるルールが出したキーをほかのルール�
 | `apple-keyboards-colon-first` | JIS の `M` のキー（配列の付け替えで `;` のキー）を、単独で `:`、Shift と一緒で `;` にする |
 | `apple-keyboards-slash-hold-to-shift` | 右 Shift をタップで `/`、ホールドで右 Shift |
 | `apple-keyboards-right-command-tap-to-eisuu` | 右 Command タップ → 英数 |
+| `apple-keyboards-screenshot-keys` | JIS の `^` / `¥` のキー → スクリーンショット（macOS / Shottr） |
 | `slack-disable-esc` | Slack で Esc を無効にする |
 | `slack-arrow-channel-switch` | Slack で `Cmd+↓` / `Cmd+↑` → 次 / 前のチャンネル。Shift も押すと未読のチャンネルだけ |
 | `shift-backspace-to-delete` | `Shift+Backspace` → Delete forward |
@@ -182,7 +183,7 @@ Chrome の分割ビューを `Cmd+D` で開く。Chrome でのみ適用。
 
 | JIS の印字 | 数字の段 |
 | - | - |
-| `-` / `^` / `¥` | `=` / なし / なし |
+| `-` / `^` / `¥` | `=` / F18 / F19 |
 
 | 段 | JIS の印字 → 入力されるキー |
 | - | - |
@@ -190,7 +191,7 @@ Chrome の分割ビューを `Cmd+D` で開く。Chrome でのみ適用。
 | A の段 | `H` → `[`、`J` → `]`、`K` → `H`、`L` → `J`、`;` → `K`、`:` → `L`、`]` → `-` |
 | Z の段 | `N` → `\`、`M` → `;`、`,` → `N`、`.` → `M`、`/` → `,`、`_` → `.`、右 Shift → `/`（`apple-keyboards-slash-hold-to-shift`） |
 
-表のキーはどれも、Shift と一緒に押すと US 配列で Shift と一緒に押したときの文字になる（たとえば `'` のキーは `"`）。`^` と `¥` のキーは何も入力しない。
+表のキーはどれも、Shift と一緒に押すと US 配列で Shift と一緒に押したときの文字になる（たとえば `'` のキーは `"`）。`^` と `¥` のキーは F18 / F19 にして、`apple-keyboards-screenshot-keys` でスクリーンショットのキーにする。
 
 さらに、JIS の `M` のキーは、文字を打つときだけ `:` を先にする（`apple-keyboards-colon-first`）。
 
@@ -381,3 +382,14 @@ JIS の `M` のキー（配列の付け替えで `;` になるキー）は、文
 配列の付け替えは Simple Modifications でやっているが、この部分は修飾キーによって動きを変える必要があり、Simple Modifications ではできないので、ルールにしている。
 
 ほかのルールが出した `;` も受けるように、`src/stages.ts` の 2 段目に置く。たとえば Space を押しながら JIS の `M` のキーを押したときや、記号レイヤーの `C` も `:` になる。
+
+### 3-24. `apple-keyboards-screenshot-keys`
+
+JIS の Backspace の左にある 2 つのキー（`^` と `¥`）で、スクリーンショットを撮る。内蔵キーボードと Magic Keyboard のみ適用。
+
+| 押すキー（JIS の印字） | 送るキー | 結果 |
+| - | - | - |
+| `^` | `Cmd+Ctrl+Shift+4` | macOS のスクリーンショット。範囲を選んでクリップボードにコピーする |
+| `¥` | `Cmd+Shift+2` | Shottr のスクリーンショット |
+
+配列の付け替え（「3-7. 内蔵キーボードと Magic Keyboard の配列」）で、`^` と `¥` のキーをいったん F18 / F19 にしてから、このルールで送るキーに変える。`-` のキーを `=` に付け替えているので、`^` のキー（もとは `=`）をそのまま受けると、`-` のキーと区別できないため。

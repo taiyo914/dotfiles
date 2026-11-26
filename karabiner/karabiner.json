@@ -43087,6 +43087,61 @@
                         ]
                     },
                     {
+                        "description": "apple-keyboards-screenshot-keys",
+                        "manipulators": [
+                            {
+                                "conditions": [
+                                    {
+                                        "identifiers": [
+                                            { "is_built_in_keyboard": true },
+                                            {
+                                                "product_id": 666,
+                                                "vendor_id": 1452
+                                            }
+                                        ],
+                                        "type": "device_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "f18",
+                                    "modifiers": { "optional": ["any"] }
+                                },
+                                "to": [
+                                    {
+                                        "key_code": "4",
+                                        "modifiers": ["command", "control", "shift"]
+                                    }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "identifiers": [
+                                            { "is_built_in_keyboard": true },
+                                            {
+                                                "product_id": 666,
+                                                "vendor_id": 1452
+                                            }
+                                        ],
+                                        "type": "device_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "f19",
+                                    "modifiers": { "optional": ["any"] }
+                                },
+                                "to": [
+                                    {
+                                        "key_code": "2",
+                                        "modifiers": ["command", "shift"]
+                                    }
+                                ],
+                                "type": "basic"
+                            }
+                        ]
+                    },
+                    {
                         "description": "chrome-img-width",
                         "manipulators": [
                             {
@@ -44319,11 +44374,11 @@
                         },
                         {
                             "from": { "key_code": "equal_sign" },
-                            "to": [{ "key_code": "vk_none" }]
+                            "to": [{ "key_code": "f18" }]
                         },
                         {
                             "from": { "key_code": "international3" },
-                            "to": [{ "key_code": "vk_none" }]
+                            "to": [{ "key_code": "f19" }]
                         },
                         {
                             "from": { "key_code": "y" },
@@ -44425,11 +44480,11 @@
                         },
                         {
                             "from": { "key_code": "equal_sign" },
-                            "to": [{ "key_code": "vk_none" }]
+                            "to": [{ "key_code": "f18" }]
                         },
                         {
                             "from": { "key_code": "international3" },
-                            "to": [{ "key_code": "vk_none" }]
+                            "to": [{ "key_code": "f19" }]
                         },
                         {
                             "from": { "key_code": "y" },

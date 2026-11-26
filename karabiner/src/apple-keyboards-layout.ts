@@ -4,10 +4,11 @@ import { appleKeyboardIdentifiers } from './conditions.ts'
 // JIS キーボードのキーを、US 配列のどのキーとして扱うか。右手のアルファベットを 2 つ右のキーに移し、空いたキーに記号を置く
 // ここに書いていないキーは US 配列の同じ位置のキーのまま
 const customLayoutKeys: Array<[FromKeyCode, ToKeyCode]> = [
-  // 数字の段: JIS の - のキーを = / + にし、^ と ¥ のキーは何も入力しない
+  // 数字の段: JIS の - のキーを = / + にし、^ と ¥ のキーを F18 / F19 にする。F18 / F19 は apple-keyboards-screenshot-keys でスクリーンショットのキーにする
+  // ^ のキーをルールで直接受けないのは、- のキーを = にしたので、^ のキー（もとは =）と区別できなくなるため
   ['hyphen', 'equal_sign'],
-  ['equal_sign', 'vk_none'],
-  ['international3', 'vk_none'],
+  ['equal_sign', 'f18'],
+  ['international3', 'f19'],
   // Q の段: JIS の Y U のキーを ' ` にし、I O P @ [ のキーを Y U I O P にする
   ['y', 'quote'],
   ['u', 'grave_accent_and_tilde'],
