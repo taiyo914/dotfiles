@@ -115,6 +115,40 @@ vim.api.nvim_create_autocmd("InsertLeave", {
   end,
 })
 
+-- ファイルを開いているウィンドウが1つもなければ、ダッシュボードのウィンドウを返す
+local function dashboard_win_if_no_file_win()
+  local dashboard_win
+  for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+    local buf = vim.api.nvim_win_get_buf(win)
+    local is_floating = vim.api.nvim_win_get_config(win).relative ~= ""
+    if not is_floating and vim.bo[buf].buftype == "" then
+      return nil
+    end
+    if vim.bo[buf].filetype == "snacks_dashboard" then
+      dashboard_win = win
+    end
+  end
+  return dashboard_win
+end
+
+-- quickfix ウィンドウで Enter を押したとき、ファイルを開いているウィンドウがなければ、ダッシュボードのウィンドウにファイルを開く
+-- Neovim はダッシュボードを「ファイルを開けないウィンドウ」として扱い、quickfix ウィンドウを割って小さいウィンドウを作ってしまうため
+-- ロケーションリストは、持ち主のウィンドウにファイルを開くので、元の動作のままにする
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = "qf",
+  callback = function(event)
+    vim.keymap.set("n", "<CR>", function()
+      local entry_number = vim.fn.line(".")
+      local is_loclist = vim.fn.win_gettype() == "loclist"
+      local dashboard_win = not is_loclist and dashboard_win_if_no_file_win()
+      if dashboard_win then
+        vim.api.nvim_set_current_win(dashboard_win)
+      end
+      vim.cmd((is_loclist and "ll " or "cc ") .. entry_number)
+    end, { buffer = event.buf, desc = "Open Quickfix Entry" })
+  end,
+})
+
 -- Markdown ではスペルチェックをオフにする
 -- 必要なときは <leader>us でオンにできる
 vim.api.nvim_create_autocmd("FileType", {
