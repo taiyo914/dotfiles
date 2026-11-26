@@ -104,7 +104,7 @@ type = "shell"
 command = '"$HOME/dotfiles/herdr/scripts/toggle-split.sh"'
 description = "toggle pane split direction"
 
-# フォーカスしている pane を、fzf で選んだタブか新しいタブに移す
+# フォーカスしている pane を、fzf で選んだタブか、新しいタブ、新しいスペースに移す
 [[keys.command]]
 key = "prefix+m"
 type = "popup"

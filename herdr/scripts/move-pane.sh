@@ -1,5 +1,5 @@
 #!/bin/sh
-# フォーカスしている pane を、fzf で選んだタブ（または新しいタブ）に移す
+# フォーカスしている pane を、fzf で選んだタブ（または新しいタブ、新しいスペース）に移す
 # herdr の [[keys.command]] の popup から呼ばれる前提（HERDR_* の環境変数を使う）
 set -eu
 
@@ -54,6 +54,7 @@ list=$(jq -rn \
           // "[\($procs[.pane_id] // "?")] \((.foreground_cwd // .cwd) | split("/") | last)") | join(" | ")})
       | from_entries) as $paneTitles
   | "new\t＋ 新しいタブ",
+    "new-workspace\t＋ 新しいスペース",
     ($tabs.result.tabs
       | map(select(.tab_id != $tab))
       | sort_by(.workspace_id != $cur, .workspace_id, .number)[]
@@ -67,6 +68,8 @@ dest=$(printf '%s' "$choice" | cut -f1)
 
 if [ "$dest" = "new" ]; then
   "$herdr" pane move "$pane" --new-tab --focus >/dev/null
+elif [ "$dest" = "new-workspace" ]; then
+  "$herdr" pane move "$pane" --new-workspace --focus >/dev/null
 else
   # 移動先のタブでは右に並べる。上下にしたいときは移動したあとに toggle-split.sh で切り替える
   "$herdr" pane move "$pane" --tab "$dest" --split right --focus >/dev/null
