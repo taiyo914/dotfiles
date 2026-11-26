@@ -1,5 +1,5 @@
 #!/bin/sh
-# フォーカスしている pane の作業ディレクトリで lazygit を開く
+# フォーカスしている pane の作業ディレクトリで、ポップアップの中にシェルを開く
 # herdr の [[keys.command]] の popup から呼ばれる前提（HERDR_* の環境変数を使う）
 set -eu
 
@@ -12,4 +12,4 @@ dir=$("$herdr" pane get "$HERDR_ACTIVE_PANE_ID" \
 dir="${dir:-${HERDR_ACTIVE_PANE_CWD:-$PWD}}"
 
 cd "$dir"
-exec lazygit
+exec "${SHELL:-/bin/zsh}" -l

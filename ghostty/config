@@ -34,9 +34,6 @@ keybind = cmd+z=text:\x1f
 keybind = cmd+d=unbind
 keybind = cmd+shift+d=unbind
 keybind = cmd+w=unbind
-# cmd+] / cmd+[ = 次 / 前のペインへ移動
-keybind = cmd+[=unbind
-keybind = cmd+]=unbind
 # cmd+alt+矢印 = 矢印の方向のペインへ移動
 keybind = cmd+alt+arrow_left=unbind
 keybind = cmd+alt+arrow_down=unbind
@@ -47,18 +44,20 @@ keybind = cmd+ctrl+arrow_left=unbind
 keybind = cmd+ctrl+arrow_down=unbind
 keybind = cmd+ctrl+arrow_up=unbind
 keybind = cmd+ctrl+arrow_right=unbind
-# cmd+shift+enter = ペインを全画面にする / 戻す
-keybind = cmd+shift+enter=unbind
+# cmd+enter = ペインを全画面にする / 戻す（Ghostty の「ウィンドウを全画面にする」は使わないので外す）
+keybind = cmd+enter=unbind
 
 # タブ
 # cmd+t=タブ作成 / cmd+alt+w=タブを閉じる / cmd+shift+t=タブの名前を変える
 keybind = cmd+t=unbind
 keybind = cmd+alt+w=unbind
 keybind = cmd+shift+t=unbind
-# cmd+shift+] / cmd+shift+[ = 次 / 前のタブへ移動
-keybind = cmd+shift+[=unbind
-keybind = cmd+shift+]=unbind
-# cmd+1〜9 = 番号のタブへ移動
+# cmd+] / cmd+[ = 次 / 前のタブへ移動
+keybind = cmd+[=unbind
+keybind = cmd+]=unbind
+
+# space
+# cmd+1〜9 = 番号の space へ移動
 keybind = cmd+1=unbind
 keybind = cmd+2=unbind
 keybind = cmd+3=unbind
@@ -68,8 +67,6 @@ keybind = cmd+6=unbind
 keybind = cmd+7=unbind
 keybind = cmd+8=unbind
 keybind = cmd+9=unbind
-
-# space
 # cmd+n=space作成 / cmd+shift+w=spaceを閉じる / cmd+b=サイドバーの開閉
 keybind = cmd+n=unbind
 keybind = cmd+shift+w=unbind
@@ -85,8 +82,8 @@ keybind = cmd+arrow_up=unbind
 keybind = cmd+f=text:\x1b[102;9u?
 
 # 以下は Ghostty に割り当てがないので unbind しなくても herdr に届く
+# cmd+p = herdr の prefix
 # cmd+shift+n = space の名前を変える
-# ctrl+1〜9 = 番号の space へ移動
 
 # ctrl+tab / ctrl+shift+tab = 次 / 前のタブへ移動
 # これらだけは unbind が効かないので工夫が必要
