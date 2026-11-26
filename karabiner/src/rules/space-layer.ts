@@ -80,6 +80,7 @@ const typeAfterSpace = (key: FromKeyCode, conditions: Condition[]): ToEvent[] =>
 // Space を押してから 0.125 秒以内にレイヤーのキーを押したら、すぐには何も出さず、先に離したほうで決める
 // そのキーを先に離したら（Space はまだ押している）レイヤーのキー、Space を先に離したら文章として Space とそのキーを入力する
 // 離す前にほかのキーを押したら、文章を打っているとみなして Space とそのキーを先に入力する
+// 判定を保留しているキーがあるときは、次のキーを保留せず、保留していたキーを出したあとに普通に入力させる
 function pendingLayerKey({ key, event, condition }: LayerKey) {
   return map(key, null, 'any')
     .to([setVar(pendingKey, pendingKeys.indexOf(key) + 1), setVar(layerUsed, 1)])
@@ -91,6 +92,7 @@ function pendingLayerKey({ key, event, condition }: LayerKey) {
     .toDelayedAction([], [...typeAfterSpace(key, [ifPending(key)]), setVar(pendingKey, 0)])
     .parameters({ 'basic.to_delayed_action_delay_milliseconds': 1000 })
     .condition(
+      ifVar(pendingKey, 0),
       ifVar(layerActive, 1),
       ...onKeyboard(condition),
       ifExpression(`system.now.milliseconds - ${pressedAt} < 125`),
@@ -99,11 +101,9 @@ function pendingLayerKey({ key, event, condition }: LayerKey) {
 
 // Space 長押しで矢印・削除レイヤー、タップで Space ＋ 英数にする
 export default rule('space-layer').manipulators([
-  // 判定を保留しているキーがあるときにほかのキーを押したら、保留していたキーは pendingLayerKey の toDelayedAction で先に入力されるので、押したキーはそのまま出す
-  // 保留を解除したときの変数の変更が、このキーの判定より先に反映されるかわからないため、反映されていない場合に備えて置いている
-  map({ any: 'key_code', modifiers: { optional: ['any'] } })
-    .to([setVar(layerActive, 0), setVar(layerUsed, 1), { from_event: true }])
-    .condition(ifVar(pendingKey, 0).unless()),
+  // 保留していたキーは、次のキーを押したときに toDelayedAction のキャンセルで入力される
+  // Karabiner はキャンセルの処理も上のマニピュレーターから順に動かすので、一番上に置いて、次のキーより先に入力されるようにする
+  ...layerKeys.map(pendingLayerKey),
 
   // Space をタップした直後にもう一度押したら、レイヤーにせず Space を連続で入力する
   map('spacebar', null, 'any')
@@ -117,8 +117,6 @@ export default rule('space-layer').manipulators([
       ...tapEvents.map((e) => ({ ...e, conditions: [ifLayerUnused, ...(e.conditions ?? [])] })),
       { ...setNow(tappedAt), conditions: [ifLayerUnused] },
     ]),
-
-  ...layerKeys.map(pendingLayerKey),
 
   // Space を押してから 0.125 秒以内にレイヤーのキー以外を押したら、文章を速く打っているとみなして Space とそのキーを順番に出す
   map({ any: 'key_code', modifiers: { optional: ['any'] } })
