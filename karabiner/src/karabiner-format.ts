@@ -11,7 +11,7 @@ type Config = {
   profiles: { complex_modifications?: { parameters?: Record<string, unknown> } }[]
 }
 
-const karabinerCli = '/Library/Application Support/org.pqrs/Karabiner-Elements/bin/karabiner_cli'
+const karabinerCli = '/Applications/Karabiner-Elements.app/Contents/Helpers/karabiner_cli'
 
 // Karabiner が保存するときと同じ形の JSON 文字列を作る
 export function formatLikeKarabiner(config: Config): string {
