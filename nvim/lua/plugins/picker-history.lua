@@ -543,10 +543,12 @@ local function preview_file_with_context(ctx)
   return result
 end
 
--- 入力が空なら履歴を返し、入力があれば通常の grep を実行する
+-- 検索する言葉が空（入力が空か、「-- -g !…」のような rg のオプションだけ）なら履歴を返し、それ以外は通常の grep を実行する
 local function grep_or_history(opts, ctx)
   record_cwd_in_history(ctx.picker)
-  if ctx.filter.search == "" then
+  -- 前に空白を足すのは、「-- 」で始まる入力も「--」の後ろをオプションとして読ませるため
+  local search_word = Snacks.picker.util.parse(" " .. ctx.filter.search)
+  if vim.trim(search_word) == "" then
     return history_items(ctx.picker, "search")
   end
   return require("snacks.picker.source.grep").grep(opts, ctx)
