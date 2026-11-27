@@ -13,23 +13,37 @@ esac
 
 panes=$("$herdr" pane list | jq -r --arg id "$id" ".result.panes[] | $filter | .pane_id")
 
-panes_running_nvim() {
+# 閉じるペインのうち nvim が動いているものを、「ペイン ID と nvim の pid」の組で1行ずつ出す
+nvim_processes() {
   for pane in $panes; do
     "$herdr" pane process-info --pane "$pane" \
-      | jq -e '.result.process_info.foreground_processes | any(.name == "nvim")' >/dev/null \
-      && echo "$pane"
+      | jq -r --arg pane "$pane" '(.result.process_info.foreground_processes // [])[] | select(.name == "nvim") | "\($pane) \(.pid)"'
   done
-  return 0
 }
 
-nvim_panes=$(panes_running_nvim)
-for pane in $nvim_panes; do
-  "$herdr" pane send-keys "$pane" esc : q a enter >/dev/null
+# nvim の窓口（ソケット）に :qa を送って終了させる
+# キーを打ち込むと、nvim の中で開いている lazygit などが先にキーを受け取ってしまうので、窓口から nvim 本体に直接送る
+# nvim は画面を描く親プロセスと本体の子プロセスに分かれていて、窓口を開いているのは子プロセスのほう
+# :qa を2回送るのは、lazygit を開いていると1回目の :qa で lazygit の窓だけが閉じて、nvim の終了が取りやめになるため
+quit_nvim_via_socket() {
+  for server_pid in $(pgrep -P "$1" nvim); do
+    socket=$(lsof -a -p "$server_pid" -U -Fn 2>/dev/null | sed -n 's|^n\(/.*\)|\1|p' | head -n 1)
+    [ -n "$socket" ] && nvim --server "$socket" --remote-send '<C-\><C-n>:qa<CR>:qa<CR>' && return 0
+  done
+  return 1
+}
+
+# nvim を終了させる。窓口が見つからないときは、ペインにキーを打ち込んで終了させる
+nvim_list=$(nvim_processes)
+echo "$nvim_list" | while read -r pane pid; do
+  [ -z "$pane" ] && continue
+  quit_nvim_via_socket "$pid" || "$herdr" pane send-keys "$pane" esc : q a enter >/dev/null
 done
 
-if [ -n "$nvim_panes" ]; then
+# nvim が終わるまで最大 3 秒待つ。保存していない変更があって終われないときは、閉じずに終わる
+if [ -n "$nvim_list" ]; then
   tries=0
-  while [ -n "$(panes_running_nvim)" ]; do
+  while [ -n "$(nvim_processes)" ]; do
     tries=$((tries + 1))
     [ "$tries" -gt 30 ] && exit 0
     sleep 0.1
