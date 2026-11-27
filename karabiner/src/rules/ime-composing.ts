@@ -3,14 +3,31 @@ import { ifInputSource, map, rule, type ToEvent } from 'karabiner.ts'
 // 日本語の入力途中（変換が確定する前）なら 1、そうでなければ 0 になる変数
 export const imeComposing = 'ime_composing'
 
-const letters = 'abcdefghijklmnopqrstuvwxyz'.split('') as Array<'a'>
+// 日本語入力で打つと入力途中になるキー。アルファベットだけでなく、数字や記号も入力途中になる（- の「ー」など）
+const composingKeys = [
+  ...'abcdefghijklmnopqrstuvwxyz1234567890'.split(''),
+  'hyphen',
+  'equal_sign',
+  'open_bracket',
+  'close_bracket',
+  'backslash',
+  'non_us_pound',
+  'semicolon',
+  'quote',
+  'grave_accent_and_tilde',
+  'comma',
+  'period',
+  'slash',
+  'international1',
+  'international3',
+] as Array<'a'>
 
-// 日本語入力でアルファベットを打ったら入力途中、Enter・英数・かなで確定したとみなす
+// 日本語入力で文字を打ったら入力途中、Enter・英数・かなで確定したとみなす
 export default rule('ime-composing').manipulators([
   ...(['return_or_enter', 'japanese_eisuu', 'japanese_kana'] as const).map((key) =>
     map(key, null, 'any').to(key).toVar(imeComposing, 0),
   ),
-  ...letters.map((key) =>
+  ...composingKeys.map((key) =>
     map(key, null, ['shift', 'caps_lock'])
       .to(key)
       .toVar(imeComposing, 1)
