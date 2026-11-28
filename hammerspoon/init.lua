@@ -6,5 +6,6 @@ require("copy-notify")
 require("chrome-split")
 require("window-focus-center")
 require("image-paste")
+require("input-source-badge")
 
 hs.alert.show("Hammerspoon loaded")
