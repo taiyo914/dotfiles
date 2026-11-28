@@ -27,7 +27,7 @@ local function currentInputKind()
 end
 
 -- バッジを作る
--- canvas と eventtap は、local にすると GC で回収されて動かなくなるので、グローバルに置く
+-- canvas と eventtap と watcher は、local にすると GC で回収されて動かなくなるので、グローバルに置く
 InputSourceBadge_canvas = hs.canvas.new({ x = 0, y = 0, w = CANVAS_SIZE, h = CANVAS_SIZE })
 InputSourceBadge_canvas:level(hs.canvas.windowLevels.cursor)
 InputSourceBadge_canvas:behavior({ "canJoinAllSpaces", "stationary", "fullScreenAuxiliary" })
@@ -77,7 +77,12 @@ moveBadgeToPointer()
 InputSourceBadge_canvas:show()
 
 -- 入力ソースが変わったら、バッジの色と文字を変える
-hs.keycodes.inputSourceChanged(updateBadgeStyle)
+-- hs.keycodes.inputSourceChanged は macOS 26.6 だと英数（ABC）に切り替えたときに呼ばれないので、macOS 全体に流れる知らせを受け取る
+InputSourceBadge_sourceWatcher = hs.distributednotifications.new(
+    updateBadgeStyle,
+    "com.apple.Carbon.TISNotifySelectedKeyboardInputSourceChanged"
+)
+InputSourceBadge_sourceWatcher:start()
 
 -- ポインタが動いたら、バッジもついていく
 local mouseEvents = hs.eventtap.event.types
