@@ -22,16 +22,20 @@ const layerKeys: Record<string, ToEvent> = {
   e: toKey('equal_sign'), // =
   r: toKey('6', 'left_shift'), // ^
   t: toKey('grave_accent_and_tilde', 'left_shift'), // ~
+  y: toKey('slash', 'left_shift'), // ?
   u: toKey('9', 'left_shift'), // (
   i: toKey('0', 'left_shift'), // )
+  o: toKey('comma', 'left_shift'), // <
   p: toKey('equal_sign', 'left_shift'), // +
   a: toKey('2', 'left_shift'), // @
   s: toKey('8', 'left_shift'), // *
   d: toKey('4', 'left_shift'), // $
+  f: toKey('slash'), // /
   g: toKey('grave_accent_and_tilde'), // `
   h: toKey('3', 'left_shift'), // #
   j: toKey('open_bracket'), // [
   k: toKey('close_bracket'), // ]
+  l: toKey('period', 'left_shift'), // >
   x: toKey('1', 'left_shift'), // !
   // : / ; のキー。Shift なしで : になるのは、下の段の apple-keyboards-colon-first が「単独なら :、Shift と一緒なら ;」にするため
   c: toKey('semicolon'),
