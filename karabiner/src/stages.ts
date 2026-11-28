@@ -1,11 +1,11 @@
 import type { Stage } from './pipe.ts'
 import appleKeyboardsColonFirst from './rules/apple-keyboards-colon-first.ts'
-import appleKeyboardsCtrlTapToEsc from './rules/apple-keyboards-ctrl-tap-to-esc.ts'
 import appleKeyboardsEisuuHoldToCommand from './rules/apple-keyboards-eisuu-hold-to-command.ts'
 import appleKeyboardsFnToOption from './rules/apple-keyboards-fn-to-option.ts'
 import appleKeyboardsKanaSymbolLayer from './rules/apple-keyboards-kana-symbol-layer.ts'
 import appleKeyboardsRightCommandTapToEisuu from './rules/apple-keyboards-right-command-tap-to-eisuu.ts'
 import appleKeyboardsScreenshotKeys from './rules/apple-keyboards-screenshot-keys.ts'
+import appleKeyboardsShiftTapToEsc from './rules/apple-keyboards-shift-tap-to-esc.ts'
 import appleKeyboardsSlashHoldToShift from './rules/apple-keyboards-slash-hold-to-shift.ts'
 import appleKeyboardsTabHoldToOption from './rules/apple-keyboards-tab-hold-to-option.ts'
 import chromeArrowTabSwitch from './rules/chrome-arrow-tab-switch.ts'
@@ -33,7 +33,7 @@ export const stages: Stage[] = [
     spaceLayer,
     appleKeyboardsKanaSymbolLayer,
     appleKeyboardsFnToOption,
-    appleKeyboardsCtrlTapToEsc,
+    appleKeyboardsShiftTapToEsc,
     appleKeyboardsTabHoldToOption,
     appleKeyboardsEisuuHoldToCommand,
     appleKeyboardsSlashHoldToShift,

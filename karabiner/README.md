@@ -74,7 +74,7 @@ Karabiner-Elements は、あるルールが出したキーをほかのルール�
 | `space-layer` | Space 長押しで矢印・削除レイヤー。タップで Space ＋ 英数 |
 | `apple-keyboards-kana-symbol-layer` | かな長押しで記号レイヤー。タップでかな |
 | `apple-keyboards-fn-to-option` | fn（地球儀）キー → 右 Option |
-| `apple-keyboards-ctrl-tap-to-esc` | 左 Ctrl タップ → Esc |
+| `apple-keyboards-shift-tap-to-esc` | 左 Shift タップ → Esc |
 | `apple-keyboards-tab-hold-to-option` | Tab ホールド → 左 Option |
 | `apple-keyboards-eisuu-hold-to-command` | 英数ホールド → 左 Command |
 | `chrome-split-view` | Chrome で `Cmd+D` → 分割ビュー |
@@ -140,11 +140,11 @@ Space を押している間に、レイヤーのキー以外のキーを押し�
 
 fn（地球儀）キーを右 Option にする。内蔵キーボードと Magic Keyboard のみ適用。
 
-### 3-3. `apple-keyboards-ctrl-tap-to-esc`
+### 3-3. `apple-keyboards-shift-tap-to-esc`
 
-左 Ctrl をタップで Esc にする。200 ms 以上長押しすると Ctrl になる。
+左 Shift をタップで Esc にする。200 ms 以上長押しすると Shift になる。
 
-hold-preferredで、200 ms 以内でも他のキーと組み合わさったときは Ctrl にする。
+hold-preferredで、200 ms 以内でも他のキーと組み合わさったときは Shift にする。
 
 内蔵キーボードと Magic Keyboard のみ適用。
 
@@ -211,7 +211,7 @@ Slack が前面にあるときは、Esc キーを押しても何も起きない�
 
 Shift や Cmd と一緒に押したとき（たとえば `Shift+Esc` で全チャンネルを既読にする操作）は、そのまま使える。
 
-`apple-keyboards-ctrl-tap-to-esc` で左 Ctrl をタップしたときの Esc も、このルールに渡るので出なくなる。
+`apple-keyboards-shift-tap-to-esc` で左 Shift をタップしたときの Esc も、このルールに渡るので出なくなる。
 
 ### 3-9. `shift-backspace-to-delete`
 
@@ -302,7 +302,7 @@ Karabiner は今のタブがタブグループに入っているかどうかを�
 
 Esc を押すと `ime_composing` を 0 に戻すので、続けてもう一度 Esc を押すと、その Esc はそのまま出る。`ime_composing` は、マウスのクリックで確定したときや、Backspace で入力途中の文字を全部消したときなどに 1 のまま残る。そのときに Esc がずっと使えなくならないようにするため。
 
-`apple-keyboards-ctrl-tap-to-esc` で左 Ctrl をタップしたときの Esc も、このルールに渡る。
+`apple-keyboards-shift-tap-to-esc` で左 Shift をタップしたときの Esc も、このルールに渡る。
 
 ### 3-18. `apple-keyboards-kana-symbol-layer`
 

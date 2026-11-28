@@ -57382,7 +57382,7 @@
                         ]
                     },
                     {
-                        "description": "apple-keyboards-ctrl-tap-to-esc",
+                        "description": "apple-keyboards-shift-tap-to-esc",
                         "manipulators": [
                             {
                                 "conditions": [
@@ -57409,11 +57409,11 @@
                                     }
                                 ],
                                 "from": {
-                                    "key_code": "left_control",
+                                    "key_code": "left_shift",
                                     "modifiers": { "optional": ["caps_lock"] }
                                 },
                                 "parameters": { "basic.to_if_alone_timeout_milliseconds": 200 },
-                                "to": [{ "key_code": "left_control" }],
+                                "to": [{ "key_code": "left_shift" }],
                                 "to_if_alone": [{ "key_code": "vk_none" }],
                                 "type": "basic"
                             },
@@ -57437,11 +57437,11 @@
                                     }
                                 ],
                                 "from": {
-                                    "key_code": "left_control",
+                                    "key_code": "left_shift",
                                     "modifiers": { "optional": ["caps_lock"] }
                                 },
                                 "parameters": { "basic.to_if_alone_timeout_milliseconds": 200 },
-                                "to": [{ "key_code": "left_control" }],
+                                "to": [{ "key_code": "left_shift" }],
                                 "to_if_alone": [{ "key_code": "vk_none" }],
                                 "type": "basic"
                             },
@@ -57464,11 +57464,11 @@
                                     }
                                 ],
                                 "from": {
-                                    "key_code": "left_control",
+                                    "key_code": "left_shift",
                                     "modifiers": { "optional": ["caps_lock"] }
                                 },
                                 "parameters": { "basic.to_if_alone_timeout_milliseconds": 200 },
-                                "to": [{ "key_code": "left_control" }],
+                                "to": [{ "key_code": "left_shift" }],
                                 "to_if_alone": [
                                     {
                                         "set_variable": {
@@ -57493,11 +57493,11 @@
                                     }
                                 ],
                                 "from": {
-                                    "key_code": "left_control",
+                                    "key_code": "left_shift",
                                     "modifiers": { "optional": ["any"] }
                                 },
                                 "parameters": { "basic.to_if_alone_timeout_milliseconds": 200 },
-                                "to": [{ "key_code": "left_control" }],
+                                "to": [{ "key_code": "left_shift" }],
                                 "to_if_alone": [{ "key_code": "escape" }],
                                 "type": "basic"
                             }
