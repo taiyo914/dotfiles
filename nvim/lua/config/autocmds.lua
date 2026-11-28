@@ -42,17 +42,23 @@ else
   vim.api.nvim_create_autocmd("VimEnter", { callback = on_start })
 end
 
--- macOS の入力ソースを英数（Google 日本語入力の英数モード）に切り替える
+-- macOS の入力ソースを英数（英数キーを押したときと同じ ABC）に切り替える
 -- nvim からは入力ソースを直接変えられないので、Hammerspoon の hs コマンドに頼む
 -- Hammerspoon が動いていないと hs コマンドが終わらないので、1秒で打ち切る
-local function switch_to_eisuu()
-  if vim.fn.executable("hs") ~= 1 then
-    return
-  end
-  vim.system({ "hs", "-c", 'hs.keycodes.currentSourceID("com.google.inputmethod.Japanese.Roman")' }, { timeout = 1000 })
+-- hs コマンドは PATH に入れないと使えないので、PATH になければ Hammerspoon.app の中にある本体を直接使う
+local hs_command = vim.fn.exepath("hs")
+if hs_command == "" then
+  hs_command = "/Applications/Hammerspoon.app/Contents/Frameworks/hs/hs"
 end
 
--- ノーマルモードでは日本語入力だとキー操作が効かないので、次の3つのタイミングで英数にする
+local function switch_to_eisuu()
+  if vim.fn.executable(hs_command) ~= 1 then
+    return
+  end
+  vim.system({ hs_command, "-c", 'hs.keycodes.currentSourceID("com.apple.keylayout.ABC")' }, { timeout = 1000 })
+end
+
+-- ノーマルモードでは日本語入力だとキー操作が効かないので、次の4つのタイミングで英数にする
 -- 1. nvim を起動したとき（このファイルは起動時に1回読み込まれる）
 switch_to_eisuu()
 
@@ -68,6 +74,9 @@ vim.api.nvim_create_autocmd("FocusGained", {
     end
   end,
 })
+
+-- 4. / の検索や : のコマンドラインからノーマルモードかビジュアルモードに戻ったとき
+vim.api.nvim_create_autocmd("ModeChanged", { pattern = "c:[nvV]*", callback = switch_to_eisuu })
 
 -- 最後に押したキーがマウスホイールかどうかを覚えておく
 local wheel_keys = {}
