@@ -113,6 +113,10 @@ return {
           copy_locations = copy_locations,
           cancel_if_input_empty = cancel_if_input_empty,
           clear_input = clear_input,
+          -- Ctrl + q などで quickfix やロケーションリストに送ったリストに、「picker の名前: 検索した言葉」の名前を付ける（quickfix_stack.lua）
+          qflist = require("quickfix_stack").titled_send_action("qflist"),
+          qflist_all = require("quickfix_stack").titled_send_action("qflist_all"),
+          loclist = require("quickfix_stack").titled_send_action("loclist"),
         },
         win = {
           input = {

@@ -158,6 +158,27 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
+-- quickfix ウィンドウの上の行に、今見ているリストが「何枚目/全部で何枚」か、何を検索したときのリストかを出す。
+-- quickfix ウィンドウの中で < と > を押すと、前（古い方）と次（新しい方）のリストに切り替える
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = "qf",
+  callback = function(event)
+    local quickfix_stack = require("quickfix_stack")
+    vim.wo.winbar = "%{v:lua.require'quickfix_stack'.winbar()}"
+    vim.keymap.set("n", "<", function()
+      quickfix_stack.switch_list("older")
+    end, { buffer = event.buf, nowait = true, desc = "Older Quickfix List" })
+    vim.keymap.set("n", ">", function()
+      quickfix_stack.switch_list("newer")
+    end, { buffer = event.buf, nowait = true, desc = "Newer Quickfix List" })
+  end,
+})
+
+-- :Chistory で、quickfix リストの重なりを「何枚目/全部で何枚  何を検索したときのリストか」の形で一覧にする。:chistory の見た目は変えられないので代わりに作る
+vim.api.nvim_create_user_command("Chistory", function()
+  require("quickfix_stack").show_history()
+end, { desc = "Show Quickfix List History" })
+
 -- Markdown ではスペルチェックをオフにする
 -- 必要なときは <leader>us でオンにできる
 vim.api.nvim_create_autocmd("FileType", {
