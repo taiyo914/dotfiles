@@ -43,6 +43,18 @@ const layerKeys: Record<string, ToEvent> = {
 
 const tapEvent = toKey('japanese_kana')
 
+const modifierKeys: FromKeyCode[] = [
+  'left_shift',
+  'right_shift',
+  'left_control',
+  'right_control',
+  'left_option',
+  'right_option',
+  'left_command',
+  'right_command',
+  'fn',
+]
+
 const setVar = (name: string, value: number): ToEvent => ({ set_variable: { name, value } })
 const setNow = (name: string): ToEvent => ({ set_variable: { name, expression: 'system.now.milliseconds' } })
 const ifLayerUnused = { type: 'variable_if', name: layerUsed, value: 0 } as const
@@ -95,6 +107,13 @@ export default rule('apple-keyboards-kana-symbol-layer', ifAppleKeyboards).manip
   map('japanese_kana', null, 'any')
     .to([setVar(layerActive, 1), setVar(layerUsed, 0), setNow(pressedAt)])
     .toAfterKeyUp([setVar(layerActive, 0), { ...tapEvent, conditions: [ifLayerUnused] }]),
+
+  // 修飾キーは文章を速く打っているかの判定に入れず、そのまま通す。かなキーのすぐあとに Shift を押しても、記号レイヤーが OFF にならないようにする
+  ...modifierKeys.map((key) =>
+    map(key, null, 'any')
+      .to([setVar(layerUsed, 1), { from_event: true }])
+      .condition(ifVar(layerActive, 1)),
+  ),
 
   // かなキーを押してから 0.125 秒以内にレイヤーのキー以外を押したら、文章を速く打っているとみなして、かなとそのキーを順番に出す
   map({ any: 'key_code', modifiers: { optional: ['any'] } })
