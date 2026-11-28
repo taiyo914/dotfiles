@@ -1,0 +1,47 @@
+#!/bin/bash
+# macOS の設定を dotfiles の内容にそろえる。何度実行しても結果は同じになる。
+#
+# このファイルを編集するときは、reset.sh も一緒に編集する。
+# - 設定を足したとき: その設定を初期値に戻す行を reset.sh にも足す
+# - 設定を消したとき: このファイルの行だけ消して、reset.sh の行は残す（次に実行したときに初期値に戻る）
+set -euo pipefail
+
+# 管理している設定と、管理をやめた設定を、いったん全部初期値に戻す
+"$(dirname "$0")/reset.sh"
+
+# AppleSymbolicHotKeys に書き込む、ショートカット1つ分の値を作る
+# 引数: 文字コード（矢印キーなどは 65535）、キーコード、修飾キーの合計値
+hotkey() {
+  echo "<dict><key>enabled</key><true/><key>value</key><dict><key>type</key><string>standard</string><key>parameters</key><array><integer>$1</integer><integer>$2</integer><integer>$3</integer></array></dict></dict>"
+}
+
+# アプリのショートカット: Chrome の「他のタブをすべて閉じる」を Cmd+Ctrl+W にする
+defaults write com.google.Chrome NSUserKeyEquivalents -dict-add "他のタブをすべて閉じる" "@^w"
+
+# ウィンドウの分割: 画面の左半分・右半分に置くキーを Ctrl+Option+← / → にする
+defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 240 "$(hotkey 65535 123 9175040)"
+defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 241 "$(hotkey 65535 124 9175040)"
+
+# デスクトップを表示: Cmd+Ctrl+H にする（37 は Shift を足したときの動き）
+defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 36 "$(hotkey 104 4 1310720)"
+defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 37 "$(hotkey 104 4 1441792)"
+
+# 文字入力の自動修正: macOS が入力中の文字を勝手に書き換える機能をすべてオフにする
+defaults write NSGlobalDomain NSAutomaticSpellingCorrectionEnabled -bool false
+defaults write NSGlobalDomain NSAutomaticCapitalizationEnabled -bool false
+defaults write NSGlobalDomain NSAutomaticInlinePredictionEnabled -bool false
+defaults write NSGlobalDomain NSAutomaticPeriodSubstitutionEnabled -bool false
+defaults write NSGlobalDomain NSAutomaticQuoteSubstitutionEnabled -bool false
+defaults write NSGlobalDomain NSAutomaticDashSubstitutionEnabled -bool false
+
+# ページ間をスワイプ: 2本指の横スクロールでは戻らず、3本指の横スワイプで戻る・進むようにする
+defaults write NSGlobalDomain AppleEnableSwipeNavigateWithScrolls -bool false
+defaults write com.apple.AppleMultitouchTrackpad TrackpadThreeFingerHorizSwipeGesture -int 1
+defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad TrackpadThreeFingerHorizSwipeGesture -int 1
+defaults -currentHost write NSGlobalDomain com.apple.trackpad.threeFingerHorizSwipeGesture -int 1
+
+# 書き込んだ設定を、ログアウトせずに反映する
+/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
+
+echo "設定を書き込みました。文字入力の設定は、開き直したアプリから反映されます。"
+echo "トラックパッドの設定が反映されないときは、一度ログアウトしてください。"
