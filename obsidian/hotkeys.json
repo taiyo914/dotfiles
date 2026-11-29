@@ -26,15 +26,15 @@
       "key": "O"
     }
   ],
-  "daily-notes": [
+  "new-dated-note:create": [
     {
       "modifiers": [
-        "Mod",
-        "Shift"
+        "Mod"
       ],
-      "key": "D"
+      "key": "N"
     }
   ],
+  "file-explorer:new-file": [],
   "bookmarks:bookmark-current-view": [
     {
       "modifiers": [

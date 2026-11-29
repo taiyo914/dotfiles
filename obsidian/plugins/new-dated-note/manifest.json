@@ -1,0 +1,9 @@
+{
+  "id": "new-dated-note",
+  "name": "New Dated Note",
+  "version": "1.0.0",
+  "minAppVersion": "1.0.0",
+  "description": "今日の日付を名前の頭につけた新規ノートを、テンプレートから作って開く",
+  "author": "taiyo",
+  "isDesktopOnly": false
+}
