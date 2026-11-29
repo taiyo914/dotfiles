@@ -1,0 +1,9 @@
+{
+  "id": "search-include-excluded",
+  "name": "Search Include Excluded",
+  "version": "1.0.0",
+  "minAppVersion": "1.0.0",
+  "description": "サイドバーの検索に、「除外するファイル」に入れたファイルも出すかどうかをオンオフできるようにする",
+  "author": "taiyo",
+  "isDesktopOnly": false
+}
