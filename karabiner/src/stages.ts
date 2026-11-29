@@ -1,10 +1,11 @@
 import type { Stage } from './pipe.ts'
+import appleKeyboardsBottomModifiers from './rules/apple-keyboards-bottom-modifiers.ts'
+import appleKeyboardsCenterMacros from './rules/apple-keyboards-center-macros.ts'
 import appleKeyboardsColonFirst from './rules/apple-keyboards-colon-first.ts'
+import appleKeyboardsCtrlTapToBackspace from './rules/apple-keyboards-ctrl-tap-to-backspace.ts'
 import appleKeyboardsEisuuHoldToCommand from './rules/apple-keyboards-eisuu-hold-to-command.ts'
-import appleKeyboardsFnToOption from './rules/apple-keyboards-fn-to-option.ts'
 import appleKeyboardsKanaSymbolLayer from './rules/apple-keyboards-kana-symbol-layer.ts'
 import appleKeyboardsRightCommandTapToEisuu from './rules/apple-keyboards-right-command-tap-to-eisuu.ts'
-import appleKeyboardsScreenshotKeys from './rules/apple-keyboards-screenshot-keys.ts'
 import appleKeyboardsShiftTapToEsc from './rules/apple-keyboards-shift-tap-to-esc.ts'
 import appleKeyboardsSlashHoldToShift from './rules/apple-keyboards-slash-hold-to-shift.ts'
 import appleKeyboardsTabHoldToOption from './rules/apple-keyboards-tab-hold-to-option.ts'
@@ -14,6 +15,7 @@ import chromeNewTabInGroup from './rules/chrome-new-tab-in-group.ts'
 import chromeSplitView from './rules/chrome-split-view.ts'
 import chromeZoomIn from './rules/chrome-zoom-in.ts'
 import ctrlEmacs from './rules/ctrl-emacs.ts'
+import ctrlHDisabled from './rules/ctrl-h-disabled.ts'
 import imeComposing from './rules/ime-composing.ts'
 import imeDisableEsc from './rules/ime-disable-esc.ts'
 import macbookKeyboardDisabled from './rules/macbook-keyboard-disabled.ts'
@@ -32,17 +34,18 @@ export const stages: Stage[] = [
     magicKeyboardDisabled,
     spaceLayer,
     appleKeyboardsKanaSymbolLayer,
-    appleKeyboardsFnToOption,
+    appleKeyboardsBottomModifiers,
     appleKeyboardsShiftTapToEsc,
+    appleKeyboardsCtrlTapToBackspace,
     appleKeyboardsTabHoldToOption,
     appleKeyboardsEisuuHoldToCommand,
     appleKeyboardsSlashHoldToShift,
     appleKeyboardsRightCommandTapToEisuu,
-    appleKeyboardsScreenshotKeys,
+    appleKeyboardsCenterMacros,
     chromeImgWidth,
   ],
   appleKeyboardsColonFirst,
-  [ctrlEmacs, shiftBackspaceToDelete],
+  [ctrlHDisabled, ctrlEmacs, shiftBackspaceToDelete],
   [chromeArrowTabSwitch, chromeSplitView, chromeZoomIn, chromeNewTabInGroup, slackArrowChannelSwitch],
   [slackDisableEsc, imeDisableEsc],
   imeComposing,

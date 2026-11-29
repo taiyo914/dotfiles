@@ -73,8 +73,9 @@ Karabiner-Elements は、あるルールが出したキーをほかのルール�
 | `magic-keyboard-disabled` | Magic Keyboard with Touch ID のキーを Touch ID 以外すべて無効化 |
 | `space-layer` | Space 長押しで矢印・削除レイヤー。タップで Space ＋ 英数 |
 | `apple-keyboards-kana-symbol-layer` | かな長押しで記号レイヤー。タップでかな |
-| `apple-keyboards-fn-to-option` | fn（地球儀）キー → 右 Option |
+| `apple-keyboards-bottom-modifiers` | 下の段の左の修飾キーを caps lock・Option・Ctrl・Command の並びにする |
 | `apple-keyboards-shift-tap-to-esc` | 左 Shift タップ → Esc |
+| `apple-keyboards-ctrl-tap-to-backspace` | 左 Ctrl タップ → Backspace |
 | `apple-keyboards-tab-hold-to-option` | Tab ホールド → 左 Option |
 | `apple-keyboards-eisuu-hold-to-command` | 英数ホールド → 左 Command |
 | `chrome-split-view` | Chrome で `Cmd+D` → 分割ビュー |
@@ -82,14 +83,15 @@ Karabiner-Elements は、あるルールが出したキーをほかのルール�
 | `chrome-arrow-tab-switch` | Chrome で `Cmd+↓` / `Cmd+↑` → 次 / 前のタブ |
 | `chrome-zoom-in` | Chrome で `Cmd+Shift+-` → 拡大 |
 | `chrome-new-tab-in-group` | Chrome で `Cmd+T` / `Cmd+Ctrl+T` → タブグループの中 / 外に新しいタブ |
-| `apple-keyboards-colon-first` | JIS の `M` のキー（配列の付け替えで `;` のキー）を、単独で `:`、Shift と一緒で `;` にする |
+| `apple-keyboards-colon-first` | 記号レイヤーの `C` を、単独で `:`、Shift と一緒で `;` にする |
 | `apple-keyboards-slash-hold-to-shift` | 右 Shift をタップで `/`、ホールドで右 Shift |
 | `apple-keyboards-right-command-tap-to-eisuu` | 右 Command タップ → 英数 |
-| `apple-keyboards-screenshot-keys` | JIS の `^` / `¥` のキー → スクリーンショット（macOS / Shottr） |
+| `apple-keyboards-center-macros` | アルファベットの真ん中のキー → スクリーンショットなどのマクロ |
 | `slack-disable-esc` | Slack で Esc を無効にする |
 | `slack-arrow-channel-switch` | Slack で `Cmd+↓` / `Cmd+↑` → 次 / 前のチャンネル。Shift も押すと未読のチャンネルだけ |
 | `shift-backspace-to-delete` | `Shift+Backspace` → Delete forward |
 | `ctrl-emacs` | Ctrl + H/D/F/B/N/P/A/E/U → Emacs 風の移動・削除 |
+| `ctrl-h-disabled` | `Ctrl+H` を無効にする（左 Ctrl のタップで Backspace を打つ練習用。慣れたら消す） |
 | `ime-composing` | 日本語の入力途中かどうかを変数 `ime_composing` に記録する |
 | `ime-disable-esc` | 日本語の入力途中に Esc を押しても文字が消えないようにする |
 
@@ -134,11 +136,26 @@ Space を押しながら左手のキーを押すとカーソル移動や削除�
 
 日本語の入力途中かどうかは、`ime-composing` が記録する変数 `ime_composing` で判断している。Space を単独で押したときは、この変数が 0 のときだけ英数に切り替える。
 
-Space を押している間に、レイヤーのキー以外のキーを押したときは、そのキーをそのまま出す。そのキーは下の段のルールにも渡るので、たとえば Space を押しながら JIS の `M` のキーを押しても、`apple-keyboards-colon-first` によって `:` になる。
+Space を押している間に、レイヤーのキー以外のキーを押したときは、そのキーをそのまま出す。そのキーは下の段のルールにも渡る。
 
-### 3-2. `apple-keyboards-fn-to-option`
+### 3-2. `apple-keyboards-bottom-modifiers`
 
-fn（地球儀）キーを右 Option にする。内蔵キーボードと Magic Keyboard のみ適用。
+下の段の、Space より左の修飾キーを、左から caps lock・Option・Ctrl・Command の並びにする。内蔵キーボードと Magic Keyboard のみ適用。
+
+| JIS の印字 | 入力されるキー |
+| - | - |
+| caps | caps lock（そのまま） |
+| option | Option（そのまま） |
+| command | 左 Ctrl |
+| 英数 | タップで英数、長押しで左 Command（`apple-keyboards-eisuu-hold-to-command`） |
+
+Option と Ctrl の順番は、アルファベットの左にある Tab（長押しで Option）と Ctrl の順番にそろえている。
+
+右端の fn（地球儀）キーは、付け替えずにそのまま使う。
+
+左 Ctrl にしたキーは、タップしても何も出ない。Simple Modifications ではなくルールで付け替えているのは、Simple Modifications で左 Ctrl にすると、A の左の Ctrl と同じキーとして `apple-keyboards-ctrl-tap-to-backspace` に当たり、タップで Backspace になってしまうため。`ctrl-emacs` などの下の段のルールには、ほかの左 Ctrl と同じように渡る。
+
+注意: Space やかなキーを押している間に押したときは、付け替える前のキー（印字どおりの Command）のまま出る。`space-layer` と `apple-keyboards-kana-symbol-layer` が同じ 1 段目にあり、先に判定されるため。
 
 ### 3-3. `apple-keyboards-shift-tap-to-esc`
 
@@ -179,21 +196,17 @@ Chrome の分割ビューを `Cmd+D` で開く。Chrome でのみ適用。
 
 内蔵キーボードと Magic Keyboard with Touch ID（Vendor ID 1452 / Product ID 666）を、右手が担当するアルファベットを 2 つ右のキーに移した US 配列として使う。左右の手の間が広がるので、肩を広げたまま打てる。修飾キーと一緒に押しても同じように変わる。
 
-数字のキーは JIS の印字どおりの数字のまま使う。
-
-| JIS の印字 | 数字の段 |
-| - | - |
-| `-` / `^` / `¥` | `=` / F18 / F19 |
+数字の段は付け替えない。JIS の `-` / `^` / `¥` のキーは、US 配列のまま `-` / `=` / なし（何も入力されない）になる。数字と記号は `space-layer` と `apple-keyboards-kana-symbol-layer` で入力するので、数字の段は使わない。
 
 | 段 | JIS の印字 → 入力されるキー |
 | - | - |
-| Q の段 | `Y` → `'`、`U` → `` ` ``、`I` → `Y`、`O` → `U`、`P` → `I`、`@` → `O`、`[` → `P` |
-| A の段 | `H` → `[`、`J` → `]`、`K` → `H`、`L` → `J`、`;` → `K`、`:` → `L`、`]` → `-` |
-| Z の段 | `N` → `\`、`M` → `;`、`,` → `N`、`.` → `M`、`/` → `,`、`_` → `.`、右 Shift → `/`（`apple-keyboards-slash-hold-to-shift`） |
+| Q の段 | `Y` → F15、`U` → F16、`I` → `Y`、`O` → `U`、`P` → `I`、`@` → `O`、`[` → `P` |
+| A の段 | `H` → F17、`J` → F18、`K` → `H`、`L` → `J`、`;` → `K`、`:` → `L`、`]` → `-` |
+| Z の段 | `N` → F19、`M` → F20、`,` → `N`、`.` → `M`、`/` → `,`、`_` → `.`、右 Shift → `/`（`apple-keyboards-slash-hold-to-shift`） |
 
-表のキーはどれも、Shift と一緒に押すと US 配列で Shift と一緒に押したときの文字になる（たとえば `'` のキーは `"`）。`^` と `¥` のキーは F18 / F19 にして、`apple-keyboards-screenshot-keys` でスクリーンショットのキーにする。
+アルファベットの真ん中の 6 つのキー（JIS の `Y` `U` `H` `J` `N` `M`）は、F15〜F20 にして、`apple-keyboards-center-macros` で明るさ・スクリーンショット・音量のキーにする。
 
-さらに、JIS の `M` のキーは、文字を打つときだけ `:` を先にする（`apple-keyboards-colon-first`）。
+表の記号のキーは、Shift と一緒に押すと US 配列で Shift と一緒に押したときの文字になる（たとえば `-` のキーは `_`）。
 
 Cmd と一緒に押しても入れ替えるので、たとえば Ghostty では `Cmd+]`（印字）で文字を縮小できる（`Cmd+-` が送られる）。
 
@@ -318,7 +331,7 @@ Esc を押すと `ime_composing` を 0 に戻すので、続けてもう一度 E
 
 かなキーを単独でタップすると、かなに切り替える。
 
-`C` で出す `:` / `;` は、下の段の `apple-keyboards-colon-first` を通るので、JIS の `M` のキーと同じ動き（単独なら `:`、Shift と一緒なら `;`）になる。
+`C` で出す `:` / `;` は、下の段の `apple-keyboards-colon-first` を通るので、単独なら `:`、Shift と一緒なら `;` になる。
 
 右手のキー（`U` `I` `P` `H` `J` `K` `N` `M`）は、配列に合わせて 2 つ右にずれる。表の文字は、そのキーを押したときに出るアルファベットのまま読めばよい。
 
@@ -370,26 +383,53 @@ hold-preferredで、200 ms 以内でも他のキーと組み合わさったと�
 
 ### 3-23. `apple-keyboards-colon-first`
 
-JIS の `M` のキー（配列の付け替えで `;` になるキー）は、文字を打つときだけ `:` を先にする。Cmd・Ctrl・Option と一緒に押したときは US 配列の `;` のキーのまま送るので、ショートカットはアプリの説明どおりのキーで使える。内蔵キーボードと Magic Keyboard のみ適用。
+記号レイヤー（`apple-keyboards-kana-symbol-layer`）の `C` で出す `;` を、文字を打つときだけ `:` を先にする。Cmd・Ctrl・Option と一緒に押したときは US 配列の `;` のキーのまま送るので、ショートカットはアプリの説明どおりのキーで使える。内蔵キーボードと Magic Keyboard のみ適用。
 
-| 押し方（JIS の `M` のキー） | 入力されるもの |
+| 押し方（かなキー ＋ `C`） | 入力されるもの |
 | - | - |
 | 単独 | `:` |
 | `Shift` と一緒 | `;` |
 | `Cmd` と一緒 | `Cmd+;` |
 | `Cmd+Shift` と一緒 | `Cmd+Shift+;`（= `Cmd+:`） |
 
-配列の付け替えは Simple Modifications でやっているが、この部分は修飾キーによって動きを変える必要があり、Simple Modifications ではできないので、ルールにしている。
+記号レイヤーが出した `;` を受けるために、`src/stages.ts` の 2 段目に置く。
 
-ほかのルールが出した `;` も受けるように、`src/stages.ts` の 2 段目に置く。たとえば Space を押しながら JIS の `M` のキーを押したときや、記号レイヤーの `C` も `:` になる。
+### 3-24. `apple-keyboards-ctrl-tap-to-backspace`
 
-### 3-24. `apple-keyboards-screenshot-keys`
+左 Ctrl（A の左のキー）をタップで Backspace にする。200 ms 以上長押しするか、ほかのキーと一緒に押すと Ctrl になる。内蔵キーボードと Magic Keyboard のみ適用。
 
-JIS の Backspace の左にある 2 つのキー（`^` と `¥`）で、スクリーンショットを撮る。内蔵キーボードと Magic Keyboard のみ適用。
+| 操作 | 結果 |
+| - | - |
+| 左 Ctrl を単独でタップ | Backspace を 1 回入力する |
+| 左 Ctrl を素早く 2 回押して、2 回目を長押し | Backspace が連続で入力される |
+| 左 Ctrl を 200 ms 以上長押し、またはほかのキーと一緒に押す | Ctrl |
 
-| 押すキー（JIS の印字） | 送るキー | 結果 |
+「素早く」は、1 回目を離してから 200 ms 以内に 2 回目を押すこと。
+
+注意: タップした直後（200 ms 以内）に `Ctrl+H` などを押すと、左 Ctrl が Ctrl にならず Backspace になる。そのときは少し待ってから押す。
+
+### 3-25. `ctrl-h-disabled`
+
+左 Ctrl ＋ `H` を押しても、何も起きないようにする。Backspace を `Ctrl+H` ではなく、左 Ctrl のタップ（`apple-keyboards-ctrl-tap-to-backspace`）や CLine46 の Ctrl のキーのタップで打つのに慣れるための、練習用のルール。慣れたらルールごと消す。
+
+`ctrl-emacs` と同じ段の、`ctrl-emacs` より上に置いているので、`ctrl-emacs` の `Ctrl+H` → Backspace より先に当たる。どのキーボードでも、どのアプリでも効く。
+
+Cmd や Shift も一緒に押したとき（たとえば `Cmd+Ctrl+H` でデスクトップを表示する操作）は、そのまま使える。
+
+### 3-26. `apple-keyboards-center-macros`
+
+アルファベットの真ん中にある 6 つのキーを、画面の明るさ・スクリーンショット・音量のキーにする。内蔵キーボードと Magic Keyboard のみ適用。
+
+| 段 | 左のキー | 右のキー |
 | - | - | - |
-| `^` | `Cmd+Ctrl+Shift+4` | macOS のスクリーンショット。範囲を選んでクリップボードにコピーする |
-| `¥` | `Cmd+Shift+2` | Shottr のスクリーンショット |
+| 上（T と Y の間。JIS の `Y` `U`） | 画面を暗くする | 画面を明るくする |
+| 真ん中（G と H の間。JIS の `H` `J`） | Shottr のスクリーンショット（`Cmd+Shift+2`） | macOS のスクリーンショット（`Cmd+Ctrl+Shift+4`。範囲を選んでクリップボードにコピーする） |
+| 下（B と N の間。JIS の `N` `M`） | 音量を下げる | 音量を上げる |
 
-配列の付け替え（「3-7. 内蔵キーボードと Magic Keyboard の配列」）で、`^` と `¥` のキーをいったん F18 / F19 にしてから、このルールで送るキーに変える。`-` のキーを `=` に付け替えているので、`^` のキー（もとは `=`）をそのまま受けると、`-` のキーと区別できないため。
+覚え方は「画面のことは上、音のことは下」。どの段も左が −、右が ＋。
+
+下の段の 2 つのキーを同時に押すと、ミュートを切り替える。「同時」は、Karabiner の初期設定で 2 つのキーを 50 ms 以内に押すこと。
+
+注意: 下の段のキーを 1 つだけ押したときは、同時押しかどうかを判定するために、音量が変わるのが少し（最大 50 ms）遅れる。
+
+配列の付け替え（「3-7. 内蔵キーボードと Magic Keyboard の配列」）で、これらのキーをいったん F15〜F20 にしてから、このルールで送るキーに変える。右手のアルファベットを 2 つ右にずらしているので、たとえば JIS の `H` のキーをルールで直接受けると、`H` が出るキー（JIS の `K`）と区別できないため。

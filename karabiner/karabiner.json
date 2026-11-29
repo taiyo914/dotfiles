@@ -9071,7 +9071,7 @@
                                                 "value": 0
                                             }
                                         ],
-                                        "key_code": "delete_or_backspace"
+                                        "key_code": "vk_none"
                                     },
                                     {
                                         "conditions": [
@@ -9153,7 +9153,7 @@
                                                     "value": 11
                                                 }
                                             ],
-                                            "key_code": "delete_or_backspace"
+                                            "key_code": "vk_none"
                                         },
                                         {
                                             "conditions": [
@@ -17306,7 +17306,7 @@
                                             "value": 1
                                         }
                                     },
-                                    { "key_code": "delete_or_backspace" }
+                                    { "key_code": "vk_none" }
                                 ],
                                 "type": "basic"
                             },
@@ -37775,7 +37775,7 @@
                                                 "value": 0
                                             }
                                         ],
-                                        "key_code": "delete_or_backspace"
+                                        "key_code": "vk_none"
                                     },
                                     {
                                         "conditions": [
@@ -37836,7 +37836,7 @@
                                                     "value": 15
                                                 }
                                             ],
-                                            "key_code": "delete_or_backspace"
+                                            "key_code": "vk_none"
                                         },
                                         {
                                             "conditions": [
@@ -44994,7 +44994,7 @@
                                             "value": 1
                                         }
                                     },
-                                    { "key_code": "delete_or_backspace" }
+                                    { "key_code": "vk_none" }
                                 ],
                                 "type": "basic"
                             },
@@ -57357,7 +57357,7 @@
                         ]
                     },
                     {
-                        "description": "apple-keyboards-fn-to-option",
+                        "description": "apple-keyboards-bottom-modifiers",
                         "manipulators": [
                             {
                                 "conditions": [
@@ -57373,10 +57373,10 @@
                                     }
                                 ],
                                 "from": {
-                                    "key_code": "fn",
+                                    "key_code": "left_command",
                                     "modifiers": { "optional": ["any"] }
                                 },
-                                "to": [{ "key_code": "right_option" }],
+                                "to": [{ "key_code": "left_control" }],
                                 "type": "basic"
                             }
                         ]
@@ -57499,6 +57499,223 @@
                                 "parameters": { "basic.to_if_alone_timeout_milliseconds": 200 },
                                 "to": [{ "key_code": "left_shift" }],
                                 "to_if_alone": [{ "key_code": "escape" }],
+                                "type": "basic"
+                            }
+                        ]
+                    },
+                    {
+                        "description": "apple-keyboards-ctrl-tap-to-backspace",
+                        "manipulators": [
+                            {
+                                "conditions": [
+                                    {
+                                        "expression": "system.now.milliseconds - left_control_tap_ms < 200",
+                                        "type": "expression_if"
+                                    },
+                                    {
+                                        "identifiers": [
+                                            { "is_built_in_keyboard": true },
+                                            {
+                                                "product_id": 666,
+                                                "vendor_id": 1452
+                                            }
+                                        ],
+                                        "type": "device_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "left_control",
+                                    "modifiers": {
+                                        "mandatory": ["shift"],
+                                        "optional": ["caps_lock"]
+                                    }
+                                },
+                                "to": [{ "key_code": "delete_forward" }],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "expression": "system.now.milliseconds - left_control_tap_ms < 200",
+                                        "type": "expression_if"
+                                    },
+                                    {
+                                        "identifiers": [
+                                            { "is_built_in_keyboard": true },
+                                            {
+                                                "product_id": 666,
+                                                "vendor_id": 1452
+                                            }
+                                        ],
+                                        "type": "device_if"
+                                    },
+                                    {
+                                        "input_sources": [{ "language": "^ja$" }],
+                                        "type": "input_source_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "left_control",
+                                    "modifiers": {
+                                        "mandatory": ["control"],
+                                        "optional": ["caps_lock"]
+                                    }
+                                },
+                                "to": [
+                                    {
+                                        "key_code": "delete_or_backspace",
+                                        "modifiers": ["left_control"]
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "ime_composing",
+                                            "value": 1
+                                        }
+                                    }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "expression": "system.now.milliseconds - left_control_tap_ms < 200",
+                                        "type": "expression_if"
+                                    },
+                                    {
+                                        "identifiers": [
+                                            { "is_built_in_keyboard": true },
+                                            {
+                                                "product_id": 666,
+                                                "vendor_id": 1452
+                                            }
+                                        ],
+                                        "type": "device_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "left_control",
+                                    "modifiers": { "optional": ["any"] }
+                                },
+                                "to": [{ "key_code": "delete_or_backspace" }],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "identifiers": [
+                                            { "is_built_in_keyboard": true },
+                                            {
+                                                "product_id": 666,
+                                                "vendor_id": 1452
+                                            }
+                                        ],
+                                        "type": "device_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "left_control",
+                                    "modifiers": {
+                                        "mandatory": ["shift"],
+                                        "optional": ["caps_lock"]
+                                    }
+                                },
+                                "parameters": { "basic.to_if_alone_timeout_milliseconds": 200 },
+                                "to": [
+                                    {
+                                        "key_code": "left_control",
+                                        "modifiers": ["left_shift"]
+                                    }
+                                ],
+                                "to_if_alone": [
+                                    { "key_code": "delete_forward" },
+                                    {
+                                        "set_variable": {
+                                            "expression": "system.now.milliseconds",
+                                            "name": "left_control_tap_ms"
+                                        }
+                                    }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "identifiers": [
+                                            { "is_built_in_keyboard": true },
+                                            {
+                                                "product_id": 666,
+                                                "vendor_id": 1452
+                                            }
+                                        ],
+                                        "type": "device_if"
+                                    },
+                                    {
+                                        "input_sources": [{ "language": "^ja$" }],
+                                        "type": "input_source_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "left_control",
+                                    "modifiers": {
+                                        "mandatory": ["control"],
+                                        "optional": ["caps_lock"]
+                                    }
+                                },
+                                "parameters": { "basic.to_if_alone_timeout_milliseconds": 200 },
+                                "to": [
+                                    {
+                                        "key_code": "left_control",
+                                        "modifiers": ["left_control"]
+                                    }
+                                ],
+                                "to_if_alone": [
+                                    {
+                                        "key_code": "delete_or_backspace",
+                                        "modifiers": ["left_control"]
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "ime_composing",
+                                            "value": 1
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "expression": "system.now.milliseconds",
+                                            "name": "left_control_tap_ms"
+                                        }
+                                    }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "identifiers": [
+                                            { "is_built_in_keyboard": true },
+                                            {
+                                                "product_id": 666,
+                                                "vendor_id": 1452
+                                            }
+                                        ],
+                                        "type": "device_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "left_control",
+                                    "modifiers": { "optional": ["any"] }
+                                },
+                                "parameters": { "basic.to_if_alone_timeout_milliseconds": 200 },
+                                "to": [{ "key_code": "left_control" }],
+                                "to_if_alone": [
+                                    { "key_code": "delete_or_backspace" },
+                                    {
+                                        "set_variable": {
+                                            "expression": "system.now.milliseconds",
+                                            "name": "left_control_tap_ms"
+                                        }
+                                    }
+                                ],
                                 "type": "basic"
                             }
                         ]
@@ -57662,8 +57879,73 @@
                         ]
                     },
                     {
-                        "description": "apple-keyboards-screenshot-keys",
+                        "description": "apple-keyboards-center-macros",
                         "manipulators": [
+                            {
+                                "conditions": [
+                                    {
+                                        "identifiers": [
+                                            { "is_built_in_keyboard": true },
+                                            {
+                                                "product_id": 666,
+                                                "vendor_id": 1452
+                                            }
+                                        ],
+                                        "type": "device_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "f15",
+                                    "modifiers": { "optional": ["any"] }
+                                },
+                                "to": [{ "consumer_key_code": "display_brightness_decrement" }],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "identifiers": [
+                                            { "is_built_in_keyboard": true },
+                                            {
+                                                "product_id": 666,
+                                                "vendor_id": 1452
+                                            }
+                                        ],
+                                        "type": "device_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "f16",
+                                    "modifiers": { "optional": ["any"] }
+                                },
+                                "to": [{ "consumer_key_code": "display_brightness_increment" }],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "identifiers": [
+                                            { "is_built_in_keyboard": true },
+                                            {
+                                                "product_id": 666,
+                                                "vendor_id": 1452
+                                            }
+                                        ],
+                                        "type": "device_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "f17",
+                                    "modifiers": { "optional": ["any"] }
+                                },
+                                "to": [
+                                    {
+                                        "key_code": "2",
+                                        "modifiers": ["command", "shift"]
+                                    }
+                                ],
+                                "type": "basic"
+                            },
                             {
                                 "conditions": [
                                     {
@@ -57703,15 +57985,52 @@
                                     }
                                 ],
                                 "from": {
+                                    "simultaneous": [
+                                        { "key_code": "f19" },
+                                        { "key_code": "f20" }
+                                    ]
+                                },
+                                "to": [{ "consumer_key_code": "mute" }],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "identifiers": [
+                                            { "is_built_in_keyboard": true },
+                                            {
+                                                "product_id": 666,
+                                                "vendor_id": 1452
+                                            }
+                                        ],
+                                        "type": "device_if"
+                                    }
+                                ],
+                                "from": {
                                     "key_code": "f19",
                                     "modifiers": { "optional": ["any"] }
                                 },
-                                "to": [
+                                "to": [{ "consumer_key_code": "volume_decrement" }],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
                                     {
-                                        "key_code": "2",
-                                        "modifiers": ["command", "shift"]
+                                        "identifiers": [
+                                            { "is_built_in_keyboard": true },
+                                            {
+                                                "product_id": 666,
+                                                "vendor_id": 1452
+                                            }
+                                        ],
+                                        "type": "device_if"
                                     }
                                 ],
+                                "from": {
+                                    "key_code": "f20",
+                                    "modifiers": { "optional": ["any"] }
+                                },
+                                "to": [{ "consumer_key_code": "volume_increment" }],
                                 "type": "basic"
                             }
                         ]
@@ -57877,16 +58196,21 @@
                         ]
                     },
                     {
-                        "description": "ctrl-emacs",
+                        "description": "ctrl-h-disabled",
                         "manipulators": [
                             {
                                 "from": {
                                     "key_code": "h",
                                     "modifiers": { "mandatory": ["left_control"] }
                                 },
-                                "to": [{ "key_code": "delete_or_backspace" }],
+                                "to": [{ "key_code": "vk_none" }],
                                 "type": "basic"
-                            },
+                            }
+                        ]
+                    },
+                    {
+                        "description": "ctrl-emacs",
+                        "manipulators": [
                             {
                                 "from": {
                                     "key_code": "f",
@@ -59542,52 +59866,36 @@
                     "ignore": false,
                     "simple_modifications": [
                         {
-                            "from": { "key_code": "hyphen" },
-                            "to": [{ "key_code": "equal_sign" }]
-                        },
-                        {
-                            "from": { "key_code": "equal_sign" },
-                            "to": [{ "key_code": "f18" }]
-                        },
-                        {
-                            "from": { "key_code": "international3" },
-                            "to": [{ "key_code": "f19" }]
-                        },
-                        {
-                            "from": { "key_code": "y" },
-                            "to": [{ "key_code": "quote" }]
-                        },
-                        {
-                            "from": { "key_code": "u" },
-                            "to": [{ "key_code": "grave_accent_and_tilde" }]
-                        },
-                        {
-                            "from": { "key_code": "i" },
-                            "to": [{ "key_code": "y" }]
-                        },
-                        {
-                            "from": { "key_code": "o" },
-                            "to": [{ "key_code": "u" }]
-                        },
-                        {
-                            "from": { "key_code": "p" },
-                            "to": [{ "key_code": "i" }]
-                        },
-                        {
-                            "from": { "key_code": "open_bracket" },
-                            "to": [{ "key_code": "o" }]
+                            "from": { "key_code": "backslash" },
+                            "to": [{ "key_code": "hyphen" }]
                         },
                         {
                             "from": { "key_code": "close_bracket" },
                             "to": [{ "key_code": "p" }]
                         },
                         {
+                            "from": { "key_code": "comma" },
+                            "to": [{ "key_code": "n" }]
+                        },
+                        {
                             "from": { "key_code": "h" },
-                            "to": [{ "key_code": "open_bracket" }]
+                            "to": [{ "key_code": "f17" }]
+                        },
+                        {
+                            "from": { "key_code": "i" },
+                            "to": [{ "key_code": "y" }]
+                        },
+                        {
+                            "from": { "key_code": "international1" },
+                            "to": [{ "key_code": "period" }]
                         },
                         {
                             "from": { "key_code": "j" },
-                            "to": [{ "key_code": "close_bracket" }]
+                            "to": [{ "key_code": "f18" }]
+                        },
+                        {
+                            "from": { "key_code": "japanese_kana" },
+                            "to": [{ "key_code": "right_command" }]
                         },
                         {
                             "from": { "key_code": "k" },
@@ -59598,48 +59906,52 @@
                             "to": [{ "key_code": "j" }]
                         },
                         {
-                            "from": { "key_code": "semicolon" },
-                            "to": [{ "key_code": "k" }]
-                        },
-                        {
-                            "from": { "key_code": "quote" },
-                            "to": [{ "key_code": "l" }]
-                        },
-                        {
-                            "from": { "key_code": "backslash" },
-                            "to": [{ "key_code": "hyphen" }]
+                            "from": { "key_code": "m" },
+                            "to": [{ "key_code": "f20" }]
                         },
                         {
                             "from": { "key_code": "n" },
-                            "to": [{ "key_code": "backslash" }]
+                            "to": [{ "key_code": "f19" }]
                         },
                         {
-                            "from": { "key_code": "m" },
-                            "to": [{ "key_code": "semicolon" }]
+                            "from": { "key_code": "o" },
+                            "to": [{ "key_code": "u" }]
                         },
                         {
-                            "from": { "key_code": "comma" },
-                            "to": [{ "key_code": "n" }]
+                            "from": { "key_code": "open_bracket" },
+                            "to": [{ "key_code": "o" }]
+                        },
+                        {
+                            "from": { "key_code": "p" },
+                            "to": [{ "key_code": "i" }]
                         },
                         {
                             "from": { "key_code": "period" },
                             "to": [{ "key_code": "m" }]
                         },
                         {
-                            "from": { "key_code": "slash" },
-                            "to": [{ "key_code": "comma" }]
-                        },
-                        {
-                            "from": { "key_code": "international1" },
-                            "to": [{ "key_code": "period" }]
-                        },
-                        {
-                            "from": { "key_code": "japanese_kana" },
-                            "to": [{ "key_code": "right_command" }]
+                            "from": { "key_code": "quote" },
+                            "to": [{ "key_code": "l" }]
                         },
                         {
                             "from": { "key_code": "right_command" },
                             "to": [{ "key_code": "japanese_kana" }]
+                        },
+                        {
+                            "from": { "key_code": "semicolon" },
+                            "to": [{ "key_code": "k" }]
+                        },
+                        {
+                            "from": { "key_code": "slash" },
+                            "to": [{ "key_code": "comma" }]
+                        },
+                        {
+                            "from": { "key_code": "u" },
+                            "to": [{ "key_code": "f16" }]
+                        },
+                        {
+                            "from": { "key_code": "y" },
+                            "to": [{ "key_code": "f15" }]
                         }
                     ]
                 },
@@ -59648,52 +59960,36 @@
                     "ignore": false,
                     "simple_modifications": [
                         {
-                            "from": { "key_code": "hyphen" },
-                            "to": [{ "key_code": "equal_sign" }]
-                        },
-                        {
-                            "from": { "key_code": "equal_sign" },
-                            "to": [{ "key_code": "f18" }]
-                        },
-                        {
-                            "from": { "key_code": "international3" },
-                            "to": [{ "key_code": "f19" }]
-                        },
-                        {
-                            "from": { "key_code": "y" },
-                            "to": [{ "key_code": "quote" }]
-                        },
-                        {
-                            "from": { "key_code": "u" },
-                            "to": [{ "key_code": "grave_accent_and_tilde" }]
-                        },
-                        {
-                            "from": { "key_code": "i" },
-                            "to": [{ "key_code": "y" }]
-                        },
-                        {
-                            "from": { "key_code": "o" },
-                            "to": [{ "key_code": "u" }]
-                        },
-                        {
-                            "from": { "key_code": "p" },
-                            "to": [{ "key_code": "i" }]
-                        },
-                        {
-                            "from": { "key_code": "open_bracket" },
-                            "to": [{ "key_code": "o" }]
+                            "from": { "key_code": "backslash" },
+                            "to": [{ "key_code": "hyphen" }]
                         },
                         {
                             "from": { "key_code": "close_bracket" },
                             "to": [{ "key_code": "p" }]
                         },
                         {
+                            "from": { "key_code": "comma" },
+                            "to": [{ "key_code": "n" }]
+                        },
+                        {
                             "from": { "key_code": "h" },
-                            "to": [{ "key_code": "open_bracket" }]
+                            "to": [{ "key_code": "f17" }]
+                        },
+                        {
+                            "from": { "key_code": "i" },
+                            "to": [{ "key_code": "y" }]
+                        },
+                        {
+                            "from": { "key_code": "international1" },
+                            "to": [{ "key_code": "period" }]
                         },
                         {
                             "from": { "key_code": "j" },
-                            "to": [{ "key_code": "close_bracket" }]
+                            "to": [{ "key_code": "f18" }]
+                        },
+                        {
+                            "from": { "key_code": "japanese_kana" },
+                            "to": [{ "key_code": "right_command" }]
                         },
                         {
                             "from": { "key_code": "k" },
@@ -59704,48 +60000,52 @@
                             "to": [{ "key_code": "j" }]
                         },
                         {
-                            "from": { "key_code": "semicolon" },
-                            "to": [{ "key_code": "k" }]
-                        },
-                        {
-                            "from": { "key_code": "quote" },
-                            "to": [{ "key_code": "l" }]
-                        },
-                        {
-                            "from": { "key_code": "backslash" },
-                            "to": [{ "key_code": "hyphen" }]
+                            "from": { "key_code": "m" },
+                            "to": [{ "key_code": "f20" }]
                         },
                         {
                             "from": { "key_code": "n" },
-                            "to": [{ "key_code": "backslash" }]
+                            "to": [{ "key_code": "f19" }]
                         },
                         {
-                            "from": { "key_code": "m" },
-                            "to": [{ "key_code": "semicolon" }]
+                            "from": { "key_code": "o" },
+                            "to": [{ "key_code": "u" }]
                         },
                         {
-                            "from": { "key_code": "comma" },
-                            "to": [{ "key_code": "n" }]
+                            "from": { "key_code": "open_bracket" },
+                            "to": [{ "key_code": "o" }]
+                        },
+                        {
+                            "from": { "key_code": "p" },
+                            "to": [{ "key_code": "i" }]
                         },
                         {
                             "from": { "key_code": "period" },
                             "to": [{ "key_code": "m" }]
                         },
                         {
-                            "from": { "key_code": "slash" },
-                            "to": [{ "key_code": "comma" }]
-                        },
-                        {
-                            "from": { "key_code": "international1" },
-                            "to": [{ "key_code": "period" }]
-                        },
-                        {
-                            "from": { "key_code": "japanese_kana" },
-                            "to": [{ "key_code": "right_command" }]
+                            "from": { "key_code": "quote" },
+                            "to": [{ "key_code": "l" }]
                         },
                         {
                             "from": { "key_code": "right_command" },
                             "to": [{ "key_code": "japanese_kana" }]
+                        },
+                        {
+                            "from": { "key_code": "semicolon" },
+                            "to": [{ "key_code": "k" }]
+                        },
+                        {
+                            "from": { "key_code": "slash" },
+                            "to": [{ "key_code": "comma" }]
+                        },
+                        {
+                            "from": { "key_code": "u" },
+                            "to": [{ "key_code": "f16" }]
+                        },
+                        {
+                            "from": { "key_code": "y" },
+                            "to": [{ "key_code": "f15" }]
                         }
                     ]
                 }
