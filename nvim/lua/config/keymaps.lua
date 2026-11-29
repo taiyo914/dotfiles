@@ -28,9 +28,9 @@ end
 -- Cmd + S でファイルを保存する（LazyVim の Ctrl + S と同じ動作）
 vim.keymap.set({ "i", "x", "n", "s" }, "<D-s>", "<cmd>w<cr><esc>", { desc = "Save File" })
 
--- ノーマルモードで Esc を3回押したら nvim を終了する（<leader>qq と同じ動作）
+-- ノーマルモードで Esc を2回押したら nvim を終了する（<leader>qq と同じ動作）
 -- 保存していないファイルがあるときは終了せずにエラーを出す
-vim.keymap.set("n", "<Esc><Esc><Esc>", "<cmd>qa<cr>", { desc = "Quit All" })
+vim.keymap.set("n", "<Esc><Esc>", "<cmd>qa<cr>", { desc = "Quit All" })
 
 -- カーソル行（ビジュアルモードでは選択範囲）の、origin のデフォルトブランチ最新コミットでの GitHub パーマリンクをコピーし、必要ならブラウザでも開く
 -- LazyVim の Git Browse は手元の HEAD のコミットを使い、push 前だと GitHub で開けないので、自作のスクリプトを使う
