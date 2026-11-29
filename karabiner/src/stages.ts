@@ -20,6 +20,7 @@ import imeComposing from './rules/ime-composing.ts'
 import imeDisableEsc from './rules/ime-disable-esc.ts'
 import macbookKeyboardDisabled from './rules/macbook-keyboard-disabled.ts'
 import magicKeyboardDisabled from './rules/magic-keyboard-disabled.ts'
+import obsidianPreviousTab from './rules/obsidian-previous-tab.ts'
 import shiftBackspaceToDelete from './rules/shift-backspace-to-delete.ts'
 import slackArrowChannelSwitch from './rules/slack-arrow-channel-switch.ts'
 import slackDisableEsc from './rules/slack-disable-esc.ts'
@@ -46,7 +47,14 @@ export const stages: Stage[] = [
   ],
   appleKeyboardsColonFirst,
   [ctrlHDisabled, ctrlEmacs, shiftBackspaceToDelete],
-  [chromeArrowTabSwitch, chromeSplitView, chromeZoomIn, chromeNewTabInGroup, slackArrowChannelSwitch],
+  [
+    chromeArrowTabSwitch,
+    chromeSplitView,
+    chromeZoomIn,
+    chromeNewTabInGroup,
+    slackArrowChannelSwitch,
+    obsidianPreviousTab,
+  ],
   [slackDisableEsc, imeDisableEsc],
   imeComposing,
 ]

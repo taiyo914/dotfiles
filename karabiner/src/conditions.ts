@@ -25,3 +25,6 @@ export const ifMagicKeyboard = ifDevice(magicKeyboardIdentifier)
 // 前面のアプリが Chrome / Slack のときだけ動かす
 export const ifChrome = ifApp(/^com\.google\.Chrome$/)
 export const ifSlack = ifApp(/^com\.tinyspeck\.slackmacgap$/)
+
+// 前面のアプリが Obsidian のときだけ動かす
+export const ifObsidian = ifApp(/^md\.obsidian$/)

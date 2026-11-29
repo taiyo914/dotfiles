@@ -20437,6 +20437,200 @@
                                     },
                                     {
                                         "bundle_identifiers": [
+                                            "^md\\.obsidian$"
+                                        ],
+                                        "type": "frontmost_application_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "open_bracket",
+                                    "modifiers": { "mandatory": ["command"] }
+                                },
+                                "to": [
+                                    {
+                                        "key_code": "spacebar",
+                                        "modifiers": ["left_command"]
+                                    },
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "ime_composing",
+                                                "type": "variable_if",
+                                                "value": 0
+                                            }
+                                        ],
+                                        "key_code": "japanese_eisuu",
+                                        "modifiers": ["left_command"]
+                                    },
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "ime_composing",
+                                                "type": "variable_if",
+                                                "value": 0
+                                            }
+                                        ],
+                                        "set_variable": {
+                                            "name": "ime_composing",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "space_layer",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "space_used",
+                                            "value": 1
+                                        }
+                                    },
+                                    {
+                                        "key_code": "tab",
+                                        "modifiers": ["control", "shift"]
+                                    }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "name": "space_layer",
+                                        "type": "variable_if",
+                                        "value": 1
+                                    },
+                                    {
+                                        "expression": "system.now.milliseconds - space_down_ms < 125",
+                                        "type": "expression_if"
+                                    },
+                                    {
+                                        "input_sources": [{ "language": "^ja$" }],
+                                        "type": "input_source_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "open_bracket",
+                                    "modifiers": { "optional": ["shift", "caps_lock"] }
+                                },
+                                "to": [
+                                    { "key_code": "spacebar" },
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "ime_composing",
+                                                "type": "variable_if",
+                                                "value": 0
+                                            }
+                                        ],
+                                        "key_code": "japanese_eisuu"
+                                    },
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "ime_composing",
+                                                "type": "variable_if",
+                                                "value": 0
+                                            }
+                                        ],
+                                        "set_variable": {
+                                            "name": "ime_composing",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "space_layer",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "space_used",
+                                            "value": 1
+                                        }
+                                    },
+                                    { "key_code": "open_bracket" },
+                                    {
+                                        "set_variable": {
+                                            "name": "ime_composing",
+                                            "value": 1
+                                        }
+                                    }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "name": "space_layer",
+                                        "type": "variable_if",
+                                        "value": 1
+                                    },
+                                    {
+                                        "expression": "system.now.milliseconds - space_down_ms < 125",
+                                        "type": "expression_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "open_bracket",
+                                    "modifiers": { "optional": ["any"] }
+                                },
+                                "to": [
+                                    { "key_code": "spacebar" },
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "ime_composing",
+                                                "type": "variable_if",
+                                                "value": 0
+                                            }
+                                        ],
+                                        "key_code": "japanese_eisuu"
+                                    },
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "ime_composing",
+                                                "type": "variable_if",
+                                                "value": 0
+                                            }
+                                        ],
+                                        "set_variable": {
+                                            "name": "ime_composing",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "space_layer",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "space_used",
+                                            "value": 1
+                                        }
+                                    },
+                                    { "key_code": "open_bracket" }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "name": "space_layer",
+                                        "type": "variable_if",
+                                        "value": 1
+                                    },
+                                    {
+                                        "expression": "system.now.milliseconds - space_down_ms < 125",
+                                        "type": "expression_if"
+                                    },
+                                    {
+                                        "bundle_identifiers": [
                                             "^com\\.tinyspeck\\.slackmacgap$"
                                         ],
                                         "type": "frontmost_application_if"
@@ -24233,130 +24427,6 @@
                                     }
                                 ],
                                 "from": {
-                                    "key_code": "open_bracket",
-                                    "modifiers": { "optional": ["shift", "caps_lock"] }
-                                },
-                                "to": [
-                                    { "key_code": "spacebar" },
-                                    {
-                                        "conditions": [
-                                            {
-                                                "name": "ime_composing",
-                                                "type": "variable_if",
-                                                "value": 0
-                                            }
-                                        ],
-                                        "key_code": "japanese_eisuu"
-                                    },
-                                    {
-                                        "conditions": [
-                                            {
-                                                "name": "ime_composing",
-                                                "type": "variable_if",
-                                                "value": 0
-                                            }
-                                        ],
-                                        "set_variable": {
-                                            "name": "ime_composing",
-                                            "value": 0
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "space_layer",
-                                            "value": 0
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "space_used",
-                                            "value": 1
-                                        }
-                                    },
-                                    { "key_code": "open_bracket" },
-                                    {
-                                        "set_variable": {
-                                            "name": "ime_composing",
-                                            "value": 1
-                                        }
-                                    }
-                                ],
-                                "type": "basic"
-                            },
-                            {
-                                "conditions": [
-                                    {
-                                        "name": "space_layer",
-                                        "type": "variable_if",
-                                        "value": 1
-                                    },
-                                    {
-                                        "expression": "system.now.milliseconds - space_down_ms < 125",
-                                        "type": "expression_if"
-                                    }
-                                ],
-                                "from": {
-                                    "key_code": "open_bracket",
-                                    "modifiers": { "optional": ["any"] }
-                                },
-                                "to": [
-                                    { "key_code": "spacebar" },
-                                    {
-                                        "conditions": [
-                                            {
-                                                "name": "ime_composing",
-                                                "type": "variable_if",
-                                                "value": 0
-                                            }
-                                        ],
-                                        "key_code": "japanese_eisuu"
-                                    },
-                                    {
-                                        "conditions": [
-                                            {
-                                                "name": "ime_composing",
-                                                "type": "variable_if",
-                                                "value": 0
-                                            }
-                                        ],
-                                        "set_variable": {
-                                            "name": "ime_composing",
-                                            "value": 0
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "space_layer",
-                                            "value": 0
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "space_used",
-                                            "value": 1
-                                        }
-                                    },
-                                    { "key_code": "open_bracket" }
-                                ],
-                                "type": "basic"
-                            },
-                            {
-                                "conditions": [
-                                    {
-                                        "name": "space_layer",
-                                        "type": "variable_if",
-                                        "value": 1
-                                    },
-                                    {
-                                        "expression": "system.now.milliseconds - space_down_ms < 125",
-                                        "type": "expression_if"
-                                    },
-                                    {
-                                        "input_sources": [{ "language": "^ja$" }],
-                                        "type": "input_source_if"
-                                    }
-                                ],
-                                "from": {
                                     "key_code": "close_bracket",
                                     "modifiers": { "optional": ["shift", "caps_lock"] }
                                 },
@@ -27689,6 +27759,94 @@
                                     },
                                     {
                                         "bundle_identifiers": [
+                                            "^md\\.obsidian$"
+                                        ],
+                                        "type": "frontmost_application_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "open_bracket",
+                                    "modifiers": { "mandatory": ["command"] }
+                                },
+                                "to": [
+                                    {
+                                        "set_variable": {
+                                            "name": "space_used",
+                                            "value": 1
+                                        }
+                                    },
+                                    {
+                                        "key_code": "tab",
+                                        "modifiers": ["control", "shift"]
+                                    }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "name": "space_layer",
+                                        "type": "variable_if",
+                                        "value": 1
+                                    },
+                                    {
+                                        "input_sources": [{ "language": "^ja$" }],
+                                        "type": "input_source_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "open_bracket",
+                                    "modifiers": { "optional": ["shift", "caps_lock"] }
+                                },
+                                "to": [
+                                    {
+                                        "set_variable": {
+                                            "name": "space_used",
+                                            "value": 1
+                                        }
+                                    },
+                                    { "key_code": "open_bracket" },
+                                    {
+                                        "set_variable": {
+                                            "name": "ime_composing",
+                                            "value": 1
+                                        }
+                                    }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "name": "space_layer",
+                                        "type": "variable_if",
+                                        "value": 1
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "open_bracket",
+                                    "modifiers": { "optional": ["any"] }
+                                },
+                                "to": [
+                                    {
+                                        "set_variable": {
+                                            "name": "space_used",
+                                            "value": 1
+                                        }
+                                    },
+                                    { "key_code": "open_bracket" }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "name": "space_layer",
+                                        "type": "variable_if",
+                                        "value": 1
+                                    },
+                                    {
+                                        "bundle_identifiers": [
                                             "^com\\.tinyspeck\\.slackmacgap$"
                                         ],
                                         "type": "frontmost_application_if"
@@ -28779,62 +28937,6 @@
                                         }
                                     },
                                     { "key_code": "equal_sign" }
-                                ],
-                                "type": "basic"
-                            },
-                            {
-                                "conditions": [
-                                    {
-                                        "name": "space_layer",
-                                        "type": "variable_if",
-                                        "value": 1
-                                    },
-                                    {
-                                        "input_sources": [{ "language": "^ja$" }],
-                                        "type": "input_source_if"
-                                    }
-                                ],
-                                "from": {
-                                    "key_code": "open_bracket",
-                                    "modifiers": { "optional": ["shift", "caps_lock"] }
-                                },
-                                "to": [
-                                    {
-                                        "set_variable": {
-                                            "name": "space_used",
-                                            "value": 1
-                                        }
-                                    },
-                                    { "key_code": "open_bracket" },
-                                    {
-                                        "set_variable": {
-                                            "name": "ime_composing",
-                                            "value": 1
-                                        }
-                                    }
-                                ],
-                                "type": "basic"
-                            },
-                            {
-                                "conditions": [
-                                    {
-                                        "name": "space_layer",
-                                        "type": "variable_if",
-                                        "value": 1
-                                    }
-                                ],
-                                "from": {
-                                    "key_code": "open_bracket",
-                                    "modifiers": { "optional": ["any"] }
-                                },
-                                "to": [
-                                    {
-                                        "set_variable": {
-                                            "name": "space_used",
-                                            "value": 1
-                                        }
-                                    },
-                                    { "key_code": "open_bracket" }
                                 ],
                                 "type": "basic"
                             },
@@ -38332,6 +38434,211 @@
                                         "type": "device_if"
                                     },
                                     {
+                                        "bundle_identifiers": [
+                                            "^md\\.obsidian$"
+                                        ],
+                                        "type": "frontmost_application_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "j",
+                                    "modifiers": { "mandatory": ["command"] }
+                                },
+                                "parameters": { "basic.to_delayed_action_delay_milliseconds": 1000 },
+                                "to": [
+                                    {
+                                        "set_variable": {
+                                            "name": "kana_pending_key",
+                                            "value": 16
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "kana_used",
+                                            "value": 1
+                                        }
+                                    }
+                                ],
+                                "to_after_key_up": [
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "kana_pending_key",
+                                                "type": "variable_if",
+                                                "value": 16
+                                            },
+                                            {
+                                                "name": "kana_layer",
+                                                "type": "variable_if",
+                                                "value": 1
+                                            }
+                                        ],
+                                        "key_code": "tab",
+                                        "modifiers": ["control", "shift"]
+                                    },
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "kana_pending_key",
+                                                "type": "variable_if",
+                                                "value": 16
+                                            },
+                                            {
+                                                "name": "kana_layer",
+                                                "type": "variable_if",
+                                                "value": 0
+                                            }
+                                        ],
+                                        "key_code": "japanese_kana",
+                                        "modifiers": ["left_command"]
+                                    },
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "kana_pending_key",
+                                                "type": "variable_if",
+                                                "value": 16
+                                            },
+                                            {
+                                                "name": "kana_layer",
+                                                "type": "variable_if",
+                                                "value": 0
+                                            }
+                                        ],
+                                        "set_variable": {
+                                            "name": "ime_composing",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "kana_pending_key",
+                                                "type": "variable_if",
+                                                "value": 16
+                                            },
+                                            {
+                                                "name": "kana_layer",
+                                                "type": "variable_if",
+                                                "value": 0
+                                            }
+                                        ],
+                                        "key_code": "j",
+                                        "modifiers": ["left_command"]
+                                    },
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "kana_pending_key",
+                                                "type": "variable_if",
+                                                "value": 16
+                                            },
+                                            {
+                                                "name": "kana_layer",
+                                                "type": "variable_if",
+                                                "value": 0
+                                            }
+                                        ],
+                                        "set_variable": {
+                                            "name": "kana_layer",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "kana_pending_key",
+                                            "value": 0
+                                        }
+                                    }
+                                ],
+                                "to_delayed_action": {
+                                    "to_if_canceled": [
+                                        {
+                                            "conditions": [
+                                                {
+                                                    "name": "kana_pending_key",
+                                                    "type": "variable_if",
+                                                    "value": 16
+                                                }
+                                            ],
+                                            "key_code": "japanese_kana",
+                                            "modifiers": ["left_command"]
+                                        },
+                                        {
+                                            "conditions": [
+                                                {
+                                                    "name": "kana_pending_key",
+                                                    "type": "variable_if",
+                                                    "value": 16
+                                                }
+                                            ],
+                                            "set_variable": {
+                                                "name": "ime_composing",
+                                                "value": 0
+                                            }
+                                        },
+                                        {
+                                            "conditions": [
+                                                {
+                                                    "name": "kana_pending_key",
+                                                    "type": "variable_if",
+                                                    "value": 16
+                                                }
+                                            ],
+                                            "key_code": "j",
+                                            "modifiers": ["left_command"]
+                                        },
+                                        {
+                                            "conditions": [
+                                                {
+                                                    "name": "kana_pending_key",
+                                                    "type": "variable_if",
+                                                    "value": 16
+                                                }
+                                            ],
+                                            "set_variable": {
+                                                "name": "kana_layer",
+                                                "value": 0
+                                            }
+                                        },
+                                        {
+                                            "set_variable": {
+                                                "name": "kana_pending_key",
+                                                "value": 0
+                                            }
+                                        }
+                                    ],
+                                    "to_if_invoked": []
+                                },
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "name": "kana_pending_key",
+                                        "type": "variable_if",
+                                        "value": 0
+                                    },
+                                    {
+                                        "name": "kana_layer",
+                                        "type": "variable_if",
+                                        "value": 1
+                                    },
+                                    {
+                                        "expression": "system.now.milliseconds - kana_down_ms < 125",
+                                        "type": "expression_if"
+                                    },
+                                    {
+                                        "identifiers": [
+                                            { "is_built_in_keyboard": true },
+                                            {
+                                                "product_id": 666,
+                                                "vendor_id": 1452
+                                            }
+                                        ],
+                                        "type": "device_if"
+                                    },
+                                    {
                                         "input_sources": [{ "language": "^ja$" }],
                                         "type": "input_source_if"
                                     }
@@ -47776,6 +48083,178 @@
                                     },
                                     {
                                         "bundle_identifiers": [
+                                            "^md\\.obsidian$"
+                                        ],
+                                        "type": "frontmost_application_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "open_bracket",
+                                    "modifiers": { "mandatory": ["command"] }
+                                },
+                                "to": [
+                                    {
+                                        "key_code": "japanese_kana",
+                                        "modifiers": ["left_command"]
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "ime_composing",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "kana_layer",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "kana_used",
+                                            "value": 1
+                                        }
+                                    },
+                                    {
+                                        "key_code": "tab",
+                                        "modifiers": ["control", "shift"]
+                                    }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "name": "kana_layer",
+                                        "type": "variable_if",
+                                        "value": 1
+                                    },
+                                    {
+                                        "expression": "system.now.milliseconds - kana_down_ms < 125",
+                                        "type": "expression_if"
+                                    },
+                                    {
+                                        "identifiers": [
+                                            { "is_built_in_keyboard": true },
+                                            {
+                                                "product_id": 666,
+                                                "vendor_id": 1452
+                                            }
+                                        ],
+                                        "type": "device_if"
+                                    },
+                                    {
+                                        "input_sources": [{ "language": "^ja$" }],
+                                        "type": "input_source_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "open_bracket",
+                                    "modifiers": { "optional": ["shift", "caps_lock"] }
+                                },
+                                "to": [
+                                    { "key_code": "japanese_kana" },
+                                    {
+                                        "set_variable": {
+                                            "name": "ime_composing",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "kana_layer",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "kana_used",
+                                            "value": 1
+                                        }
+                                    },
+                                    { "key_code": "open_bracket" },
+                                    {
+                                        "set_variable": {
+                                            "name": "ime_composing",
+                                            "value": 1
+                                        }
+                                    }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "name": "kana_layer",
+                                        "type": "variable_if",
+                                        "value": 1
+                                    },
+                                    {
+                                        "expression": "system.now.milliseconds - kana_down_ms < 125",
+                                        "type": "expression_if"
+                                    },
+                                    {
+                                        "identifiers": [
+                                            { "is_built_in_keyboard": true },
+                                            {
+                                                "product_id": 666,
+                                                "vendor_id": 1452
+                                            }
+                                        ],
+                                        "type": "device_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "open_bracket",
+                                    "modifiers": { "optional": ["any"] }
+                                },
+                                "to": [
+                                    { "key_code": "japanese_kana" },
+                                    {
+                                        "set_variable": {
+                                            "name": "ime_composing",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "kana_layer",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "kana_used",
+                                            "value": 1
+                                        }
+                                    },
+                                    { "key_code": "open_bracket" }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "name": "kana_layer",
+                                        "type": "variable_if",
+                                        "value": 1
+                                    },
+                                    {
+                                        "expression": "system.now.milliseconds - kana_down_ms < 125",
+                                        "type": "expression_if"
+                                    },
+                                    {
+                                        "identifiers": [
+                                            { "is_built_in_keyboard": true },
+                                            {
+                                                "product_id": 666,
+                                                "vendor_id": 1452
+                                            }
+                                        ],
+                                        "type": "device_if"
+                                    },
+                                    {
+                                        "bundle_identifiers": [
                                             "^com\\.tinyspeck\\.slackmacgap$"
                                         ],
                                         "type": "frontmost_application_if"
@@ -51089,116 +51568,6 @@
                                     }
                                 ],
                                 "from": {
-                                    "key_code": "open_bracket",
-                                    "modifiers": { "optional": ["shift", "caps_lock"] }
-                                },
-                                "to": [
-                                    { "key_code": "japanese_kana" },
-                                    {
-                                        "set_variable": {
-                                            "name": "ime_composing",
-                                            "value": 0
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "kana_layer",
-                                            "value": 0
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "kana_used",
-                                            "value": 1
-                                        }
-                                    },
-                                    { "key_code": "open_bracket" },
-                                    {
-                                        "set_variable": {
-                                            "name": "ime_composing",
-                                            "value": 1
-                                        }
-                                    }
-                                ],
-                                "type": "basic"
-                            },
-                            {
-                                "conditions": [
-                                    {
-                                        "name": "kana_layer",
-                                        "type": "variable_if",
-                                        "value": 1
-                                    },
-                                    {
-                                        "expression": "system.now.milliseconds - kana_down_ms < 125",
-                                        "type": "expression_if"
-                                    },
-                                    {
-                                        "identifiers": [
-                                            { "is_built_in_keyboard": true },
-                                            {
-                                                "product_id": 666,
-                                                "vendor_id": 1452
-                                            }
-                                        ],
-                                        "type": "device_if"
-                                    }
-                                ],
-                                "from": {
-                                    "key_code": "open_bracket",
-                                    "modifiers": { "optional": ["any"] }
-                                },
-                                "to": [
-                                    { "key_code": "japanese_kana" },
-                                    {
-                                        "set_variable": {
-                                            "name": "ime_composing",
-                                            "value": 0
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "kana_layer",
-                                            "value": 0
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "kana_used",
-                                            "value": 1
-                                        }
-                                    },
-                                    { "key_code": "open_bracket" }
-                                ],
-                                "type": "basic"
-                            },
-                            {
-                                "conditions": [
-                                    {
-                                        "name": "kana_layer",
-                                        "type": "variable_if",
-                                        "value": 1
-                                    },
-                                    {
-                                        "expression": "system.now.milliseconds - kana_down_ms < 125",
-                                        "type": "expression_if"
-                                    },
-                                    {
-                                        "identifiers": [
-                                            { "is_built_in_keyboard": true },
-                                            {
-                                                "product_id": 666,
-                                                "vendor_id": 1452
-                                            }
-                                        ],
-                                        "type": "device_if"
-                                    },
-                                    {
-                                        "input_sources": [{ "language": "^ja$" }],
-                                        "type": "input_source_if"
-                                    }
-                                ],
-                                "from": {
                                     "key_code": "close_bracket",
                                     "modifiers": { "optional": ["shift", "caps_lock"] }
                                 },
@@ -53546,6 +53915,48 @@
                                         "type": "device_if"
                                     },
                                     {
+                                        "bundle_identifiers": [
+                                            "^md\\.obsidian$"
+                                        ],
+                                        "type": "frontmost_application_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "j",
+                                    "modifiers": { "mandatory": ["command"] }
+                                },
+                                "to": [
+                                    {
+                                        "set_variable": {
+                                            "name": "kana_used",
+                                            "value": 1
+                                        }
+                                    },
+                                    {
+                                        "key_code": "tab",
+                                        "modifiers": ["control", "shift"]
+                                    }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "name": "kana_layer",
+                                        "type": "variable_if",
+                                        "value": 1
+                                    },
+                                    {
+                                        "identifiers": [
+                                            { "is_built_in_keyboard": true },
+                                            {
+                                                "product_id": 666,
+                                                "vendor_id": 1452
+                                            }
+                                        ],
+                                        "type": "device_if"
+                                    },
+                                    {
                                         "input_sources": [{ "language": "^ja$" }],
                                         "type": "input_source_if"
                                     }
@@ -55279,6 +55690,124 @@
                                     },
                                     {
                                         "bundle_identifiers": [
+                                            "^md\\.obsidian$"
+                                        ],
+                                        "type": "frontmost_application_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "open_bracket",
+                                    "modifiers": { "mandatory": ["command"] }
+                                },
+                                "to": [
+                                    {
+                                        "set_variable": {
+                                            "name": "kana_used",
+                                            "value": 1
+                                        }
+                                    },
+                                    {
+                                        "key_code": "tab",
+                                        "modifiers": ["control", "shift"]
+                                    }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "name": "kana_layer",
+                                        "type": "variable_if",
+                                        "value": 1
+                                    },
+                                    {
+                                        "identifiers": [
+                                            { "is_built_in_keyboard": true },
+                                            {
+                                                "product_id": 666,
+                                                "vendor_id": 1452
+                                            }
+                                        ],
+                                        "type": "device_if"
+                                    },
+                                    {
+                                        "input_sources": [{ "language": "^ja$" }],
+                                        "type": "input_source_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "open_bracket",
+                                    "modifiers": { "optional": ["shift", "caps_lock"] }
+                                },
+                                "to": [
+                                    {
+                                        "set_variable": {
+                                            "name": "kana_used",
+                                            "value": 1
+                                        }
+                                    },
+                                    { "key_code": "open_bracket" },
+                                    {
+                                        "set_variable": {
+                                            "name": "ime_composing",
+                                            "value": 1
+                                        }
+                                    }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "name": "kana_layer",
+                                        "type": "variable_if",
+                                        "value": 1
+                                    },
+                                    {
+                                        "identifiers": [
+                                            { "is_built_in_keyboard": true },
+                                            {
+                                                "product_id": 666,
+                                                "vendor_id": 1452
+                                            }
+                                        ],
+                                        "type": "device_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "open_bracket",
+                                    "modifiers": { "optional": ["any"] }
+                                },
+                                "to": [
+                                    {
+                                        "set_variable": {
+                                            "name": "kana_used",
+                                            "value": 1
+                                        }
+                                    },
+                                    { "key_code": "open_bracket" }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "name": "kana_layer",
+                                        "type": "variable_if",
+                                        "value": 1
+                                    },
+                                    {
+                                        "identifiers": [
+                                            { "is_built_in_keyboard": true },
+                                            {
+                                                "product_id": 666,
+                                                "vendor_id": 1452
+                                            }
+                                        ],
+                                        "type": "device_if"
+                                    },
+                                    {
+                                        "bundle_identifiers": [
                                             "^com\\.tinyspeck\\.slackmacgap$"
                                         ],
                                         "type": "frontmost_application_if"
@@ -56482,82 +57011,6 @@
                                         }
                                     },
                                     { "key_code": "equal_sign" }
-                                ],
-                                "type": "basic"
-                            },
-                            {
-                                "conditions": [
-                                    {
-                                        "name": "kana_layer",
-                                        "type": "variable_if",
-                                        "value": 1
-                                    },
-                                    {
-                                        "identifiers": [
-                                            { "is_built_in_keyboard": true },
-                                            {
-                                                "product_id": 666,
-                                                "vendor_id": 1452
-                                            }
-                                        ],
-                                        "type": "device_if"
-                                    },
-                                    {
-                                        "input_sources": [{ "language": "^ja$" }],
-                                        "type": "input_source_if"
-                                    }
-                                ],
-                                "from": {
-                                    "key_code": "open_bracket",
-                                    "modifiers": { "optional": ["shift", "caps_lock"] }
-                                },
-                                "to": [
-                                    {
-                                        "set_variable": {
-                                            "name": "kana_used",
-                                            "value": 1
-                                        }
-                                    },
-                                    { "key_code": "open_bracket" },
-                                    {
-                                        "set_variable": {
-                                            "name": "ime_composing",
-                                            "value": 1
-                                        }
-                                    }
-                                ],
-                                "type": "basic"
-                            },
-                            {
-                                "conditions": [
-                                    {
-                                        "name": "kana_layer",
-                                        "type": "variable_if",
-                                        "value": 1
-                                    },
-                                    {
-                                        "identifiers": [
-                                            { "is_built_in_keyboard": true },
-                                            {
-                                                "product_id": 666,
-                                                "vendor_id": 1452
-                                            }
-                                        ],
-                                        "type": "device_if"
-                                    }
-                                ],
-                                "from": {
-                                    "key_code": "open_bracket",
-                                    "modifiers": { "optional": ["any"] }
-                                },
-                                "to": [
-                                    {
-                                        "set_variable": {
-                                            "name": "kana_used",
-                                            "value": 1
-                                        }
-                                    },
-                                    { "key_code": "open_bracket" }
                                 ],
                                 "type": "basic"
                             },
@@ -58584,6 +59037,32 @@
                         ]
                     },
                     {
+                        "description": "obsidian-previous-tab",
+                        "manipulators": [
+                            {
+                                "conditions": [
+                                    {
+                                        "bundle_identifiers": [
+                                            "^md\\.obsidian$"
+                                        ],
+                                        "type": "frontmost_application_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "open_bracket",
+                                    "modifiers": { "mandatory": ["command"] }
+                                },
+                                "to": [
+                                    {
+                                        "key_code": "tab",
+                                        "modifiers": ["control", "shift"]
+                                    }
+                                ],
+                                "type": "basic"
+                            }
+                        ]
+                    },
+                    {
                         "description": "slack-disable-esc",
                         "manipulators": [
                             {
@@ -59866,36 +60345,40 @@
                     "ignore": false,
                     "simple_modifications": [
                         {
-                            "from": { "key_code": "backslash" },
-                            "to": [{ "key_code": "hyphen" }]
+                            "from": { "key_code": "y" },
+                            "to": [{ "key_code": "f15" }]
                         },
                         {
-                            "from": { "key_code": "close_bracket" },
-                            "to": [{ "key_code": "p" }]
-                        },
-                        {
-                            "from": { "key_code": "comma" },
-                            "to": [{ "key_code": "n" }]
-                        },
-                        {
-                            "from": { "key_code": "h" },
-                            "to": [{ "key_code": "f17" }]
+                            "from": { "key_code": "u" },
+                            "to": [{ "key_code": "f16" }]
                         },
                         {
                             "from": { "key_code": "i" },
                             "to": [{ "key_code": "y" }]
                         },
                         {
-                            "from": { "key_code": "international1" },
-                            "to": [{ "key_code": "period" }]
+                            "from": { "key_code": "o" },
+                            "to": [{ "key_code": "u" }]
+                        },
+                        {
+                            "from": { "key_code": "p" },
+                            "to": [{ "key_code": "i" }]
+                        },
+                        {
+                            "from": { "key_code": "open_bracket" },
+                            "to": [{ "key_code": "o" }]
+                        },
+                        {
+                            "from": { "key_code": "close_bracket" },
+                            "to": [{ "key_code": "p" }]
+                        },
+                        {
+                            "from": { "key_code": "h" },
+                            "to": [{ "key_code": "f17" }]
                         },
                         {
                             "from": { "key_code": "j" },
                             "to": [{ "key_code": "f18" }]
-                        },
-                        {
-                            "from": { "key_code": "japanese_kana" },
-                            "to": [{ "key_code": "right_command" }]
                         },
                         {
                             "from": { "key_code": "k" },
@@ -59906,52 +60389,48 @@
                             "to": [{ "key_code": "j" }]
                         },
                         {
-                            "from": { "key_code": "m" },
-                            "to": [{ "key_code": "f20" }]
-                        },
-                        {
-                            "from": { "key_code": "n" },
-                            "to": [{ "key_code": "f19" }]
-                        },
-                        {
-                            "from": { "key_code": "o" },
-                            "to": [{ "key_code": "u" }]
-                        },
-                        {
-                            "from": { "key_code": "open_bracket" },
-                            "to": [{ "key_code": "o" }]
-                        },
-                        {
-                            "from": { "key_code": "p" },
-                            "to": [{ "key_code": "i" }]
-                        },
-                        {
-                            "from": { "key_code": "period" },
-                            "to": [{ "key_code": "m" }]
+                            "from": { "key_code": "semicolon" },
+                            "to": [{ "key_code": "k" }]
                         },
                         {
                             "from": { "key_code": "quote" },
                             "to": [{ "key_code": "l" }]
                         },
                         {
-                            "from": { "key_code": "right_command" },
-                            "to": [{ "key_code": "japanese_kana" }]
+                            "from": { "key_code": "backslash" },
+                            "to": [{ "key_code": "hyphen" }]
                         },
                         {
-                            "from": { "key_code": "semicolon" },
-                            "to": [{ "key_code": "k" }]
+                            "from": { "key_code": "n" },
+                            "to": [{ "key_code": "f19" }]
+                        },
+                        {
+                            "from": { "key_code": "m" },
+                            "to": [{ "key_code": "f20" }]
+                        },
+                        {
+                            "from": { "key_code": "comma" },
+                            "to": [{ "key_code": "n" }]
+                        },
+                        {
+                            "from": { "key_code": "period" },
+                            "to": [{ "key_code": "m" }]
                         },
                         {
                             "from": { "key_code": "slash" },
                             "to": [{ "key_code": "comma" }]
                         },
                         {
-                            "from": { "key_code": "u" },
-                            "to": [{ "key_code": "f16" }]
+                            "from": { "key_code": "international1" },
+                            "to": [{ "key_code": "period" }]
                         },
                         {
-                            "from": { "key_code": "y" },
-                            "to": [{ "key_code": "f15" }]
+                            "from": { "key_code": "japanese_kana" },
+                            "to": [{ "key_code": "right_command" }]
+                        },
+                        {
+                            "from": { "key_code": "right_command" },
+                            "to": [{ "key_code": "japanese_kana" }]
                         }
                     ]
                 },
@@ -59960,36 +60439,40 @@
                     "ignore": false,
                     "simple_modifications": [
                         {
-                            "from": { "key_code": "backslash" },
-                            "to": [{ "key_code": "hyphen" }]
+                            "from": { "key_code": "y" },
+                            "to": [{ "key_code": "f15" }]
                         },
                         {
-                            "from": { "key_code": "close_bracket" },
-                            "to": [{ "key_code": "p" }]
-                        },
-                        {
-                            "from": { "key_code": "comma" },
-                            "to": [{ "key_code": "n" }]
-                        },
-                        {
-                            "from": { "key_code": "h" },
-                            "to": [{ "key_code": "f17" }]
+                            "from": { "key_code": "u" },
+                            "to": [{ "key_code": "f16" }]
                         },
                         {
                             "from": { "key_code": "i" },
                             "to": [{ "key_code": "y" }]
                         },
                         {
-                            "from": { "key_code": "international1" },
-                            "to": [{ "key_code": "period" }]
+                            "from": { "key_code": "o" },
+                            "to": [{ "key_code": "u" }]
+                        },
+                        {
+                            "from": { "key_code": "p" },
+                            "to": [{ "key_code": "i" }]
+                        },
+                        {
+                            "from": { "key_code": "open_bracket" },
+                            "to": [{ "key_code": "o" }]
+                        },
+                        {
+                            "from": { "key_code": "close_bracket" },
+                            "to": [{ "key_code": "p" }]
+                        },
+                        {
+                            "from": { "key_code": "h" },
+                            "to": [{ "key_code": "f17" }]
                         },
                         {
                             "from": { "key_code": "j" },
                             "to": [{ "key_code": "f18" }]
-                        },
-                        {
-                            "from": { "key_code": "japanese_kana" },
-                            "to": [{ "key_code": "right_command" }]
                         },
                         {
                             "from": { "key_code": "k" },
@@ -60000,52 +60483,48 @@
                             "to": [{ "key_code": "j" }]
                         },
                         {
-                            "from": { "key_code": "m" },
-                            "to": [{ "key_code": "f20" }]
-                        },
-                        {
-                            "from": { "key_code": "n" },
-                            "to": [{ "key_code": "f19" }]
-                        },
-                        {
-                            "from": { "key_code": "o" },
-                            "to": [{ "key_code": "u" }]
-                        },
-                        {
-                            "from": { "key_code": "open_bracket" },
-                            "to": [{ "key_code": "o" }]
-                        },
-                        {
-                            "from": { "key_code": "p" },
-                            "to": [{ "key_code": "i" }]
-                        },
-                        {
-                            "from": { "key_code": "period" },
-                            "to": [{ "key_code": "m" }]
+                            "from": { "key_code": "semicolon" },
+                            "to": [{ "key_code": "k" }]
                         },
                         {
                             "from": { "key_code": "quote" },
                             "to": [{ "key_code": "l" }]
                         },
                         {
-                            "from": { "key_code": "right_command" },
-                            "to": [{ "key_code": "japanese_kana" }]
+                            "from": { "key_code": "backslash" },
+                            "to": [{ "key_code": "hyphen" }]
                         },
                         {
-                            "from": { "key_code": "semicolon" },
-                            "to": [{ "key_code": "k" }]
+                            "from": { "key_code": "n" },
+                            "to": [{ "key_code": "f19" }]
+                        },
+                        {
+                            "from": { "key_code": "m" },
+                            "to": [{ "key_code": "f20" }]
+                        },
+                        {
+                            "from": { "key_code": "comma" },
+                            "to": [{ "key_code": "n" }]
+                        },
+                        {
+                            "from": { "key_code": "period" },
+                            "to": [{ "key_code": "m" }]
                         },
                         {
                             "from": { "key_code": "slash" },
                             "to": [{ "key_code": "comma" }]
                         },
                         {
-                            "from": { "key_code": "u" },
-                            "to": [{ "key_code": "f16" }]
+                            "from": { "key_code": "international1" },
+                            "to": [{ "key_code": "period" }]
                         },
                         {
-                            "from": { "key_code": "y" },
-                            "to": [{ "key_code": "f15" }]
+                            "from": { "key_code": "japanese_kana" },
+                            "to": [{ "key_code": "right_command" }]
+                        },
+                        {
+                            "from": { "key_code": "right_command" },
+                            "to": [{ "key_code": "japanese_kana" }]
                         }
                     ]
                 }

@@ -35,7 +35,7 @@
 	- `apple-keyboards-` ：MacBook の内蔵キーボードと Magic Keyboard with Touch ID の両方
 	- `macbook-keyboard-` ：MacBook の内蔵キーボードだけ
 	- `magic-keyboard-` ：Magic Keyboard with Touch ID だけ
-	- `chrome-` や `slack-` ：そのアプリが前面にあるときだけ
+	- `chrome-` や `slack-`、`obsidian-` ：そのアプリが前面にあるときだけ
 
 ### 1-3. ルールのつなぎ方
 
@@ -89,6 +89,7 @@ Karabiner-Elements は、あるルールが出したキーをほかのルール�
 | `apple-keyboards-center-macros` | アルファベットの真ん中のキー → スクリーンショットなどのマクロ |
 | `slack-disable-esc` | Slack で Esc を無効にする |
 | `slack-arrow-channel-switch` | Slack で `Cmd+↓` / `Cmd+↑` → 次 / 前のチャンネル。Shift も押すと未読のチャンネルだけ |
+| `obsidian-previous-tab` | Obsidian で `Cmd+[` → 前のタブ |
 | `shift-backspace-to-delete` | `Shift+Backspace` → Delete forward |
 | `ctrl-emacs` | Ctrl + H/D/F/B/N/P/A/E/U → Emacs 風の移動・削除 |
 | `ctrl-h-disabled` | `Ctrl+H` を無効にする（左 Ctrl のタップで Backspace を打つ練習用。慣れたら消す） |
@@ -433,3 +434,11 @@ Cmd や Shift も一緒に押したとき（たとえば `Cmd+Ctrl+H` でデス�
 注意: 下の段のキーを 1 つだけ押したときは、同時押しかどうかを判定するために、音量が変わるのが少し（最大 50 ms）遅れる。
 
 配列の付け替え（「3-7. 内蔵キーボードと Magic Keyboard の配列」）で、これらのキーをいったん F15〜F20 にしてから、このルールで送るキーに変える。右手のアルファベットを 2 つ右にずらしているので、たとえば JIS の `H` のキーをルールで直接受けると、`H` が出るキー（JIS の `K`）と区別できないため。
+
+### 3-27. `obsidian-previous-tab`
+
+Obsidian で `Cmd+[` を押すと、前のタブ（Obsidian の `Ctrl+Shift+Tab`）に移る。herdr で前のタブに移るキー（`Cmd+[`）とそろえるため。Obsidian でのみ適用。
+
+Obsidian の設定で `Cmd+[` を割り当てずにこのルールで変えるのは、`Cmd+[` が Obsidian に届かないため。Karabiner は `Cmd+[` を正しく出していて、Slack などほかのアプリには届くが、Obsidian にだけは本体にも届かない。原因はわかっていない。
+
+`Cmd+]`（次のタブ）は Obsidian に届くので、Obsidian の設定で割り当てている。
