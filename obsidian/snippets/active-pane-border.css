@@ -1,0 +1,15 @@
+/* 画面を分割しているときだけ、フォーカスがある側をアクセントカラーの枠で囲む
+   分割していないときは、フォーカスがどこにあるか迷わないので枠を出さない
+   サイドバーにフォーカスがあるときは、ノートの側には枠を出さない */
+.workspace-split.mod-root:has(.workspace-tabs:not(.mod-active)) .workspace-tabs.mod-active::after {
+  content: "";
+  position: absolute;
+  /* ウィンドウの端にある側の枠が、ウィンドウの丸い角で削られないように、少し内側に寄せて角を丸める */
+  inset: 2px;
+  border: 2px solid var(--interactive-accent);
+  border-radius: 10px;
+  /* 枠の上をクリックしても、下にあるノートやタブを操作できるようにする */
+  pointer-events: none;
+  /* 右下のステータスバーに枠が隠れないように、ステータスバーより手前に描く */
+  z-index: calc(var(--layer-status-bar) + 1);
+}

@@ -10,7 +10,8 @@
     "wide-page",
     "callout-padding",
     "callout-notitle",
-    "pdf-callout-border"
+    "pdf-callout-border",
+    "active-pane-border"
   ],
   "showRibbon": false,
   "showViewHeader": true,
