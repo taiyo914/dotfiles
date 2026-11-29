@@ -1,0 +1,9 @@
+{
+  "id": "split-empty-pane",
+  "name": "Split Empty Pane",
+  "version": "1.0.0",
+  "minAppVersion": "1.0.0",
+  "description": "画面を分割するときに、今のノートを複製せずに空のペインを開く",
+  "author": "taiyo",
+  "isDesktopOnly": false
+}

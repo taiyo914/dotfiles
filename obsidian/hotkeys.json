@@ -35,6 +35,15 @@
     }
   ],
   "file-explorer:new-file": [],
+  "workspace:close": [],
+  "close-tab-or-window:close": [
+    {
+      "modifiers": [
+        "Mod"
+      ],
+      "key": "W"
+    }
+  ],
   "bookmarks:bookmark-current-view": [
     {
       "modifiers": [
@@ -114,13 +123,58 @@
     }
   ],
   "file-explorer:new-file-in-new-pane": [],
-  "workspace:split-vertical": [
+  "split-empty-pane:split-right": [
+    {
+      "modifiers": [
+        "Mod"
+      ],
+      "key": "D"
+    }
+  ],
+  "split-empty-pane:split-down": [
+    {
+      "modifiers": [
+        "Mod",
+        "Shift"
+      ],
+      "key": "D"
+    }
+  ],
+  "editor:delete-paragraph": [],
+  "workspace:edit-file-title": [
     {
       "modifiers": [
         "Mod",
         "Shift"
       ],
       "key": "N"
+    },
+    {
+      "modifiers": [],
+      "key": "F2"
+    }
+  ],
+  "workspace:next-tab": [
+    {
+      "modifiers": [
+        "Mod"
+      ],
+      "key": "]"
+    },
+    {
+      "modifiers": [
+        "Ctrl"
+      ],
+      "key": "Tab"
+    }
+  ],
+  "workspace:previous-tab": [
+    {
+      "modifiers": [
+        "Ctrl",
+        "Shift"
+      ],
+      "key": "Tab"
     }
   ],
   "auto-toc:insert-auto-toc": [
