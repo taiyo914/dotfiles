@@ -15,7 +15,6 @@ import chromeImgWidth from './rules/chrome-img-width.ts'
 import chromeNewTabInGroup from './rules/chrome-new-tab-in-group.ts'
 import chromeSplitView from './rules/chrome-split-view.ts'
 import chromeZoomIn from './rules/chrome-zoom-in.ts'
-import ctrlEmacs from './rules/ctrl-emacs.ts'
 import ctrlHDisabled from './rules/ctrl-h-disabled.ts'
 import imeComposing from './rules/ime-composing.ts'
 import imeDisableEsc from './rules/ime-disable-esc.ts'
@@ -50,7 +49,7 @@ export const stages: Stage[] = [
     ctrlHDisabled,
   ],
   appleKeyboardsColonFirst,
-  [ctrlEmacs, shiftBackspaceToDelete],
+  shiftBackspaceToDelete,
   [
     chromeArrowTabSwitch,
     chromeSplitView,

@@ -92,7 +92,6 @@ Karabiner-Elements は、あるルールが出したキーをほかのルール�
 | `slack-arrow-channel-switch` | Slack で `Cmd+↓` / `Cmd+↑` → 次 / 前のチャンネル。Shift も押すと未読のチャンネルだけ |
 | `obsidian-previous-tab` | Obsidian で `Cmd+[` → 前のタブ |
 | `shift-backspace-to-delete` | `Shift+Backspace` → Delete forward |
-| `ctrl-emacs` | Ctrl + H/D/F/B/N/P/A/E/U → Emacs 風の移動・削除 |
 | `ctrl-h-disabled` | `Ctrl+H` と、内蔵キーボードと Magic Keyboard の Backspace キーを無効にする（D ＋ J で Backspace を打つ練習用。慣れたら消す） |
 | `ime-composing` | 日本語の入力途中かどうかを変数 `ime_composing` に記録する |
 | `ime-disable-esc` | 日本語の入力途中に Esc を押しても文字が消えないようにする |
@@ -155,7 +154,7 @@ Option と Ctrl の順番は、アルファベットの左にある Tab（長押
 
 右端の fn（地球儀）キーは、付け替えずにそのまま使う。
 
-左 Ctrl にしたキーは、タップしても何も出ない。Simple Modifications ではなくルールで付け替えているのは、Simple Modifications で左 Ctrl にすると、A の左の Ctrl と同じキーとして `apple-keyboards-ctrl-tap-to-esc` に当たり、タップで Esc になってしまうため。`ctrl-emacs` などの下の段のルールには、ほかの左 Ctrl と同じように渡る。
+左 Ctrl にしたキーは、タップしても何も出ない。Simple Modifications ではなくルールで付け替えているのは、Simple Modifications で左 Ctrl にすると、A の左の Ctrl と同じキーとして `apple-keyboards-ctrl-tap-to-esc` に当たり、タップで Esc になってしまうため。下の段のルールには、ほかの左 Ctrl と同じように渡る。
 
 注意: Space やかなキーを押している間に押したときは、付け替える前のキー（印字どおりの Command）のまま出る。`space-layer` と `apple-keyboards-kana-symbol-layer` が同じ 1 段目にあり、先に判定されるため。
 
@@ -232,20 +231,13 @@ Shift や Cmd と一緒に押したとき（たとえば `Shift+Esc` で全チ�
 
 `Shift+Backspace` で、カーソルの右の 1 文字を消す（Delete forward）。
 
-### 3-10. `ctrl-emacs`
+### 3-10. `obsidian-previous-tab`
 
-左 Ctrl を押しながらキーを押すと、矢印キーや削除キーになる。
+Obsidian で `Cmd+[` を押すと、前のタブ（Obsidian の `Ctrl+Shift+Tab`）に移る。herdr で前のタブに移るキー（`Cmd+[`）とそろえるため。Obsidian でのみ適用。
 
-| 操作                  | 結果                                     | Shift も押したとき |
-| ------------------- | -------------------------------------- | ------------ |
-| `Ctrl+H`            | Backspace                              |              |
-| `Ctrl+D`            | Delete（カーソルの右の 1 文字を消す）                |              |
-| `Ctrl+F` / `Ctrl+B` | → / ←                                  | 1 文字ずつ選択     |
-| `Ctrl+N` / `Ctrl+P` | ↓ / ↑                                  | 1 行ずつ選択      |
-| `Ctrl+A` / `Ctrl+E` | 行頭 / 行末（`Cmd+←` / `Cmd+→`）             | 行頭 / 行末まで選択  |
-| `Ctrl+U`            | 行頭までを消す（`Cmd+Backspace`）               |              |
+Obsidian の設定で `Cmd+[` を割り当てずにこのルールで変えるのは、`Cmd+[` が Obsidian に届かないため。Karabiner は `Cmd+[` を正しく出していて、Slack などほかのアプリには届くが、Obsidian にだけは本体にも届かない。原因はわかっていない。
 
-注意： vim では cmd をうまく認識してくれないため、 ctrl A/E/U はうまくうごかない
+`Cmd+]`（次のタブ）は Obsidian に届くので、Obsidian の設定で割り当てている。
 
 ### 3-11. `magic-keyboard-disabled`
 
@@ -413,7 +405,7 @@ hold-preferredで、200 ms 以内でも他のキーと組み合わさったと�
 
 どちらも、Cmd や Shift、Option も一緒に押したときはそのまま使える。たとえば `Cmd+Ctrl+H`（デスクトップを表示する）、`Shift+Backspace`（`shift-backspace-to-delete` で Delete forward）、`Option+Backspace`（1 単語消す）は使える。
 
-`src/stages.ts` の 1 段目に置いているので、押したキーだけを止める。D ＋ `J` が出す Backspace は下の段に渡るので、このルールでは止まらない。`ctrl-emacs` の `Ctrl+H` → Backspace より先に当たる。
+`src/stages.ts` の 1 段目に置いているので、押したキーだけを止める。D ＋ `J` が出す Backspace は下の段に渡るので、このルールでは止まらない。
 
 ### 3-26. `apple-keyboards-center-macros`
 
@@ -433,15 +425,7 @@ hold-preferredで、200 ms 以内でも他のキーと組み合わさったと�
 
 配列の付け替え（「3-7. 内蔵キーボードと Magic Keyboard の配列」）で、これらのキーをいったん F15〜F20 にしてから、このルールで送るキーに変える。右手のアルファベットを 2 つ右にずらしているので、たとえば JIS の `H` のキーをルールで直接受けると、`H` が出るキー（JIS の `K`）と区別できないため。
 
-### 3-27. `obsidian-previous-tab`
-
-Obsidian で `Cmd+[` を押すと、前のタブ（Obsidian の `Ctrl+Shift+Tab`）に移る。herdr で前のタブに移るキー（`Cmd+[`）とそろえるため。Obsidian でのみ適用。
-
-Obsidian の設定で `Cmd+[` を割り当てずにこのルールで変えるのは、`Cmd+[` が Obsidian に届かないため。Karabiner は `Cmd+[` を正しく出していて、Slack などほかのアプリには届くが、Obsidian にだけは本体にも届かない。原因はわかっていない。
-
-`Cmd+]`（次のタブ）は Obsidian に届くので、Obsidian の設定で割り当てている。
-
-### 3-28. `apple-keyboards-d-layer`
+### 3-27. `apple-keyboards-d-layer`
 
 D を押しながら `J` / `K` を押すと、文字を消す。D は delete の D。内蔵キーボードと Magic Keyboard のみ適用。
 
@@ -454,7 +438,7 @@ D を押しながら `J` / `K` を押すと、文字を消す。D は delete の
 
 `J` / `K` は、配列の付け替え（「3-7. 内蔵キーボードと Magic Keyboard の配列」）のあとに `J` / `K` が出るキー（JIS の印字は `L` / `;`）。
 
-Shift や Cmd、Ctrl を押しながら D を押したとき（`Shift+D`、`chrome-split-view` の `Cmd+D`、`ctrl-emacs` の `Ctrl+D` など）は、レイヤーにせずそのまま D として通す。
+Shift や Cmd、Ctrl を押しながら D を押したとき（`Shift+D`、`chrome-split-view` の `Cmd+D`、nvim でスクロールする `Ctrl+D` など）は、レイヤーにせずそのまま D として通す。
 
 `d` は D を押したときではなく離したときに出る。D を押し続けても `d` は連続で入力されない。
 
