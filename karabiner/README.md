@@ -75,7 +75,8 @@ Karabiner-Elements は、あるルールが出したキーをほかのルール�
 | `apple-keyboards-kana-symbol-layer` | かな長押しで記号レイヤー。タップでかな |
 | `apple-keyboards-bottom-modifiers` | 下の段の左の修飾キーを caps lock・Option・Ctrl・Command の並びにする |
 | `apple-keyboards-shift-tap-to-esc` | 左 Shift タップ → Esc |
-| `apple-keyboards-ctrl-tap-to-backspace` | 左 Ctrl タップ → Backspace |
+| `apple-keyboards-ctrl-tap-to-esc` | 左 Ctrl タップ → Esc |
+| `apple-keyboards-d-layer` | D を押しながら J / K → Backspace / Delete forward。タップで d |
 | `apple-keyboards-tab-hold-to-option` | Tab ホールド → 左 Option |
 | `apple-keyboards-eisuu-hold-to-command` | 英数ホールド → 左 Command |
 | `chrome-split-view` | Chrome で `Cmd+D` → 分割ビュー |
@@ -92,7 +93,7 @@ Karabiner-Elements は、あるルールが出したキーをほかのルール�
 | `obsidian-previous-tab` | Obsidian で `Cmd+[` → 前のタブ |
 | `shift-backspace-to-delete` | `Shift+Backspace` → Delete forward |
 | `ctrl-emacs` | Ctrl + H/D/F/B/N/P/A/E/U → Emacs 風の移動・削除 |
-| `ctrl-h-disabled` | `Ctrl+H` を無効にする（左 Ctrl のタップで Backspace を打つ練習用。慣れたら消す） |
+| `ctrl-h-disabled` | `Ctrl+H` と、内蔵キーボードと Magic Keyboard の Backspace キーを無効にする（D ＋ J で Backspace を打つ練習用。慣れたら消す） |
 | `ime-composing` | 日本語の入力途中かどうかを変数 `ime_composing` に記録する |
 | `ime-disable-esc` | 日本語の入力途中に Esc を押しても文字が消えないようにする |
 
@@ -154,7 +155,7 @@ Option と Ctrl の順番は、アルファベットの左にある Tab（長押
 
 右端の fn（地球儀）キーは、付け替えずにそのまま使う。
 
-左 Ctrl にしたキーは、タップしても何も出ない。Simple Modifications ではなくルールで付け替えているのは、Simple Modifications で左 Ctrl にすると、A の左の Ctrl と同じキーとして `apple-keyboards-ctrl-tap-to-backspace` に当たり、タップで Backspace になってしまうため。`ctrl-emacs` などの下の段のルールには、ほかの左 Ctrl と同じように渡る。
+左 Ctrl にしたキーは、タップしても何も出ない。Simple Modifications ではなくルールで付け替えているのは、Simple Modifications で左 Ctrl にすると、A の左の Ctrl と同じキーとして `apple-keyboards-ctrl-tap-to-esc` に当たり、タップで Esc になってしまうため。`ctrl-emacs` などの下の段のルールには、ほかの左 Ctrl と同じように渡る。
 
 注意: Space やかなキーを押している間に押したときは、付け替える前のキー（印字どおりの Command）のまま出る。`space-layer` と `apple-keyboards-kana-symbol-layer` が同じ 1 段目にあり、先に判定されるため。
 
@@ -395,27 +396,24 @@ hold-preferredで、200 ms 以内でも他のキーと組み合わさったと�
 
 記号レイヤーが出した `;` を受けるために、`src/stages.ts` の 2 段目に置く。
 
-### 3-24. `apple-keyboards-ctrl-tap-to-backspace`
+### 3-24. `apple-keyboards-ctrl-tap-to-esc`
 
-左 Ctrl（A の左のキー）をタップで Backspace にする。200 ms 以上長押しするか、ほかのキーと一緒に押すと Ctrl になる。内蔵キーボードと Magic Keyboard のみ適用。
+左 Ctrl（A の左のキー）をタップで Esc にする。200 ms 以上長押しするか、ほかのキーと一緒に押すと Ctrl になる。内蔵キーボードと Magic Keyboard のみ適用。
 
-| 操作 | 結果 |
-| - | - |
-| 左 Ctrl を単独でタップ | Backspace を 1 回入力する |
-| 左 Ctrl を素早く 2 回押して、2 回目を長押し | Backspace が連続で入力される |
-| 左 Ctrl を 200 ms 以上長押し、またはほかのキーと一緒に押す | Ctrl |
-
-「素早く」は、1 回目を離してから 200 ms 以内に 2 回目を押すこと。
-
-注意: タップした直後（200 ms 以内）に `Ctrl+H` などを押すと、左 Ctrl が Ctrl にならず Backspace になる。そのときは少し待ってから押す。
+左 Shift のタップ（`apple-keyboards-shift-tap-to-esc`）でも Esc を打てる。
 
 ### 3-25. `ctrl-h-disabled`
 
-左 Ctrl ＋ `H` を押しても、何も起きないようにする。Backspace を `Ctrl+H` ではなく、左 Ctrl のタップ（`apple-keyboards-ctrl-tap-to-backspace`）や CLine46 の Ctrl のキーのタップで打つのに慣れるための、練習用のルール。慣れたらルールごと消す。
+次のキーを押しても、何も起きないようにする。Backspace を `Ctrl+H` や Backspace キーではなく、D ＋ `J`（`apple-keyboards-d-layer`）や CLine46 の Ctrl のキーのタップで打つのに慣れるための、練習用のルール。慣れたらルールごと消す。
 
-`ctrl-emacs` と同じ段の、`ctrl-emacs` より上に置いているので、`ctrl-emacs` の `Ctrl+H` → Backspace より先に当たる。どのキーボードでも、どのアプリでも効く。
+| キー | 効くキーボード |
+| - | - |
+| 左 Ctrl ＋ `H` | どのキーボードでも |
+| Backspace キー（もともとの位置にあるキー） | 内蔵キーボードと Magic Keyboard だけ。CLine46 は Ctrl のキーのタップで Backspace を送るので、止めない |
 
-Cmd や Shift も一緒に押したとき（たとえば `Cmd+Ctrl+H` でデスクトップを表示する操作）は、そのまま使える。
+どちらも、Cmd や Shift、Option も一緒に押したときはそのまま使える。たとえば `Cmd+Ctrl+H`（デスクトップを表示する）、`Shift+Backspace`（`shift-backspace-to-delete` で Delete forward）、`Option+Backspace`（1 単語消す）は使える。
+
+`src/stages.ts` の 1 段目に置いているので、押したキーだけを止める。D ＋ `J` が出す Backspace は下の段に渡るので、このルールでは止まらない。`ctrl-emacs` の `Ctrl+H` → Backspace より先に当たる。
 
 ### 3-26. `apple-keyboards-center-macros`
 
@@ -442,3 +440,34 @@ Obsidian で `Cmd+[` を押すと、前のタブ（Obsidian の `Ctrl+Shift+Tab`
 Obsidian の設定で `Cmd+[` を割り当てずにこのルールで変えるのは、`Cmd+[` が Obsidian に届かないため。Karabiner は `Cmd+[` を正しく出していて、Slack などほかのアプリには届くが、Obsidian にだけは本体にも届かない。原因はわかっていない。
 
 `Cmd+]`（次のタブ）は Obsidian に届くので、Obsidian の設定で割り当てている。
+
+### 3-28. `apple-keyboards-d-layer`
+
+D を押しながら `J` / `K` を押すと、文字を消す。D は delete の D。内蔵キーボードと Magic Keyboard のみ適用。
+
+| 操作 | 結果 |
+| - | - |
+| D を単独でタップ | `d` を入力する（D を離したときに出る） |
+| D + `J` | Backspace（カーソルの左の 1 文字を消す）。押し続けると連続で消える |
+| D + `K` | Delete forward（カーソルの右の 1 文字を消す）。押し続けると連続で消える |
+| D を押したまま、`J` / `K` 以外のキーを押す | 文章を打っているとみなして、`d` とそのキーを順番に入力する |
+
+`J` / `K` は、配列の付け替え（「3-7. 内蔵キーボードと Magic Keyboard の配列」）のあとに `J` / `K` が出るキー（JIS の印字は `L` / `;`）。
+
+Shift や Cmd、Ctrl を押しながら D を押したとき（`Shift+D`、`chrome-split-view` の `Cmd+D`、`ctrl-emacs` の `Ctrl+D` など）は、レイヤーにせずそのまま D として通す。
+
+`d` は D を押したときではなく離したときに出る。D を押し続けても `d` は連続で入力されない。
+
+注意: D を押してから 0.125 秒以内に `J` / `K` を押すと、`space-layer` と同じように、先に離したほうで決める。adjust の `dj` のように、D を離す前に `J` を押してしまう打ち方と見分けるため。
+
+| 先に離したキー | 結果 |
+| - | - |
+| `J` / `K`（D はまだ押している） | Backspace / Delete forward |
+| D | `d` とそのキーを順番に入力する |
+| どちらも離す前にほかのキーを押した | `d` とそのキーを先に入力する |
+
+そのため、D を押してすぐに `J` / `K` を押したときは、押し続けても連続では消えない。連続で消したいときは、D を押してから少し待ってから押す。
+
+D を押したまま、修飾キーやタップで動きが変わるキー（左 Shift・左 Ctrl・Tab・英数など）を押したときも、`d` とそのキーを順番に出す。そのとき、そのキーは付け替える前のキーのまま出て、タップしたときの動き（Esc など）は起きない。たとえば `d` を打って、D を離す前に左 Ctrl をタップしても Esc は出ない。D を先に離せば Esc が出る。ほかのルールより先にキーを受けて `d` を先に出さないと、`d` が大文字やショートカット（`Ctrl+D` など）になってしまうため、`src/stages.ts` の 1 段目で、`space-layer` と `apple-keyboards-kana-symbol-layer` のすぐ下に置いている。
+
+Space やかなキーを押している間の D は、`space-layer`（↓）や `apple-keyboards-kana-symbol-layer`（`$`）が先に受ける。

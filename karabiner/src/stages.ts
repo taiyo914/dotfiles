@@ -2,8 +2,9 @@ import type { Stage } from './pipe.ts'
 import appleKeyboardsBottomModifiers from './rules/apple-keyboards-bottom-modifiers.ts'
 import appleKeyboardsCenterMacros from './rules/apple-keyboards-center-macros.ts'
 import appleKeyboardsColonFirst from './rules/apple-keyboards-colon-first.ts'
-import appleKeyboardsCtrlTapToBackspace from './rules/apple-keyboards-ctrl-tap-to-backspace.ts'
+import appleKeyboardsCtrlTapToEsc from './rules/apple-keyboards-ctrl-tap-to-esc.ts'
 import appleKeyboardsEisuuHoldToCommand from './rules/apple-keyboards-eisuu-hold-to-command.ts'
+import appleKeyboardsDLayer from './rules/apple-keyboards-d-layer.ts'
 import appleKeyboardsKanaSymbolLayer from './rules/apple-keyboards-kana-symbol-layer.ts'
 import appleKeyboardsRightCommandTapToEisuu from './rules/apple-keyboards-right-command-tap-to-eisuu.ts'
 import appleKeyboardsShiftTapToEsc from './rules/apple-keyboards-shift-tap-to-esc.ts'
@@ -35,18 +36,21 @@ export const stages: Stage[] = [
     magicKeyboardDisabled,
     spaceLayer,
     appleKeyboardsKanaSymbolLayer,
+    // D を押している間のキーを、下のルールより先に受けて d を先に出すため、ここに置く
+    appleKeyboardsDLayer,
     appleKeyboardsBottomModifiers,
     appleKeyboardsShiftTapToEsc,
-    appleKeyboardsCtrlTapToBackspace,
+    appleKeyboardsCtrlTapToEsc,
     appleKeyboardsTabHoldToOption,
     appleKeyboardsEisuuHoldToCommand,
     appleKeyboardsSlashHoldToShift,
     appleKeyboardsRightCommandTapToEisuu,
     appleKeyboardsCenterMacros,
     chromeImgWidth,
+    ctrlHDisabled,
   ],
   appleKeyboardsColonFirst,
-  [ctrlHDisabled, ctrlEmacs, shiftBackspaceToDelete],
+  [ctrlEmacs, shiftBackspaceToDelete],
   [
     chromeArrowTabSwitch,
     chromeSplitView,
