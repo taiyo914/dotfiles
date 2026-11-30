@@ -7,7 +7,6 @@ import appleKeyboardsEisuuHoldToCommand from './rules/apple-keyboards-eisuu-hold
 import appleKeyboardsDLayer from './rules/apple-keyboards-d-layer.ts'
 import appleKeyboardsKanaSymbolLayer from './rules/apple-keyboards-kana-symbol-layer.ts'
 import appleKeyboardsRightCommandTapToEisuu from './rules/apple-keyboards-right-command-tap-to-eisuu.ts'
-import appleKeyboardsShiftTapToEsc from './rules/apple-keyboards-shift-tap-to-esc.ts'
 import appleKeyboardsSlashHoldToShift from './rules/apple-keyboards-slash-hold-to-shift.ts'
 import appleKeyboardsTabHoldToOption from './rules/apple-keyboards-tab-hold-to-option.ts'
 import chromeArrowTabSwitch from './rules/chrome-arrow-tab-switch.ts'
@@ -38,7 +37,6 @@ export const stages: Stage[] = [
     // D を押している間のキーを、下のルールより先に受けて d を先に出すため、ここに置く
     appleKeyboardsDLayer,
     appleKeyboardsBottomModifiers,
-    appleKeyboardsShiftTapToEsc,
     appleKeyboardsCtrlTapToEsc,
     appleKeyboardsTabHoldToOption,
     appleKeyboardsEisuuHoldToCommand,
