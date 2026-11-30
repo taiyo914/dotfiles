@@ -39,6 +39,9 @@ delete_key NSGlobalDomain NSAutomaticPeriodSubstitutionEnabled
 delete_key NSGlobalDomain NSAutomaticQuoteSubstitutionEnabled
 delete_key NSGlobalDomain NSAutomaticDashSubstitutionEnabled
 
+# 入力モードの表示
+delete_key kCFPreferencesAnyApplication TSMLanguageIndicatorEnabled
+
 # ページ間をスワイプ
 delete_key NSGlobalDomain AppleEnableSwipeNavigateWithScrolls
 delete_key com.apple.AppleMultitouchTrackpad TrackpadThreeFingerHorizSwipeGesture

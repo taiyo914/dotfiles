@@ -34,6 +34,9 @@ defaults write NSGlobalDomain NSAutomaticPeriodSubstitutionEnabled -bool false
 defaults write NSGlobalDomain NSAutomaticQuoteSubstitutionEnabled -bool false
 defaults write NSGlobalDomain NSAutomaticDashSubstitutionEnabled -bool false
 
+# 入力モードの表示: 英数・かなを切り替えたときに、カーソルの横に「A」「あ」を出さない。出すと切り替えた直後の入力が遅れることがあるため
+defaults write kCFPreferencesAnyApplication TSMLanguageIndicatorEnabled -bool false
+
 # ページ間をスワイプ: 2本指の横スクロールでは戻らず、3本指の横スワイプで戻る・進むようにする
 defaults write NSGlobalDomain AppleEnableSwipeNavigateWithScrolls -bool false
 defaults write com.apple.AppleMultitouchTrackpad TrackpadThreeFingerHorizSwipeGesture -int 1
