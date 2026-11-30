@@ -15,10 +15,16 @@ const layerActive = 'd_layer'
 const layerUsed = 'd_used'
 const pressedAt = 'd_down_ms'
 
-// D を押している間にキーを押したときに出すキー
+// D を押している間にキーを押したときに出すキー。左の列はカーソルの左を、右の列はカーソルの右を消す
+// 上の段は 1 単語、真ん中の段は 1 文字と行頭・行末まで
 const layerKeys: Record<string, ToEvent> = {
+  u: toKey('delete_or_backspace', 'left_option'),
+  i: toKey('delete_forward', 'left_option'),
+  h: toKey('delete_or_backspace', 'left_command'),
   j: toKey('delete_or_backspace'),
   k: toKey('delete_forward'),
+  // 行末までを消すふつうのキーがないので、macOS の入力欄やシェルで行末まで消す Ctrl+K を送る
+  l: toKey('k', 'left_control'),
 }
 
 const tapEvent = toKey('d')

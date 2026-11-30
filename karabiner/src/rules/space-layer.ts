@@ -18,7 +18,7 @@ const layerUsed = 'space_used'
 const pressedAt = 'space_down_ms'
 const tappedAt = 'space_tap_ms'
 
-// Space を押している間にキーを押したときに出すキー。左手はカーソル移動と削除、右手は数字
+// Space を押している間にキーを押したときに出すキー。左手はカーソル移動、右手は数字
 const commonLayerKeys = {
   e: toKey('up_arrow'),
   s: toKey('left_arrow'),
@@ -28,8 +28,6 @@ const commonLayerKeys = {
   g: toKey('right_arrow', 'left_command'),
   w: toKey('left_arrow', 'left_option'),
   r: toKey('right_arrow', 'left_option'),
-  q: toKey('delete_or_backspace', 'left_option'),
-  t: toKey('delete_forward'),
   h: toKey('0'),
   j: toKey('1'),
   k: toKey('2'),

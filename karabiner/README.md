@@ -71,11 +71,11 @@ Karabiner-Elements は、あるルールが出したキーをほかのルール�
 | - | - |
 | `macbook-keyboard-disabled` | 掃除用に MacBook の内蔵キーボードの全キーを無効化。Karabiner の画面で都度 ON / OFF する |
 | `magic-keyboard-disabled` | Magic Keyboard with Touch ID のキーを Touch ID 以外すべて無効化 |
-| `space-layer` | Space 長押しで矢印・削除レイヤー。タップで Space ＋ 英数 |
+| `space-layer` | Space 長押しで矢印・数字レイヤー。タップで Space ＋ 英数 |
 | `apple-keyboards-kana-symbol-layer` | かな長押しで記号レイヤー。タップでかな |
 | `apple-keyboards-bottom-modifiers` | 下の段の左の修飾キーを caps lock・Option・Ctrl・Command の並びにする |
 | `apple-keyboards-ctrl-tap-to-esc` | 左 Ctrl タップ → Esc |
-| `apple-keyboards-d-layer` | D を押しながら J / K → Backspace / Delete forward。タップで d |
+| `apple-keyboards-d-layer` | D 長押しで削除レイヤー（1 文字・1 単語・行頭まで・行末まで）。タップで d |
 | `apple-keyboards-tab-hold-to-option` | Tab ホールド → 左 Option |
 | `apple-keyboards-eisuu-hold-to-command` | 英数ホールド → 左 Command |
 | `chrome-split-view` | Chrome で `Cmd+D` → 分割ビュー |
@@ -107,7 +107,7 @@ Karabiner-Elements は、あるルールが出したキーをほかのルール�
 
 ### 3-1. `space-layer`
 
-Space を押しながら左手のキーを押すとカーソル移動や削除、右手のキーを押すと数字になる。
+Space を押しながら左手のキーを押すとカーソル移動、右手のキーを押すと数字になる。文字を消すキーは `apple-keyboards-d-layer` にある。
 
 | 操作                            | 結果                                               |
 | ----------------------------- | ------------------------------------------------ |
@@ -116,8 +116,6 @@ Space を押しながら左手のキーを押すとカーソル移動や削除�
 | Space + `E` / `S` / `D` / `F` | ↑ / ← / ↓ / →                                    |
 | Space + `A` / `G`             | 行頭 / 行末（`Cmd+←` / `Cmd+→`）                       |
 | Space + `W` / `R`             | 1 単語左 / 右（`Option+←` / `Option+→`）               |
-| Space + `Q`                   | カーソルの左の 1 単語を削除（`Option+Delete`）                 |
-| Space + `T`                   | カーソルの右の 1 文字を削除（`Delete forward`）                |
 | Space + `H` / `J` / `K` / `L` / L の右のキー | `0` / `1` / `2` / `3` / `4`                 |
 | Space + `Y` / `U` / `I` / `O` / `P` | `5` / `6` / `7` / `8` / `9`                 |
 
@@ -159,30 +157,38 @@ Option と Ctrl の順番は、アルファベットの左にある Tab（長押
 
 ### 3-3. `apple-keyboards-d-layer`
 
-D を押しながら `J` / `K` を押すと、文字を消す。D は delete の D。内蔵キーボードと Magic Keyboard のみ適用。
+D を押しながら右手のキーを押すと、文字を消す。D は delete の D。内蔵キーボードと Magic Keyboard のみ適用。
 
 | 操作 | 結果 |
 | - | - |
 | D を単独でタップ | `d` を入力する（D を離したときに出る） |
-| D + `J` | Backspace（カーソルの左の 1 文字を消す）。押し続けると連続で消える |
-| D + `K` | Delete forward（カーソルの右の 1 文字を消す）。押し続けると連続で消える |
-| D を押したまま、`J` / `K` 以外のキーを押す | 文章を打っているとみなして、`d` とそのキーを順番に入力する |
+| D + `U` / `I` | カーソルの左 / 右の 1 単語を消す（`Option+Backspace` / `Option+Delete forward`） |
+| D + `J` / `K` | カーソルの左 / 右の 1 文字を消す（Backspace / Delete forward） |
+| D + `H` | 行頭までを消す（`Cmd+Backspace`） |
+| D + `L` | 行末までを消す（`Ctrl+K`） |
+| D を押したまま、表にないキーを押す | 文章を打っているとみなして、`d` とそのキーを順番に入力する |
 
-`J` / `K` は、配列の付け替え（「3-7. 内蔵キーボードと Magic Keyboard の配列」）のあとに `J` / `K` が出るキー（JIS の印字は `L` / `;`）。
+左の列（`U` `H` `J`）はカーソルの左を、右の列（`I` `K` `L`）はカーソルの右を消す。上の段は 1 単語ずつ消す。
+
+D と一緒に押したキーを押し続けると、連続で消える。
+
+右手のキーは、配列の付け替え（「3-7. 内蔵キーボードと Magic Keyboard の配列」）のあとにそのアルファベットが出るキー。たとえば `J` / `K` は JIS の印字が `L` / `;` のキー。
+
+`L` で送る `Ctrl+K` は、macOS の入力欄やシェル（zsh）で「行末まで消す」になるキー。行末まで消すふつうのキーがないので、このキーを送る。`Ctrl+K` をほかの操作に使っているアプリでは、行末まで消えずにそのアプリの操作になる。たとえば nvim の挿入モードでは、特殊な文字を入力する操作になる。
 
 Shift や Cmd、Ctrl を押しながら D を押したとき（`Shift+D`、`chrome-split-view` の `Cmd+D`、nvim でスクロールする `Ctrl+D` など）は、レイヤーにせずそのまま D として通す。
 
 `d` は D を押したときではなく離したときに出る。D を押し続けても `d` は連続で入力されない。
 
-注意: D を押してから 0.125 秒以内に `J` / `K` を押すと、`space-layer` と同じように、先に離したほうで決める。adjust の `dj` のように、D を離す前に `J` を押してしまう打ち方と見分けるため。
+注意: D を押してから 0.125 秒以内に表のキーを押すと、`space-layer` と同じように、先に離したほうで決める。adjust の `dj` や did の `di` のように、D を離す前に次のキーを押してしまう打ち方と見分けるため。
 
 | 先に離したキー | 結果 |
 | - | - |
-| `J` / `K`（D はまだ押している） | Backspace / Delete forward |
+| 表のキー（D はまだ押している） | 表のとおりに消す |
 | D | `d` とそのキーを順番に入力する |
 | どちらも離す前にほかのキーを押した | `d` とそのキーを先に入力する |
 
-そのため、D を押してすぐに `J` / `K` を押したときは、押し続けても連続では消えない。連続で消したいときは、D を押してから少し待ってから押す。
+そのため、D を押してすぐに表のキーを押したときは、押し続けても連続では消えない。連続で消したいときは、D を押してから少し待ってから押す。
 
 D を押したまま、修飾キーやタップで動きが変わるキー（左 Ctrl・Tab・英数など）を押したときも、`d` とそのキーを順番に出す。そのとき、そのキーは付け替える前のキーのまま出て、タップしたときの動き（Esc など）は起きない。たとえば `d` を打って、D を離す前に左 Ctrl をタップしても Esc は出ない。D を先に離せば Esc が出る。ほかのルールより先にキーを受けて `d` を先に出さないと、`d` が大文字やショートカット（`Ctrl+D` など）になってしまうため、`src/stages.ts` の 1 段目で、`space-layer` と `apple-keyboards-kana-symbol-layer` のすぐ下に置いている。
 
