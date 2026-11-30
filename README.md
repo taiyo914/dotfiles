@@ -92,6 +92,7 @@ https://brew.sh/ja/
 | ov                      | https://github.com/noborus/ov                        |
 | lazygit                 | https://github.com/jesseduffield/lazygit             |
 | lazydocker              | https://github.com/jesseduffield/lazydocker          |
+| ImageMagick             | https://imagemagick.org/                             |
 | zsh-autosuggestions     | https://github.com/zsh-users/zsh-autosuggestions     |
 | zsh-syntax-highlighting | https://github.com/zsh-users/zsh-syntax-highlighting |
 | zsh-autocomplete        | https://github.com/marlonrichert/zsh-autocomplete    |
@@ -108,7 +109,25 @@ brew bundle --file ~/dotfiles/Brewfile
 
 GUI のアプリは Homebrew では入れない。新しいマシンではアクセシビリティなどの許可をどうせ一つずつ設定し直すので、まとめて入れても手間があまり減らないため。
 
-### 3-3. ネイティブインストール
+### 3-3. npm でインストール
+
+Node.js で動くツールは npm でグローバルに入れる。Node.js 自体は mise で入れる。
+
+| ツール      | リンク                                    |
+| ----------- | ----------------------------------------- |
+| mermaid-cli | https://github.com/mermaid-js/mermaid-cli |
+
+```bash
+npm install -g @mermaid-js/mermaid-cli --allow-scripts=puppeteer
+```
+
+mermaid-cli は、Neovim（snacks.nvim）でマークダウンの mermaid の図を表示するのに使う。snacks.nvim が mermaid-cli の `mmdc` コマンドで図を画像にしている。
+
+`--allow-scripts=puppeteer` は、`~/.npmrc` で `strict-allow-scripts=true` にしているときに必要。この設定があると、npm はインストールのときに自動で動くスクリプトを、許可したもの以外すべて止める。mermaid-cli が使う puppeteer は、図を描くための Chrome をこのスクリプトでダウンロードするので、puppeteer だけを許可する。
+
+npm でグローバルに入れたツールは、Node.js のバージョンごとに別々に入る。mise で Node.js のバージョンを変えたら、もう一度インストールする。
+
+### 3-4. ネイティブインストール
 
 Homebrew を使わずに直接バイナリをダウンロードするもの。
 
@@ -121,7 +140,7 @@ Claude Code はネイティブインストールすることでバックグラ�
 
 QMK CLI は QMK ファームウェアをローカルでビルドするために必要なツールで、公式サイトではネイティブインストールのみ案内されている。
 
-### 3-4. アプリでインストール
+### 3-5. アプリでインストール
 
 GUI のアプリは公式サイトからダウンロードして入れる。
 

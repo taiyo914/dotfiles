@@ -6,6 +6,8 @@ brew "fd"
 brew "fzf"
 brew "gh"
 brew "herdr"
+# Neovim（snacks.nvim）でマークダウンの画像や mermaid の図を表示するときに、画像を変換するのに使う
+brew "imagemagick"
 brew "jq"
 brew "lazydocker"
 brew "lazygit"
