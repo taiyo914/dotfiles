@@ -1,4 +1,4 @@
--- マウスポインタのすぐ右に、今の入力が英数かかなかを表す丸いバッジをいつも表示する
+-- マウスポインタのすぐ右に、今の入力が英数かかなかを表す丸いバッジを表示する。文字を打っている間は薄くする
 
 -- バッジの直径と、白いふちと影が切れないように丸のまわりに空ける余白
 local BADGE_SIZE = 17
@@ -10,12 +10,17 @@ local CANVAS_SIZE = BADGE_SIZE + PADDING * 2
 local GAP_FROM_POINTER_X = 16
 local POINTER_MIDDLE_Y = 6
 
+-- 文字を打っている間のバッジの濃さ（0 で見えない、1 でいつもと同じ）と、
+-- 打っている途中で英数とかなを切り替えたときに、バッジを何秒だけいつもの濃さに戻すか
+local TYPING_ALPHA = 0.4
+local FLASH_SECONDS = 1
+
 -- 英数は水色の「A」、かなはピンクの「あ」にする。丸ゴシックで丸っこく見せる
 local FONT = "HiraMaruProN-W4"
 local FONT_SIZE = 10
 local STYLES = {
-    eisuu = { text = "A", color = { hex = "#7EC8E3" } },
-    kana = { text = "あ", color = { hex = "#F5A3C7" } },
+    eisuu = { text = "A", color = { hex = "#0A84FF" } },
+    kana = { text = "あ", color = { hex = "#FF2D78" } },
 }
 
 local function currentInputKind()
@@ -72,19 +77,58 @@ local function moveBadgeToPointer()
     })
 end
 
+-- 文字を打っている間は、バッジを薄くして文字の邪魔にならないようにする
+local isTyping = false
+local flashTimer = nil
+
+local function fadeBadgeWhileTyping()
+    isTyping = true
+    -- 切り替えた直後に濃くしたバッジは、続けて文字を打っても決めた秒数のあいだは濃いままにする
+    if not flashTimer then
+        InputSourceBadge_canvas:alpha(TYPING_ALPHA)
+    end
+end
+
+local function restoreBadge()
+    isTyping = false
+    if flashTimer then
+        flashTimer:stop()
+        flashTimer = nil
+    end
+    InputSourceBadge_canvas:alpha(1)
+end
+
+local function flashBadge()
+    if flashTimer then
+        flashTimer:stop()
+    end
+    InputSourceBadge_canvas:alpha(1)
+    flashTimer = hs.timer.doAfter(FLASH_SECONDS, function()
+        flashTimer = nil
+        InputSourceBadge_canvas:alpha(TYPING_ALPHA)
+    end)
+end
+
+local function onInputSourceChanged()
+    updateBadgeStyle()
+    if isTyping then
+        flashBadge()
+    end
+end
+
 updateBadgeStyle()
 moveBadgeToPointer()
 InputSourceBadge_canvas:show()
 
--- 入力ソースが変わったら、バッジの色と文字を変える
+-- 入力ソースが変わったら、バッジの色と文字を変える。文字を打っている途中なら、少しの間だけバッジを濃くする
 -- hs.keycodes.inputSourceChanged は macOS 26.6 だと英数（ABC）に切り替えたときに呼ばれないので、macOS 全体に流れる知らせを受け取る
 InputSourceBadge_sourceWatcher = hs.distributednotifications.new(
-    updateBadgeStyle,
+    onInputSourceChanged,
     "com.apple.Carbon.TISNotifySelectedKeyboardInputSourceChanged"
 )
 InputSourceBadge_sourceWatcher:start()
 
--- ポインタが動いたら、バッジもついていく
+-- ポインタが動いたら、バッジもついていく。文字を打って薄くなっていたら、いつもの濃さに戻す
 local mouseEvents = hs.eventtap.event.types
 InputSourceBadge_mouseTap = hs.eventtap.new({
     mouseEvents.mouseMoved,
@@ -93,13 +137,28 @@ InputSourceBadge_mouseTap = hs.eventtap.new({
     mouseEvents.otherMouseDragged,
 }, function()
     moveBadgeToPointer()
+    if isTyping then
+        restoreBadge()
+    end
     return false
 end)
 InputSourceBadge_mouseTap:start()
 
+-- キーを押したら、バッジを薄くする
+-- ⌘ を使うショートカットではカーソルが消えないので、バッジも薄くしない
+InputSourceBadge_keyTap = hs.eventtap.new({ hs.eventtap.event.types.keyDown }, function(event)
+    if not event:getFlags().cmd then
+        fadeBadgeWhileTyping()
+    end
+    return false
+end)
+InputSourceBadge_keyTap:start()
+
 -- eventtap はスリープ復帰などで止まることがあるので、止まっていたら動かし直す
 InputSourceBadge_heartbeat = hs.timer.doEvery(30, function()
-    if not InputSourceBadge_mouseTap:isEnabled() then
-        InputSourceBadge_mouseTap:start()
+    for _, tap in ipairs({ InputSourceBadge_mouseTap, InputSourceBadge_keyTap }) do
+        if not tap:isEnabled() then
+            tap:start()
+        end
     end
 end)
