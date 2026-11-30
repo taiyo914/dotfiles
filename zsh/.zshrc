@@ -27,6 +27,12 @@ bindkey -M emacs \
     "^[[B" .down-line-or-history
 fi
 
+# Delete forward で右の 1 文字、Option+Delete forward で右の 1 単語、Cmd+Backspace（Ghostty が ^U を送る）で行頭までを消す
+# zsh-autocomplete に上書きされないように、読み込んだあとに書く
+bindkey '^[[3~'   delete-char
+bindkey '^[[3;3~' kill-word
+bindkey '^U'      backward-kill-line
+
 # エディター
 export EDITOR='nvim'
 
