@@ -5,3 +5,10 @@ General:
     SectionLine:
       Bold: true
       Underline: true
+
+KeyBind:
+  # 0 か Shift+Home で横スクロールを一番左に戻す
+  # hint: 折り返し表示で横スクロールしてしまうと、見た目は変わらないのにドラッグでコピーした文字がずれる
+  begin_left:
+    - "shift+Home"
+    - "0"
