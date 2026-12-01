@@ -2,10 +2,11 @@ import type { Stage } from './pipe.ts'
 import appleKeyboardsBottomModifiers from './rules/apple-keyboards-bottom-modifiers.ts'
 import appleKeyboardsCenterMacros from './rules/apple-keyboards-center-macros.ts'
 import appleKeyboardsColonFirst from './rules/apple-keyboards-colon-first.ts'
-import appleKeyboardsDeleteLayer from './rules/apple-keyboards-delete-layer.ts'
+import appleKeyboardsCtrlTapToEsc from './rules/apple-keyboards-ctrl-tap-to-esc.ts'
 import appleKeyboardsEisuuHoldToCommand from './rules/apple-keyboards-eisuu-hold-to-command.ts'
-import appleKeyboardsHomeRowMods from './rules/apple-keyboards-home-row-mods.ts'
+import appleKeyboardsDLayer from './rules/apple-keyboards-d-layer.ts'
 import appleKeyboardsKanaSymbolLayer from './rules/apple-keyboards-kana-symbol-layer.ts'
+import appleKeyboardsRightCommandTapToEisuu from './rules/apple-keyboards-right-command-tap-to-eisuu.ts'
 import appleKeyboardsSlashHoldToShift from './rules/apple-keyboards-slash-hold-to-shift.ts'
 import appleKeyboardsTabHoldToOption from './rules/apple-keyboards-tab-hold-to-option.ts'
 import chromeArrowTabSwitch from './rules/chrome-arrow-tab-switch.ts'
@@ -13,6 +14,7 @@ import chromeImgWidth from './rules/chrome-img-width.ts'
 import chromeNewTabInGroup from './rules/chrome-new-tab-in-group.ts'
 import chromeSplitView from './rules/chrome-split-view.ts'
 import chromeZoomIn from './rules/chrome-zoom-in.ts'
+import ctrlHDisabled from './rules/ctrl-h-disabled.ts'
 import imeComposing from './rules/ime-composing.ts'
 import imeDisableEsc from './rules/ime-disable-esc.ts'
 import macbookKeyboardDisabled from './rules/macbook-keyboard-disabled.ts'
@@ -32,16 +34,17 @@ export const stages: Stage[] = [
     magicKeyboardDisabled,
     spaceLayer,
     appleKeyboardsKanaSymbolLayer,
-    // 削除レイヤーのキー（J K L - など）は修飾キーのキーでもあるので、apple-keyboards-home-row-mods より先に受ける
-    appleKeyboardsDeleteLayer,
-    // 修飾キーのキーを押している間のキーを、下のルールより先に受けて文字を先に出すため、ここに置く
-    appleKeyboardsHomeRowMods,
+    // D を押している間のキーを、下のルールより先に受けて d を先に出すため、ここに置く
+    appleKeyboardsDLayer,
     appleKeyboardsBottomModifiers,
+    appleKeyboardsCtrlTapToEsc,
     appleKeyboardsTabHoldToOption,
     appleKeyboardsEisuuHoldToCommand,
     appleKeyboardsSlashHoldToShift,
+    appleKeyboardsRightCommandTapToEisuu,
     appleKeyboardsCenterMacros,
     chromeImgWidth,
+    ctrlHDisabled,
   ],
   appleKeyboardsColonFirst,
   shiftBackspaceToDelete,

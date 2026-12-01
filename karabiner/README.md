@@ -74,8 +74,8 @@ Karabiner-Elements は、あるルールが出したキーをほかのルール�
 | `space-layer` | Space 長押しで矢印・数字レイヤー。タップで Space ＋ 英数 |
 | `apple-keyboards-kana-symbol-layer` | かな長押しで記号レイヤー。タップでかな |
 | `apple-keyboards-bottom-modifiers` | 下の段の左の修飾キーを caps lock・Option・Ctrl・Command の並びにする |
-| `apple-keyboards-home-row-mods` | A S D F / J K L - の長押しで Shift・Option・Ctrl・Cmd。タップで文字 |
-| `apple-keyboards-delete-layer` | 左 Ctrl（A の左のキー）長押しで削除レイヤー（1 文字・1 単語・行頭まで・行末まで）と Esc。タップで Backspace |
+| `apple-keyboards-ctrl-tap-to-esc` | 左 Ctrl タップ → Esc |
+| `apple-keyboards-d-layer` | D 長押しで削除レイヤー（1 文字・1 単語・行頭まで・行末まで）。タップで d |
 | `apple-keyboards-tab-hold-to-option` | Tab ホールド → 左 Option |
 | `apple-keyboards-eisuu-hold-to-command` | 英数ホールド → 左 Command |
 | `chrome-split-view` | Chrome で `Cmd+D` → 分割ビュー |
@@ -85,11 +85,13 @@ Karabiner-Elements は、あるルールが出したキーをほかのルール�
 | `chrome-new-tab-in-group` | Chrome で `Cmd+T` / `Cmd+Ctrl+T` → タブグループの中 / 外に新しいタブ |
 | `apple-keyboards-colon-first` | 記号レイヤーの `C` を、単独で `:`、Shift と一緒で `;` にする |
 | `apple-keyboards-slash-hold-to-shift` | 右 Shift をタップで `/`、ホールドで右 Shift |
+| `apple-keyboards-right-command-tap-to-eisuu` | 右 Command タップ → 英数 |
 | `apple-keyboards-center-macros` | アルファベットの真ん中のキー → スクリーンショットなどのマクロ |
 | `slack-disable-esc` | Slack で Esc を無効にする |
 | `slack-arrow-channel-switch` | Slack で `Cmd+↓` / `Cmd+↑` → 次 / 前のチャンネル。Shift も押すと未読のチャンネルだけ |
 | `obsidian-previous-tab` | Obsidian で `Cmd+[` → 前のタブ |
 | `shift-backspace-to-delete` | `Shift+Backspace` → Delete forward |
+| `ctrl-h-disabled` | `Ctrl+H` と、内蔵キーボードと Magic Keyboard の Backspace キーを無効にする（D ＋ J で Backspace を打つ練習用。慣れたら消す） |
 | `ime-composing` | 日本語の入力途中かどうかを変数 `ime_composing` に記録する |
 | `ime-disable-esc` | 日本語の入力途中に Esc を押しても文字が消えないようにする |
 
@@ -105,7 +107,7 @@ Karabiner-Elements は、あるルールが出したキーをほかのルール�
 
 ### 3-1. `space-layer`
 
-Space を押しながら左手のキーを押すとカーソル移動、右手のキーを押すと数字になる。文字を消すキーは `apple-keyboards-delete-layer` にある。
+Space を押しながら左手のキーを押すとカーソル移動、右手のキーを押すと数字になる。文字を消すキーは `apple-keyboards-d-layer` にある。
 
 | 操作                            | 結果                                               |
 | ----------------------------- | ------------------------------------------------ |
@@ -145,50 +147,52 @@ Space を押している間に、レイヤーのキー以外のキーを押し�
 | command | 左 Ctrl |
 | 英数 | タップで英数、長押しで左 Command（`apple-keyboards-eisuu-hold-to-command`） |
 
-Option と Ctrl の順番は、アルファベットの左にある Tab（長押しで Option）と、A の左のキー（JIS の印字は control）の順番にそろえている。
+Option と Ctrl の順番は、アルファベットの左にある Tab（長押しで Option）と Ctrl の順番にそろえている。
 
 右端の fn（地球儀）キーは、付け替えずにそのまま使う。
 
-左 Ctrl にしたキーは、タップしても何も出ない。Simple Modifications ではなくルールで付け替えているのは、Simple Modifications で左 Ctrl にすると、A の左の Ctrl と同じキーとして `apple-keyboards-delete-layer` に当たり、削除レイヤーになってしまうため。下の段のルールには、ほかの左 Ctrl と同じように渡る。
+左 Ctrl にしたキーは、タップしても何も出ない。Simple Modifications ではなくルールで付け替えているのは、Simple Modifications で左 Ctrl にすると、A の左の Ctrl と同じキーとして `apple-keyboards-ctrl-tap-to-esc` に当たり、タップで Esc になってしまうため。下の段のルールには、ほかの左 Ctrl と同じように渡る。
 
 注意: Space やかなキーを押している間に押したときは、付け替える前のキー（印字どおりの Command）のまま出る。`space-layer` と `apple-keyboards-kana-symbol-layer` が同じ 1 段目にあり、先に判定されるため。
 
-### 3-3. `apple-keyboards-delete-layer`
+### 3-3. `apple-keyboards-d-layer`
 
-左 Ctrl（A の左のキー）を押しながら右手のキーを押すと、文字を消す。`-` で Esc も出す。内蔵キーボードと Magic Keyboard のみ適用。
+D を押しながら右手のキーを押すと、文字を消す。D は delete の D。内蔵キーボードと Magic Keyboard のみ適用。
 
 | 操作 | 結果 |
 | - | - |
-| 左 Ctrl を単独でタップ | Backspace（左 Ctrl を離したときに出る） |
-| 左 Ctrl + `U` / `I` | 行頭 / 行末までを消す（`Cmd+Backspace` / `Ctrl+K`） |
-| 左 Ctrl + `H` / `L` | カーソルの左 / 右の 1 単語を消す（`Option+Backspace` / `Option+Delete forward`） |
-| 左 Ctrl + `J` / `K` | カーソルの左 / 右の 1 文字を消す（Backspace / Delete forward） |
-| 左 Ctrl + `-` | Esc |
-| 左 Ctrl を押したまま、表にないキーを押す | そのキーをそのまま出す（Ctrl は付かない） |
+| D を単独でタップ | `d` を入力する（D を離したときに出る） |
+| D + `U` / `I` | カーソルの左 / 右の 1 単語を消す（`Option+Backspace` / `Option+Delete forward`） |
+| D + `J` / `K` | カーソルの左 / 右の 1 文字を消す（Backspace / Delete forward） |
+| D + `H` | 行頭までを消す（`Cmd+Backspace`） |
+| D + `L` | 行末までを消す（`Ctrl+K`） |
+| D を押したまま、表にないキーを押す | 文章を打っているとみなして、`d` とそのキーを順番に入力する |
 
-左の列（`U` `H` `J`）はカーソルの左を、右の列（`I` `K` `L`）はカーソルの右を消す。上の段は行頭・行末まで、真ん中の段は外側（`H` `L`）が 1 単語、内側（`J` `K`）が 1 文字を消す。
+左の列（`U` `H` `J`）はカーソルの左を、右の列（`I` `K` `L`）はカーソルの右を消す。上の段は 1 単語ずつ消す。
 
-`U` / `I` を行頭・行末にしているのは、ターミナル（zsh）で行頭・行末まで消す `Ctrl+U` / `Ctrl+K` とそろえるため。
+D と一緒に押したキーを押し続けると、連続で消える。
 
-左 Ctrl と一緒に押したキーを押し続けると、連続で消える。
+右手のキーは、配列の付け替え（「3-7. 内蔵キーボードと Magic Keyboard の配列」）のあとにそのアルファベットが出るキー。たとえば `J` / `K` は JIS の印字が `L` / `;` のキー。
 
-右手のキーは、配列の付け替え（「3-7. 内蔵キーボードと Magic Keyboard の配列」）のあとにそのアルファベットが出るキー。たとえば `J` / `K` は JIS の印字が `L` / `;` のキー、`-` は JIS の印字が `]` のキー。
+`L` で送る `Ctrl+K` は、macOS の入力欄やシェル（zsh）で「行末まで消す」になるキー。行末まで消すふつうのキーがないので、このキーを送る。`Ctrl+K` をほかの操作に使っているアプリでは、行末まで消えずにそのアプリの操作になる。たとえば nvim の挿入モードでは、特殊な文字を入力する操作になる。
 
-`I` で送る `Ctrl+K` は、macOS の入力欄やシェル（zsh）で「行末まで消す」になるキー。行末まで消すふつうのキーがないので、このキーを送る。`Ctrl+K` をほかの操作に使っているアプリでは、行末まで消えずにそのアプリの操作になる。たとえば nvim の挿入モードでは、特殊な文字を入力する操作になる。
+Shift や Cmd、Ctrl を押しながら D を押したとき（`Shift+D`、`chrome-split-view` の `Cmd+D`、nvim でスクロールする `Ctrl+D` など）は、レイヤーにせずそのまま D として通す。
 
-左 Ctrl のタップで Backspace になるのは、0.2 秒以内にほかのキーを押さずに離したときだけ。0.2 秒以上押してから離したときは何も出ない。左 Ctrl を押し続けても Backspace は連続で出ないので、続けて消したいときは左 Ctrl + `J` を押し続ける。
+`d` は D を押したときではなく離したときに出る。D を押し続けても `d` は連続で入力されない。
 
-注意: 消そうとして左 Ctrl を押し、すぐにやめて離すと、1 文字消える。
+注意: D を押してから 0.125 秒以内に表のキーを押すと、`space-layer` と同じように、先に離したほうで決める。adjust の `dj` や did の `di` のように、D を離す前に次のキーを押してしまう打ち方と見分けるため。
 
-以前は左 Ctrl のタップで Esc を出していたが、「消そうとしたけどやめた」ときに Esc が出てしまっていた。そのため、Esc はレイヤーの `-` で出す。
+| 先に離したキー | 結果 |
+| - | - |
+| 表のキー（D はまだ押している） | 表のとおりに消す |
+| D | `d` とそのキーを順番に入力する |
+| どちらも離す前にほかのキーを押した | `d` とそのキーを先に入力する |
 
-左 Ctrl は文字を打つキーではないので、`space-layer` のような「先に離したほうで決める」判定はしない。左 Ctrl と一緒に押したキーは、すぐにレイヤーのキーになる。
+そのため、D を押してすぐに表のキーを押したときは、押し続けても連続では消えない。連続で消したいときは、D を押してから少し待ってから押す。
 
-左 Ctrl は Ctrl キーとしては使わない。Ctrl は `apple-keyboards-home-row-mods` の `D` / `K`、または下の段の Ctrl（JIS の印字は command）で出す。
+D を押したまま、修飾キーやタップで動きが変わるキー（左 Ctrl・Tab・英数など）を押したときも、`d` とそのキーを順番に出す。そのとき、そのキーは付け替える前のキーのまま出て、タップしたときの動き（Esc など）は起きない。たとえば `d` を打って、D を離す前に左 Ctrl をタップしても Esc は出ない。D を先に離せば Esc が出る。ほかのルールより先にキーを受けて `d` を先に出さないと、`d` が大文字やショートカット（`Ctrl+D` など）になってしまうため、`src/stages.ts` の 1 段目で、`space-layer` と `apple-keyboards-kana-symbol-layer` のすぐ下に置いている。
 
-`J` `K` `L` `-` は `apple-keyboards-home-row-mods` の修飾キーのキーでもある。左 Ctrl を押している間は、削除レイヤーが先に受ける。そのため、`src/stages.ts` の 1 段目で、`apple-keyboards-home-row-mods` より上に置いている。
-
-Space やかなキーを押している間の右手のキーは、`space-layer`（数字）や `apple-keyboards-kana-symbol-layer`（記号）が先に受ける。
+Space やかなキーを押している間の D は、`space-layer`（↓）や `apple-keyboards-kana-symbol-layer`（`$`）が先に受ける。
 
 ### 3-4. `apple-keyboards-tab-hold-to-option`
 
@@ -237,7 +241,7 @@ Cmd と一緒に押しても入れ替えるので、たとえば Ghostty では 
 
 `space-layer` と `apple-keyboards-kana-symbol-layer` の右手のキーも、この配列に合わせて 2 つ右にずれる。
 
-さらに、印字がかなのキー（Space のすぐ右）を英数キーに、印字が右 Command のキーをかなキーにする。印字が右 Command のキーを押している間は `apple-keyboards-kana-symbol-layer` の記号レイヤーになり、タップするとかなに切り替わる。印字がかなのキーは英数キーになるので、左の英数キーと同じように `apple-keyboards-eisuu-hold-to-command` に当たる（タップで英数、長押しで左 Command）。
+さらに、かなキーと右 Command を入れ替える。印字が右 Command のキーを押している間は `apple-keyboards-kana-symbol-layer` の記号レイヤーになり、タップするとかなに切り替わる。印字がかなのキーは右 Command になる（タップで英数。`apple-keyboards-right-command-tap-to-eisuu`）。
 
 キーの付け替えは、Complex Modifications のルールではなく、内蔵キーボードと Magic Keyboard の Simple Modifications に書く（`npm run build` で `karabiner.json` に書き出す）。Simple Modifications はどのルールよりも先に当たるので、ほかのルールは付け替えたあとのキーを受け取る。たとえば記号レイヤーは、印字が右 Command のキーを「かなキー」として受け取る。そのため、ほかのルールはキーボードごとに受けるキーを変えなくてよい。
 
@@ -249,7 +253,7 @@ Slack が前面にあるときは、Esc キーを押しても何も起きない�
 
 Shift や Cmd と一緒に押したとき（たとえば `Shift+Esc` で全チャンネルを既読にする操作）は、そのまま使える。
 
-`apple-keyboards-delete-layer` で左 Ctrl ＋ `-` を押したときの Esc も、このルールに渡るので出なくなる。
+`apple-keyboards-ctrl-tap-to-esc` で左 Ctrl をタップしたときの Esc も、このルールに渡るので出なくなる。
 
 ### 3-9. `shift-backspace-to-delete`
 
@@ -333,7 +337,7 @@ Karabiner は今のタブがタブグループに入っているかどうかを�
 
 Esc を押すと `ime_composing` を 0 に戻すので、続けてもう一度 Esc を押すと、その Esc はそのまま出る。`ime_composing` は、マウスのクリックで確定したときや、Backspace で入力途中の文字を全部消したときなどに 1 のまま残る。そのときに Esc がずっと使えなくならないようにするため。
 
-`apple-keyboards-delete-layer` で左 Ctrl ＋ `-` を押したときの Esc も、このルールに渡る。
+`apple-keyboards-ctrl-tap-to-esc` で左 Ctrl をタップしたときの Esc も、このルールに渡る。
 
 ### 3-18. `apple-keyboards-kana-symbol-layer`
 
@@ -391,9 +395,15 @@ hold-preferredで、200 ms 以内でも他のキーと組み合わさったと�
 
 内蔵キーボードと Magic Keyboard のみ適用。
 
-配列の付け替えで、Space の右のキー（JIS の印字はかな）も英数キーにしているので、このルールに当たる。
+### 3-22. `apple-keyboards-right-command-tap-to-eisuu`
 
-### 3-22. `apple-keyboards-colon-first`
+右 Command をタップすると、英数に切り替える。200 ms 以上長押しするか、ほかのキーと一緒に押すと右 Command になる。内蔵キーボードと Magic Keyboard のみ適用。
+
+配列の付け替えでかなキーと右 Command を入れ替えているので、実際に押すのは印字がかなのキー。印字が右 Command のキーはかなキーとして記号レイヤー（タップでかな）になる。英数とかなの切り替えが右手だけで済む。
+
+hold-preferredで、200 ms 以内でも他のキーと組み合わさったときは Command にする。
+
+### 3-23. `apple-keyboards-colon-first`
 
 記号レイヤー（`apple-keyboards-kana-symbol-layer`）の `C` で出す `;` を、文字を打つときだけ `:` を先にする。Cmd・Ctrl・Option と一緒に押したときは US 配列の `;` のキーのまま送るので、ショートカットはアプリの説明どおりのキーで使える。内蔵キーボードと Magic Keyboard のみ適用。
 
@@ -406,65 +416,24 @@ hold-preferredで、200 ms 以内でも他のキーと組み合わさったと�
 
 記号レイヤーが出した `;` を受けるために、`src/stages.ts` の 2 段目に置く。
 
-### 3-23. `apple-keyboards-home-row-mods`
+### 3-24. `apple-keyboards-ctrl-tap-to-esc`
 
-ホームポジションの 8 つのキーを、長押しで修飾キーにする（home row mods）。タップすると、そのキーの文字になる。内蔵キーボードと Magic Keyboard のみ適用。
+左 Ctrl（A の左のキー）をタップで Esc にする。200 ms 以上長押しするか、ほかのキーと一緒に押すと Ctrl になる。内蔵キーボードと Magic Keyboard のみ適用。
 
-| 修飾キー | 左手 | 右手 |
-| - | - | - |
-| Cmd | `F` | `J` |
-| Ctrl | `D` | `K` |
-| Option | `S` | `L` |
-| Shift | `A` | `-`（L の右のキー。JIS の印字は `]`） |
+### 3-25. `ctrl-h-disabled`
 
-左右とも、人差し指から Cmd・Ctrl・Option・Shift の順に並べている。
+次のキーを押しても、何も起きないようにする。Backspace を `Ctrl+H` や Backspace キーではなく、D ＋ `J`（`apple-keyboards-d-layer`）や CLine46 の Ctrl のキーのタップで打つのに慣れるための、練習用のルール。慣れたらルールごと消す。
 
-修飾キーになるかどうかの決め方は、Shift とそれ以外でちがう。
-
-| 押し方 | Cmd・Ctrl・Option（`F` `D` `S` / `J` `K` `L`） | Shift（`A` / `-`） |
-| - | - | - |
-| ほかのキーを押さずに 0.2 秒押し続ける | 修飾キーになる | 修飾キーになる |
-| 0.2 秒たつ前に離す | 文字を入力する（離したときに出る） | 文字を入力する（離したときに出る） |
-| 0.2 秒以内に反対の手のキーを押して、そのキーを先に離す | 修飾キー ＋ そのキー | 2 つの文字を順番に入力する |
-| 0.2 秒以内に反対の手のキーを押して、修飾キーのキーを先に離す | 2 つの文字を順番に入力する（ka や ja を速く打ったとき） | 2 つの文字を順番に入力する |
-| 0.2 秒以内に反対の手のキーを押して、両方押したまま 0.2 秒たつ | 修飾キー ＋ そのキー | 2 つの文字を順番に入力する |
-| 0.2 秒以内に反対の手のキーを押して、離す前にさらにほかのキーを押す | 文章を打っているとみなして、2 つの文字を先に入力する | 2 つの文字を順番に入力する |
-| 0.2 秒以内に同じ手のキーや、下の表にないキーを押す | 文章を打っているとみなして、文字を先に入力する | 文章を打っているとみなして、文字を先に入力する |
-
-Cmd・Ctrl・Option は、ZMK の balanced と同じ考え方で、反対の手のキーを包むように押したら（そのキーを先に離したら）修飾キーにする。たとえば `J` を押したまま `C` を押して離すと、待たずに `Cmd+C` になる。一度「修飾キー ＋ キー」になったら、修飾キーのキーを離すまで、反対の手のキーはすぐに修飾キーと一緒に出る。たとえば `J` を押したまま `C`、`V` と押すと、`Cmd+C`、`Cmd+V` になる。
-
-Shift は、ZMK の tap-preferred と同じ考え方で、押している時間だけで決める。`ai` のように `A` のすぐあとに `I` を打つとき、小指の `A` を離すのが遅れて `Shift+I` になり、日本語入力中にアルファベットが出てしまうことが多かったため。大文字を打つときは、`A` か `-` を少し押してから文字を押す。
-
-反対の手のキーとして組み合わせるのは、次のキー。
-
-| 修飾キーのキー | 組み合わせるキー |
+| キー | 効くキーボード |
 | - | - |
-| 左手（`S` `D` `F`） | `Y` `U` `I` `O` `P` `H` `J` `K` `L` `-` `N` `M` `,` `.` Enter |
-| 右手（`J` `K` `L`） | `Q` `W` `E` `R` `T` `A` `S` `D` `F` `G` `Z` `X` `C` `V` `B` Tab |
+| 左 Ctrl ＋ `H` | どのキーボードでも |
+| Backspace キー（もともとの位置にあるキー） | 内蔵キーボードと Magic Keyboard だけ。CLine46 は Ctrl のキーのタップで Backspace を送るので、止めない |
 
-同じ手のキーと組み合わせないのは、`sa` や `da` のように、同じ手で続けて打つ文字を修飾キーとまちがえないため。同じ手のキーと組み合わせたいときは、修飾キーのキーを 0.2 秒以上押して修飾キーにしてから押す。たとえば `F` を長押ししてから `A` を押すと `Cmd+A` になる。
+どちらも、Cmd や Shift、Option も一緒に押したときはそのまま使える。たとえば `Cmd+Ctrl+H`（デスクトップを表示する）、`Shift+Backspace`（`shift-backspace-to-delete` で Delete forward）、`Option+Backspace`（1 単語消す）は使える。
 
-ほかの修飾キー（Cmd・Ctrl・Option・Shift）を押しているときは、0.2 秒を待たずに、押した瞬間から修飾キーにする。0.2 秒以内にほかのキーを押さずに離したときだけ、文字を出す。修飾キーを押している間は文章を打っていないので、すぐに修飾キーにしても打ちまちがいにならない。
+`src/stages.ts` の 1 段目に置いているので、押したキーだけを止める。D ＋ `J` が出す Backspace は下の段に渡るので、このルールでは止まらない。
 
-| 押し方 | 結果 |
-| - | - |
-| `J` を 0.2 秒以上押して Cmd にしてから、`-` を押しながら `T` | `Cmd+Shift+T` |
-| `J` を 0.2 秒以上押して Cmd にしてから、`-` をタップ | `Cmd+-`（`-` を離したときに出る） |
-| `F` を 0.2 秒以上押して Cmd にしてから、`A` をタップ | `Cmd+A`（`A` を離したときに出る） |
-| 英数キー（長押しで Cmd）を押しながら `F` をタップ | `Cmd+F`（`F` を離したときに出る） |
-| Cmd を押しながら `A` を 0.2 秒以上押して、ほかのキーを押さずに離す | 何も出ない |
-
-`J` と `-` をすばやく同時に押しても、`Cmd+Shift` にはならない（`j` と `-` が入力される）。片方を 0.2 秒以上押して修飾キーにしてから、もう片方を押す。
-
-注意: 文字はキーを押したときではなく、離したとき（またはその前に次のキーを押したとき）に出る。キーを押し続けても、文字は連続で入力されない。Cmd などを押しながらタップしたときも同じで、たとえば `Cmd+-` を押し続けても連続では縮小しない。
-
-注意: 判定の途中に、修飾キーやタップで動きが変わるキー（右 Shift・Tab・英数など）を押したときは、文字を先に出してから、そのキーを付け替える前のキーのまま出す。そのため、タップしたときの動き（右 Shift の `/` など）は起きない。たとえば `a` を打って、`A` を離す前に右 Shift をタップしても `/` は出ない。ほかのルールより先にキーを受けて文字を先に出さないと、文字が大文字やショートカットになってしまうため、`src/stages.ts` の 1 段目で、`apple-keyboards-delete-layer` のすぐ下に置いている。
-
-Space やかなキー、左 Ctrl（削除レイヤー）を押している間のキーは、`space-layer`・`apple-keyboards-kana-symbol-layer`・`apple-keyboards-delete-layer` が先に受ける。
-
-`apple-keyboards-tab-hold-to-option`（Tab の長押しで Option）と `apple-keyboards-eisuu-hold-to-command`（英数キーの長押しで Cmd）は、そのまま残している。
-
-### 3-24. `apple-keyboards-center-macros`
+### 3-26. `apple-keyboards-center-macros`
 
 アルファベットの真ん中にある 6 つのキーを、画面の明るさ・スクリーンショット・音量のキーにする。内蔵キーボードと Magic Keyboard のみ適用。
 

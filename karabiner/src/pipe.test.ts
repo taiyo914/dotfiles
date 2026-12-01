@@ -150,53 +150,29 @@ function checkSameAsStages(input: Stage[], worlds: World[]) {
   return checked
 }
 
-const layerStates = [
-  { space_layer: 0, kana_layer: 0 },
-  { space_layer: 1, kana_layer: 0 },
-  { space_layer: 0, kana_layer: 1 },
-]
-
-// apple-keyboards-home-row-mods で、F（左手の Cmd）や - （右手の Shift）のタップか長押しかを判定している途中の状態
-const homeRowModStates: Record<string, number>[] = [
-  { hrm_key: 1, hrm_hand: 1, hrm_balanced: 1 },
-  { hrm_key: 1, hrm_hand: 1, hrm_balanced: 1, hrm_decided: 1 },
-  { hrm_key: 8, hrm_hand: 2, hrm_balanced: 0 },
-  { hrm_key: 5, hrm_hand: 2, hrm_balanced: 1, hrm_pending_key: 1, hrm_released: 1 },
-]
-
-function* worldsFor(expressions: string[], varStates: Record<string, number>[]): Generator<World> {
+function* worldsFor(expressions: string[]): Generator<World> {
   for (const app of ['com.google.Chrome', 'com.tinyspeck.slackmacgap', 'com.apple.Terminal'])
     for (const device of ['macbook', 'magic', 'external'] as const)
       for (const language of ['ja', 'en'])
-        for (const state of varStates)
+        for (const [spaceLayer, kanaLayer] of [[0, 0], [1, 0], [0, 1]])
           for (const ime of [0, 1])
             for (let exprMask = 0; exprMask < 1 << expressions.length; exprMask++)
               yield {
                 app,
                 device,
                 language,
-                vars: { ...state, ime_composing: ime },
+                vars: { space_layer: spaceLayer, kana_layer: kanaLayer, ime_composing: ime, space_used: 0, kana_used: 0 },
                 expressions: Object.fromEntries(expressions.map((e, i) => [e, Boolean(exprMask & (1 << i))])),
               }
 }
 
 test('今の設定で、pipe() の結果が段ごとに順番に通した結果と同じになる', () => {
   const checked = checkSameAsStages(stages, [
-    ...worldsFor(
-      [
-        'system.now.milliseconds - space_tap_ms < 200',
-        'system.now.milliseconds - space_down_ms < 125',
-        'system.now.milliseconds - kana_down_ms < 125',
-      ],
-      layerStates,
-    ),
-  ])
-  assert.ok(checked > 0)
-})
-
-test('修飾キーのキーを判定している途中でも、pipe() の結果が段ごとに順番に通した結果と同じになる', () => {
-  const checked = checkSameAsStages(stages, [
-    ...worldsFor(['system.now.milliseconds - hrm_down_ms < 200'], homeRowModStates),
+    ...worldsFor([
+      'system.now.milliseconds - space_tap_ms < 200',
+      'system.now.milliseconds - space_down_ms < 125',
+      'system.now.milliseconds - kana_down_ms < 125',
+    ]),
   ])
   assert.ok(checked > 0)
 })
