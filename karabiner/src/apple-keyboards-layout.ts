@@ -28,8 +28,8 @@ const customLayoutKeys: Array<[FromKeyCode, ToKeyCode]> = [
   ['period', 'm'],
   ['slash', 'comma'],
   ['international1', 'period'],
-  // 一番下の段: かなキーと右 Command を入れ替える
-  ['japanese_kana', 'right_command'],
+  // 一番下の段: かなキーを英数キーに、右 Command をかなキーにする
+  ['japanese_kana', 'japanese_eisuu'],
   ['right_command', 'japanese_kana'],
 ]
 
