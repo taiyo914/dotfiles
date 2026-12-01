@@ -1,0 +1,343 @@
+#!/bin/bash
+# Claude Code のセッションのログを、質問・Claude の返事・実行したコマンドが時刻順に並ぶ形で表示する
+# 必要なツール: ov, jq, fzf
+#   viewer は ov を使う。基本的な使い方は less と同じ
+#   詳しい使い方は https://github.com/noborus/ov を参照
+# 起動:
+#   cc-log             今いるフォルダのセッションを fzf で選んで表示する
+#   cc-log -f          選んだセッションを、ログが増えるのに合わせて表示し続ける
+#   cc-log <ID|パス>   セッション ID（先頭の数文字でもよい）か jsonl のパスで指定して表示する
+# 終了:
+#   q か esc で ov を終了する
+
+set -euo pipefail
+
+# ${title:0:60} で日本語の文字を途中で切らないようにする
+export LC_ALL=en_US.UTF-8
+
+# セッションのタイトルを返す。/rename の名前、自動で付いた名前、最初の質問の順に探す
+session_title() {
+  local file=$1 title
+  title=$(grep -h -E '"type":"(custom-title|ai-title)"' "$file" | tail -n 1 | jq -r '.customTitle // .aiTitle // empty')
+  [ -n "$title" ] || title=$(jq -r 'select(.type == "user" and (.message.content | type) == "string") | .message.content' "$file" 2>/dev/null | head -n 1)
+  printf '%s' "${title:0:60}"
+}
+
+# 今いるフォルダのセッションを新しい順に並べ、fzf で選ばせる
+pick_session() {
+  local project_dir=$1 file
+  ls -t "$project_dir"/*.jsonl 2>/dev/null | head -n 30 | while IFS= read -r file; do
+    printf '%s  %s  %s\t%s\n' "$(stat -f '%Sm' -t '%m/%d %H:%M' "$file")" "$(basename "$file" | cut -c1-8)" "$(session_title "$file")" "$file"
+  done | fzf --delimiter '\t' --with-nth 1 --no-sort --layout reverse \
+    --preview "bash '$0' {2} 2>/dev/null | tail -n 80" --preview-window 'down,65%,wrap,follow' |
+    cut -f 2
+}
+
+# 引数を読む
+follow=false
+if [ "${1:-}" = "-f" ]; then
+  follow=true
+  shift
+fi
+target=${1:-}
+projects_dir="$HOME/.claude/projects"
+
+# 表示するログファイルを決める
+if [ -z "$target" ]; then
+  # ログのフォルダ名は、パスの英数字とハイフン以外を - に置き換えたもの
+  project_dir="$projects_dir/$(pwd | sed 's/[^A-Za-z0-9-]/-/g')"
+  # 出力をほかのコマンドに渡すときは fzf を開けないので、一番新しいセッションにする
+  if [ -t 1 ]; then
+    log_file=$(pick_session "$project_dir") || exit 0
+  else
+    log_file=$(ls -t "$project_dir"/*.jsonl 2>/dev/null | head -n 1 || true)
+  fi
+elif [ -f "$target" ]; then
+  log_file=$target
+else
+  log_file=$(ls -t "$projects_dir"/*/"$target"*.jsonl 2>/dev/null | head -n 1 || true)
+fi
+if [ -z "$log_file" ]; then
+  echo "ログが見つかりません: ${target:-$(pwd)}" >&2
+  exit 1
+fi
+
+# ログの 1 行を、表示する 1〜数行に変える jq のプログラム
+# -f で書きかけの行を読んでも止まらないように、fromjson? で 1 行ずつ読む
+format='
+def color($c): "\u001b[\($c)m" + . + "\u001b[0m";
+def short($n): if length > $n then .[0:$n] + "…" else . end;
+def lines: split("\n") | map(select(test("\\S")));
+def first_line: lines | (.[0] // "");
+def rel($cwd): if $cwd != null and startswith($cwd + "/") then .[($cwd | length) + 1:] else . end;
+def clock:
+  (.timestamp // "") | sub("\\.[0-9]+Z$"; "Z") | (fromdateiso8601? // null)
+  | if . == null then "--:--" else strflocaltime("%H:%M") end;
+def text_of: if type == "array" then map(.text? // "") | join("\n") else tostring end;
+
+# 1 行のコマンドを ; && || | & の後ろで分ける。クォートやカッコ、コメントの中と、<< より後ろでは分けない
+# 今どのクォートやカッコの中にいるかを stack に積んで覚える。$state は前の行から続く stack
+# 分けた部分（parts）の inside は、その部分が始まったときに中にいたクォートやカッコ
+def split_line($state):
+  ([39] | implode) as $sq
+  | (explode | map([.] | implode)) as $c
+  | {stack: $state.stack, i: 0, start: 0, parts: [], comment: false, heredoc: null, heredocs: 0, unsafe: false}
+  | until(.i >= ($c | length);
+      $c[.i] as $x | ($c[.i + 1] // "") as $y | ($c[.i + 2] // "") as $z
+      | (if .i > 0 then $c[.i - 1] else "" end) as $p
+      | (.stack[-1] // null) as $inside
+      | if .comment then .i += 1
+        elif $inside == $sq then (if $x == $sq then .stack |= .[:-1] else . end) | .i += 1
+        elif $inside == "$" + $sq then
+          if $x == "\\" then .i += 2 elif $x == $sq then .stack |= .[:-1] | .i += 1 else .i += 1 end
+        elif $inside == "`" then
+          if $x == "\\" then .i += 2 elif $x == "`" then .stack |= .[:-1] | .i += 1 else .i += 1 end
+        elif $x == "<" and $y == "<" and $z != "<" and $p != "<" and $inside != "\"" then
+          (first($c[.i + 2:] | join("") | capture("^(?<dash>-?)\\s*[\"\($sq)]?(?<word>[A-Za-z_][A-Za-z0-9_]*)")) // null) as $m
+          | (if $m != null then .heredocs += 1 | .heredoc = (.heredoc // $m) else . end)
+          | .i += 2
+        elif $x == "\\" then .i += 2
+        elif $x == "$" and $y == "(" then .stack += ["("] | .i += 2
+        elif $x == "$" and $y == "{" then .stack += ["{"] | .i += 2
+        elif $x == "`" then .stack += ["`"] | .i += 1
+        elif $inside == "\"" then (if $x == "\"" then .stack |= .[:-1] else . end) | .i += 1
+        elif $x == "$" and $y == $sq then .stack += ["$" + $sq] | .i += 2
+        elif $x == "c" and ($c[.i:.i + 5] | join("") | test("^case(\\s|$)")) and ($p == "" or ($p | test("[\\s;&|()]"))) then
+          .stack += ["case"] | .i += 4
+        elif $inside == "case" and $x == "e" and ($c[.i:.i + 5] | join("") | test("^esac([\\s;&|)]|$)"))
+          and ($p | test("[\\s;&|()]")) then
+          .stack |= .[:-1] | .i += 4
+        elif $inside == "case" and ($x == "(" or $x == ")") then .i += 1
+        elif $x == $sq or $x == "\"" then .stack += [$x] | .i += 1
+        elif $x == "#" and ($p == "" or ($p | test("[\\s;&|()]"))) then .comment = true | .i += 1
+        elif $x == "[" and $y == "[" then .stack += ["[["] | .i += 2
+        elif $x == "]" and $y == "]" and $inside == "[[" then .stack |= .[:-1] | .i += 2
+        elif $x == "(" then .stack += ["("] | .i += 1
+        elif $x == ")" then (if $inside == "(" then .stack |= .[:-1] else .unsafe = true end) | .i += 1
+        elif $x == "}" and $inside == "{" then .stack |= .[:-1] | .i += 1
+        elif (.stack | length) > 0 or .heredoc != null then .i += 1
+        elif ($x == "&" and $y == "&") or ($x == "|" and ($y == "|" or $y == "&")) then
+          .parts += [{text: ($c[.start:.i + 2] | join("")), sep: ($x + $y), inside: (if .start == 0 then $state.stack else [] end)}]
+          | .start = .i + 2 | .i += 2
+        elif $x == "|" or ($x == ";" and $y != ";" and $y != "&" and $p != ";")
+          or ($x == "&" and $y != ">" and ($p | test("[<>&]") | not)) then
+          .parts += [{text: ($c[.start:.i + 1] | join("")), sep: $x, inside: (if .start == 0 then $state.stack else [] end)}]
+          | .start = .i + 1 | .i += 1
+        else .i += 1 end)
+  | .parts += [{text: ($c[.start:] | join("")), sep: "", inside: (if .start == 0 then $state.stack else [] end)}]
+  | {parts, heredoc, heredocs, unsafe, state: {stack}};
+
+# コマンド名・オプション・文字列・変数・記号を色分けする
+# プログラム全体をシングルクォートで囲んでいるので、シングルクォートは文字コードから作る
+def highlight:
+  ([39] | implode) as $sq
+  | [scan("\($sq)[^\($sq)]*\($sq)?|\"(?:\\\\.|[^\"\\\\])*\"?|\\$\\([^)]*\\)?|\\$\\{[^}]*\\}?|\\$\\w+|\\s+|\\|\\||&&|\\|&?|;|[^\\s\($sq)\"$|;]+|.")]
+  | reduce .[] as $token ({out: "", command_next: true};
+      if ($token | test("^\\s+$")) then .out += $token | (if ($token | test("\n")) then .command_next = true else . end)
+      elif $token == ";" then .out += $token | .command_next = true
+      elif ($token | test("^(\\|\\|?|&&|\\|&)$")) then .out += ($token | color("35")) | .command_next = true
+      elif ($token | test("^[\($sq)\"]")) then .out += ($token | color("33")) | .command_next = false
+      elif ($token | startswith("$")) then .out += ($token | color("35")) | .command_next = false
+      elif .command_next and ($token | test("^(if|then|else|elif|do|while|until|!|\\{)$")) then .out += ($token | color("1;34"))
+      elif ($token | test("^(for|in|fi|done|case|esac|\\})$")) then .out += ($token | color("1;34")) | .command_next = false
+      elif .command_next and ($token | test("^\\w+=")) then .out += $token
+      elif .command_next then .out += ($token | color("1;32")) | .command_next = false
+      elif ($token | startswith("-")) then .out += ($token | color("36"))
+      else .out += $token end)
+  | .out;
+
+# 文字の画面上の幅を返す。日本語の文字や絵文字は 2
+def char_width:
+  if (. >= 4352 and . <= 4447) or (. >= 11904 and . <= 42191) or (. >= 44032 and . <= 55203)
+     or (. >= 63744 and . <= 64255) or (. >= 65072 and . <= 65103) or (. >= 65280 and . <= 65376)
+     or (. >= 65504 and . <= 65510) or (. >= 127744 and . <= 129791) or . >= 131072
+  then 2 else 1 end;
+
+# 折り返す位置（breaks）と、折り返しで消す空白（drops）を決める。1 行に収まらない単語や日本語の文は途中で折り返す
+def wrap_plan($indent):
+  reduce match("[^ \n]+| +|\n"; "g") as $m ({col: 0, pending: false, breaks: [], drops: []};
+    ($m.string | explode | map(char_width)) as $widths
+    | ($widths | add) as $w
+    | if $m.string == "\n" then .col = $indent | .pending = false
+      elif ($m.string | startswith(" ")) then
+        if .pending or .col + $w > $width then .drops += [range($m.offset; $m.offset + $m.length)] | .pending = true
+        else .col += $w end
+      else
+        (if .pending or (.col + $w > $width and .col > $indent and $w <= $width - $indent) then
+           .breaks += [$m.offset] | .col = $indent | .pending = false
+         else . end)
+        | if .col + $w > $width then
+            reduce range(0; $widths | length) as $k (.;
+              (if .col + $widths[$k] > $width then .breaks += [$m.offset + $k] | .col = $indent else . end)
+              | .col += $widths[$k])
+          else .col += $w end
+      end)
+  | {breaks: (.breaks | map({key: tostring, value: true}) | from_entries),
+     drops: (.drops | map({key: tostring, value: true}) | from_entries)};
+
+# 幅を超える行を折り返し、続きの行の頭に $pad を付ける。色を変える記号は幅に数えず、折り返した後に付け直す
+def wrap($indent; $pad):
+  if $width < $indent + 20 then .
+  else
+    ([27] | implode) as $esc
+    | (gsub("\($esc)\\[[0-9;]*m"; "") | wrap_plan($indent)) as $plan
+    | reduce (explode[] | [.] | implode) as $ch ({out: "", i: 0, seq: null, style: ""};
+        if .seq != null then
+          .seq += $ch
+          | if $ch == "m" then
+              .out += .seq | .style = (if .seq == $esc + "[0m" then "" else .style + .seq end) | .seq = null
+            else . end
+        elif $ch == $esc then .seq = $ch
+        else
+          (if $plan.breaks[.i | tostring] then .out += $esc + "[0m\n" + $pad + .style else . end)
+          | (if $plan.drops[.i | tostring] then .
+             elif $ch == "\n" then .out += "\n" + $pad
+             else .out += $ch end)
+          | .i += 1
+        end)
+    | .out + (.seq // "")
+  end;
+
+# クォートの途中から始まる部分に色を付ける。始まりのクォートを足して色を付けてから、足したクォートを消す
+def highlight_inside($quote):
+  ([27] | implode) as $esc
+  | ($quote[-1:]) as $mark
+  | $mark + . | highlight | sub("^(?<style>\($esc)\\[[0-9;]*m)\($mark)"; "\(.style)");
+
+# コマンドを、コピーしてシェルに貼り付けても同じように動く範囲で改行し、色を付ける
+# 改行するのはクォートやカッコの外にある ; && || | & の後ろだけ。ヒアドキュメントの本文は元のまま書く
+# 見分けられない書き方（閉じていない ) など）があるときは、改行せずに色だけ付ける
+def format_command:
+  . as $command
+  | reduce split("\n")[] as $line ({items: [], stack: [], body_end: null, continued: false, give_up: false};
+      if .body_end != null then
+        (if .body_end.dash == "-" then $line | sub("^\\t+"; "") else $line end) as $word
+        | if $word == .body_end.word then .items += [{kind: "end", text: $line}] | .body_end = null
+          else .items += [{kind: "raw", text: $line}] end
+      else
+        .continued as $continued
+        | .stack as $stack
+        | ($line | split_line({stack: $stack})) as $r
+        | ($r.parts | length) as $count
+        | ($r.state.stack == [] and ($line | test("\\\\$") | not)) as $ends_outside
+        | .give_up = (.give_up or $r.unsafe or $r.heredocs > 1)
+        | .items += [$r.parts | to_entries[] | .value + {
+            kind: "code",
+            free_start: (.key > 0 or (.value.inside == [] and ($continued | not))),
+            free_end: (.key < $count - 1 or $ends_outside)}]
+        | .stack = $r.state.stack
+        | .continued = ($line | test("\\\\$"))
+        | .body_end = $r.heredoc
+      end)
+  | if .give_up then $command | highlight
+    else
+      reduce .items[] as $item ([];
+        if $item.kind != "code" then . + [$item]
+        else
+          ($item.text
+           | (if $item.free_start then sub("^\\s+"; "") else . end)
+           | (if $item.free_end then sub("(?<!\\\\)\\s+$"; "") else . end)
+           | (if $item.sep == ";" then sub("\\s*;$"; "") else . end)) as $text
+          | (length > 0 and .[-1].kind == "code" and .[-1].free_end) as $after_code
+          | if $text == "" and $item.free_start and $item.free_end then .
+            elif $item.free_start and $after_code and ($text | test("^(do|then)(\\s|$)")) and (.[-1].text | test("#") | not) then
+              ($text | capture("^(?<keyword>do|then)\\s*(?<rest>.*)$")) as $m
+              | .[-1].text += "; " + $m.keyword
+              | if $m.rest == "" then .[-1].sep = $item.sep | .[-1].free_end = $item.free_end
+                else . + [$item + {text: $m.rest}] end
+            else
+              . + [$item + {text: ((if $item.free_start and $after_code and (.[-1].sep == "|" or .[-1].sep == "|&") then "  " else "" end) + $text)}]
+            end
+        end)
+      | ([39] | implode) as $sq
+      | map(if .kind == "end" then .text | color("33")
+            elif .kind == "raw" then .text
+            else
+              (.inside[-1] // null) as $quote
+              | if $quote == $sq or $quote == "\"" or $quote == "$" + $sq then .text | highlight_inside($quote)
+                else .text | highlight end
+            end)
+      | join("\n")
+    end;
+
+# 質問の前に、時刻を入れた区切り線を引く
+def separator($t): "─── " + $t + " " + ("─" * 14) | color("35");
+
+# 質問を、行の頭に ┃ を付けて 3 行目まで表示する
+def prompt_block($t):
+  ("┃ " | color("35")) as $bar
+  | if startswith("<command-name>") then
+      separator($t) + "\n" + $bar + (capture("<command-name>(?<n>[^<]*)").n | color("35"))
+    elif startswith("<") then empty
+    else
+      lines as $l
+      | ($l[0:3] | map(short(120))) as $shown
+      | separator($t) + "\n"
+        + ($shown
+           | to_entries
+           | map(.value + (if .key == ($shown | length) - 1 and ($l | length) > 3 then " …" else "" end))
+           | map($bar + color("35") | wrap(2; $bar))
+           | join("\n"))
+    end;
+
+# ツールの呼び出しを 1 行で表す。Bash は説明の次の行からコマンドを書く
+def tool_line($cwd):
+  .input as $in
+  | if .name == "Bash" then
+      ($in.description // "" | color("2"))
+      + "\n" + ($in.command | format_command)
+    elif .name == "Edit" or .name == "Write" or .name == "MultiEdit" or .name == "NotebookEdit" then
+      .name + "  " + (($in.file_path // $in.notebook_path // "") | rel($cwd)) | color("36")
+    elif .name == "Read" then "Read  " + ($in.file_path | rel($cwd))
+    elif .name == "Grep" then "Grep  " + $in.pattern + (if $in.path then "  " + ($in.path | rel($cwd)) else "" end)
+    elif .name == "Glob" then "Glob  " + $in.pattern
+    elif .name == "WebFetch" then "WebFetch  " + $in.url
+    elif .name == "WebSearch" then "WebSearch  " + $in.query
+    elif .name == "Agent" or .name == "Task" then "Agent  " + ($in.description // "") | color("34")
+    elif .name == "Skill" then "Skill  " + $in.skill
+    else .name + "  " + ($in | tostring | short(100)) | color("2")
+    end;
+
+# ログの 1 行を、質問・エラー・ツールの呼び出し・Claude の返事のどれかとして表示する
+fromjson?
+| (.cwd // null) as $cwd
+| clock as $t
+| if .type == "user" and (.isMeta | not) then
+    .message.content
+    | if type == "string" then prompt_block($t)
+      else .[]?
+        | if .type == "tool_result" and .is_error == true then
+            "         ✗ " + (.content | text_of | first_line | short(150)) | color("31")
+          elif .type == "text" then .text | prompt_block($t)
+          else empty end
+      end
+  elif .type == "assistant" then
+    .message.content[]?
+    | if .type == "tool_use" then ($t | color("2")) + "  " + tool_line($cwd)
+      elif .type == "text" then $t + "  " + (.text | first_line | short(120)) | color("2")
+      else empty end
+  else empty end
+'
+
+# fzf のプレビューでは質問をプレビューの幅で折り返す。0 なら折り返さず、ov に任せる
+width=${FZF_PREVIEW_COLUMNS:-0}
+
+# ov で文字単位で折り返し、下のステータス行を隠す。Ctrl+F10 でステータス行を出すとセッションのタイトルが出る
+ov_options=(--wrap=char --status-line=false --caption="$(session_title "$log_file")")
+
+# ログを整形して表示する
+# q で ov を閉じても tail -f が残るので止める
+if $follow && [ -t 1 ]; then
+  tail -n +1 -f "$log_file" |
+    jq -Rr --unbuffered --argjson width "$width" "$format" |
+    {
+      ov --follow-mode "${ov_options[@]}"
+      pkill -PIPE -P $$ -x tail
+    } || true
+elif $follow; then
+  tail -n +1 -f "$log_file" | jq -Rr --unbuffered --argjson width "$width" "$format"
+elif [ -t 1 ]; then
+  jq -Rr --argjson width "$width" "$format" <"$log_file" | ov -F "${ov_options[@]}"
+else
+  jq -Rr --argjson width "$width" "$format" <"$log_file"
+fi
