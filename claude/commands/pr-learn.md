@@ -2,6 +2,7 @@ PR $ARGUMENTS の review を、@~/dotfiles/claude/commands/learn.md の手順で
 
 - ファイル名
     - `YYMMdd_PR_<PR番号>.md` と `YYMMdd_PR_<PR番号>_report.md` にする。
+    - ただし、ファイルやファイル名を指定された場合はそちらを優先する。
 - レポートの最初の項目
     - 「この PR の種類と、reviewer として見るべき観点。なぜその観点なのか」にする。
     - サブエージェントには PR の差分だけでなく、関連するコードも調べさせる。
