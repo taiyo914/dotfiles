@@ -91,7 +91,6 @@ Karabiner-Elements は、あるルールが出したキーをほかのルール�
 | `slack-arrow-channel-switch` | Slack で `Cmd+↓` / `Cmd+↑` → 次 / 前のチャンネル。Shift も押すと未読のチャンネルだけ |
 | `obsidian-previous-tab` | Obsidian で `Cmd+[` → 前のタブ |
 | `shift-backspace-to-delete` | `Shift+Backspace` → Delete forward |
-| `ctrl-h-disabled` | `Ctrl+H` と、内蔵キーボードと Magic Keyboard の Backspace キーを無効にする（D ＋ J で Backspace を打つ練習用。慣れたら消す） |
 | `ime-composing` | 日本語の入力途中かどうかを変数 `ime_composing` に記録する |
 | `ime-disable-esc` | 日本語の入力途中に Esc を押しても文字が消えないようにする |
 
@@ -420,20 +419,7 @@ hold-preferredで、200 ms 以内でも他のキーと組み合わさったと�
 
 左 Ctrl（A の左のキー）をタップで Esc にする。200 ms 以上長押しするか、ほかのキーと一緒に押すと Ctrl になる。内蔵キーボードと Magic Keyboard のみ適用。
 
-### 3-25. `ctrl-h-disabled`
-
-次のキーを押しても、何も起きないようにする。Backspace を `Ctrl+H` や Backspace キーではなく、D ＋ `J`（`apple-keyboards-d-layer`）や CLine46 の Ctrl のキーのタップで打つのに慣れるための、練習用のルール。慣れたらルールごと消す。
-
-| キー | 効くキーボード |
-| - | - |
-| 左 Ctrl ＋ `H` | どのキーボードでも |
-| Backspace キー（もともとの位置にあるキー） | 内蔵キーボードと Magic Keyboard だけ。CLine46 は Ctrl のキーのタップで Backspace を送るので、止めない |
-
-どちらも、Cmd や Shift、Option も一緒に押したときはそのまま使える。たとえば `Cmd+Ctrl+H`（デスクトップを表示する）、`Shift+Backspace`（`shift-backspace-to-delete` で Delete forward）、`Option+Backspace`（1 単語消す）は使える。
-
-`src/stages.ts` の 1 段目に置いているので、押したキーだけを止める。D ＋ `J` が出す Backspace は下の段に渡るので、このルールでは止まらない。
-
-### 3-26. `apple-keyboards-center-macros`
+### 3-25. `apple-keyboards-center-macros`
 
 アルファベットの真ん中にある 6 つのキーを、画面の明るさ・スクリーンショット・音量のキーにする。内蔵キーボードと Magic Keyboard のみ適用。
 
