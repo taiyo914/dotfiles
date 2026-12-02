@@ -97,8 +97,8 @@ spacesWatcher:start()
 
 rebuild()
 
--- 画面共有などで一時的に無効化する（Cmd + Option + Ctrl + D）
-dimToggleHotkey = hs.hotkey.bind({ "cmd", "alt", "ctrl" }, "D", function()
+-- 画面共有などで一時的に無効化する（Ctrl + Option + D）
+dimToggleHotkey = hs.hotkey.bind({ "alt", "ctrl" }, "D", function()
   enabled = not enabled
   if enabled then
     rebuild()
