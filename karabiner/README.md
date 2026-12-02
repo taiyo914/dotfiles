@@ -78,12 +78,13 @@ Karabiner-Elements は、あるルールが出したキーをほかのルール�
 | `apple-keyboards-d-layer` | D 長押しで削除レイヤー（1 文字・1 単語・行頭まで・行末まで）。タップで d |
 | `apple-keyboards-tab-hold-to-option` | Tab ホールド → 左 Option |
 | `apple-keyboards-eisuu-hold-to-command` | 英数ホールド → 左 Command |
-| `chrome-split-view` | Chrome で `Cmd+D` → 分割ビュー |
+| `chrome-split-window` | Chrome で `Cmd+D` → 新しいウィンドウを開いて左右に並べる |
 | `chrome-img-width` | Chrome で `Cmd+Ctrl+I` → `<img>` の width を 800 に |
 | `chrome-arrow-tab-switch` | Chrome で `Cmd+↓` / `Cmd+↑` → 次 / 前のタブ |
 | `chrome-zoom-in` | Chrome で `Cmd+Shift+-` → 拡大 |
 | `chrome-new-tab-in-group` | Chrome で `Cmd+T` / `Cmd+Ctrl+T` → タブグループの中 / 外に新しいタブ |
 | `chrome-vertical-tabs` | Chrome で `Cmd+B` → 縦のタブバーの表示を切り替える |
+| `chrome-new-tab-group` | Chrome で `Cmd+N` → 新しいタブグループ |
 | `apple-keyboards-colon-first` | 記号レイヤーの `C` を、単独で `:`、Shift と一緒で `;` にする |
 | `apple-keyboards-slash-hold-to-shift` | 右 Shift をタップで `/`、ホールドで右 Shift |
 | `apple-keyboards-shift-symbols` | Shift と一緒に押したときの `,` `.` `/` を `!` `?` `\` にする |
@@ -177,7 +178,7 @@ D と一緒に押したキーを押し続けると、連続で消える。
 
 `L` で送る `Ctrl+K` は、macOS の入力欄やシェル（zsh）で「行末まで消す」になるキー。行末まで消すふつうのキーがないので、このキーを送る。`Ctrl+K` をほかの操作に使っているアプリでは、行末まで消えずにそのアプリの操作になる。たとえば nvim の挿入モードでは、特殊な文字を入力する操作になる。
 
-Shift や Cmd、Ctrl を押しながら D を押したとき（`Shift+D`、`chrome-split-view` の `Cmd+D`、nvim でスクロールする `Ctrl+D` など）は、レイヤーにせずそのまま D として通す。
+Shift や Cmd、Ctrl を押しながら D を押したとき（`Shift+D`、`chrome-split-window` の `Cmd+D`、nvim でスクロールする `Ctrl+D` など）は、レイヤーにせずそのまま D として通す。
 
 `d` は D を押したときではなく離したときに出る。D を押し続けても `d` は連続で入力されない。
 
@@ -205,14 +206,11 @@ hold-preferredで、200 ms 以内でも他のキーと組み合わさったと�
 
 注意: Tab を押し続けても Tab は連続で入力されない。
 
-### 3-5. `chrome-split-view`
+### 3-5. `chrome-split-window`
 
-Chrome の分割ビューを `Cmd+D` で開く。Chrome でのみ適用。
+Chrome で `Cmd+D` を押すと、Chrome の新しいウィンドウを開いて、今のウィンドウと左右半分ずつに並べる。Chrome でのみ適用。
 
-| 操作            | 結果                       |
-| ------------- | ------------------------ |
-| `Cmd+D`       | 分割ビューを開き、右側を新しいタブにする     |
-| `Cmd+Shift+D` | 分割ビューを開き、右側は「タブを選択」画面にする |
+Chrome の画面の中の分割ビューは、片方のタブだけを切り替えられないので使わず、ウィンドウを 2 つ並べる。ウィンドウを開いて並べる処理は Hammerspoon（`hammerspoon/chrome-split.lua`）が行うので、Karabiner はそのショートカット `Cmd+Ctrl+Option+Shift+F13` を送る。このショートカットは手で押すためのものではないので、他のショートカットと重ならないキーにしている。Hammerspoon が動いていないと、`Cmd+D` で何も起きない。
 
 注意: Chrome 本来の `Cmd+D`（ブックマークに追加）は使えなくなる。
 
@@ -466,3 +464,9 @@ Cmd などと一緒に押したとき（たとえば `Cmd+Shift+.`）は変え�
 Chrome で `Cmd+B` を押すと、縦のタブバーの表示を切り替える（Chrome の切り替えのキー `Cmd+Shift+L` を送る）。Chrome でのみ適用。
 
 注意: Chrome の中のページで `Cmd+B` を使う操作（Google ドキュメントや Gmail の太字など）は使えなくなる。
+
+### 3-28. `chrome-new-tab-group`
+
+Chrome で `Cmd+N` を押すと、新しいウィンドウの代わりに新しいタブグループを作る（Chrome のタブグループを作るキー `Cmd+Ctrl+P` を送る）。Chrome のウィンドウは増やさず、タブグループで分けて使うため。Chrome でのみ適用。
+
+新しいウィンドウを開きたいときは、メニューの「ファイル」→「新規ウィンドウ」を使う。左右に並べたいときは `chrome-split-window` の `Cmd+D` を使う。
