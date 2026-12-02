@@ -69424,8 +69424,8 @@
                                 },
                                 "to": [
                                     {
-                                        "key_code": "4",
-                                        "modifiers": ["command", "control", "shift"]
+                                        "key_code": "s",
+                                        "modifiers": ["control", "option"]
                                     }
                                 ],
                                 "type": "basic"

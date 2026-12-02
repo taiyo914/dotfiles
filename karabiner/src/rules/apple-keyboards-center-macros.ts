@@ -8,9 +8,9 @@ export default rule('apple-keyboards-center-macros', ifAppleKeyboards).manipulat
   // JIS の Y / U のキー
   map('f15', null, 'any').to(toConsumerKey('display_brightness_decrement')),
   map('f16', null, 'any').to(toConsumerKey('display_brightness_increment')),
-  // JIS の H のキーで Shottr のスクリーンショット（Cmd+Shift+2）、J のキーで macOS の「範囲を選んでクリップボードに撮る」（Cmd+Ctrl+Shift+4）
+  // JIS の H のキーで Shottr の「範囲を選んで撮る」（Cmd+Shift+2）、J のキーで macOS の「範囲を選んでクリップボードに撮る」（Ctrl+Option+S）
   map('f17', null, 'any').to('2', ['command', 'shift']),
-  map('f18', null, 'any').to('4', ['command', 'control', 'shift']),
+  map('f18', null, 'any').to('s', ['control', 'option']),
   // JIS の N / M のキー。2 つを同時に押すとミュートを切り替える。同時押しを先に判定させるため、1 つずつ押したときより上に書く
   mapSimultaneous(['f19', 'f20']).to(toConsumerKey('mute')),
   map('f19', null, 'any').to(toConsumerKey('volume_decrement')),
