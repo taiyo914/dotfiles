@@ -78,6 +78,17 @@ vim.api.nvim_create_autocmd("FocusGained", {
 -- 4. / の検索や : のコマンドラインからノーマルモードかビジュアルモードに戻ったとき
 vim.api.nvim_create_autocmd("ModeChanged", { pattern = "c:[nvV]*", callback = switch_to_eisuu })
 
+-- 別のペインの Claude Code などがファイルを書き換えたとき、nvim の画面から離れていなくても読み直す
+-- LazyVim は nvim の画面に戻ってきたときしか読み直さないので、バッファに入ったときと、少し操作を止めたとき（updatetime の 200ms）にも確かめる
+vim.api.nvim_create_autocmd({ "BufEnter", "CursorHold", "CursorHoldI" }, {
+  callback = function()
+    -- コマンドラインウィンドウ（q:）の中で checktime を実行するとエラーになるので避ける
+    if vim.o.buftype ~= "nofile" and vim.fn.getcmdwintype() == "" then
+      vim.cmd("checktime")
+    end
+  end,
+})
+
 -- 最後に押したキーがマウスホイールかどうかを覚えておく
 local wheel_keys = {}
 for _, name in ipairs({ "ScrollWheelUp", "ScrollWheelDown", "ScrollWheelLeft", "ScrollWheelRight" }) do
