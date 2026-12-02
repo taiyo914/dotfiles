@@ -66,3 +66,6 @@ alias ghostty-config='nvim "$DOTFILES/ghostty/config"'
  
 # コマンドの履歴がグローバル&リアルタイムに共有されるzshのオプション
 setopt SHARE_HISTORY
+
+# nvim のエイリアス
+alias nv='nvim'
