@@ -183,3 +183,25 @@ macOS 26.7 で、この表示が出ないまま、切り替えた直後の入力
 | `Ctrl+↓` | 今使っているアプリのウィンドウだけを並べて表示する |
 
 `Ctrl+番号` は初期設定ではオフになっている。`システム設定 → キーボード → キーボードショートカット… → Mission Control` でオンにする。
+
+## 4. Ctrl+Option のショートカットの一覧
+
+アプリではなく macOS 全体の操作のショートカットは、`Ctrl+Option` にそろえている。macOS の設定（2-1 〜 2-4）と Hammerspoon で割り当てたものをまとめた。
+
+| 機能 | キー | 初期設定 |
+| - | - | - |
+| ウィンドウを左半分に置く | `Ctrl+Option+←` | `fn+Ctrl+←` |
+| ウィンドウを右半分に置く | `Ctrl+Option+→` | `fn+Ctrl+→` |
+| 左と右に並べる | `Ctrl+Option+Shift+←` | `fn+Ctrl+Shift+←` |
+| 右と左に並べる | `Ctrl+Option+Shift+→` | `fn+Ctrl+Shift+→` |
+| ウィンドウを真ん中に置く | `Ctrl+Option+C` | なし |
+| よく使うアプリ以外を片付ける | `Ctrl+Option+W` | なし |
+| 画面を暗くするのを切り替える | `Ctrl+Option+D` | なし |
+| デスクトップを表示 | `Ctrl+Option+H` | `F11` |
+| Mission Control | `Ctrl+Option+M` | `Ctrl+↑` |
+| 選択部分を撮ってクリップボードにコピー | `Ctrl+Option+S` | `Ctrl+Shift+Cmd+4` |
+| 選択部分を撮ってファイルに保存 | `Ctrl+Option+Shift+S` | `Shift+Cmd+4` |
+| スクリーンショットと収録のオプション | `Ctrl+Option+R` | `Shift+Cmd+5` |
+| 画面をロック | `Ctrl+Option+L` | `Cmd+Ctrl+Q` |
+
+例外: `Cmd+Space`（Raycast を開く）と `Cmd+Tab`（アプリを切り替える）は、macOS 全体の操作に近いが `Ctrl+Option` にはしない。いちばんよく使うキーで、手がもう覚えているため。
