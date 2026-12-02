@@ -22,6 +22,9 @@ delete_dict_entry() {
 
 # アプリのショートカット: Chrome の「他のタブをすべて閉じる」
 delete_dict_entry com.google.Chrome NSUserKeyEquivalents "他のタブをすべて閉じる"
+delete_dict_entry NSGlobalDomain NSUserKeyEquivalents "ロック画面"
+# 前に間違えて登録していた名前。アップルメニューには無い名前なので、何も起きない設定として残っている
+delete_dict_entry NSGlobalDomain NSUserKeyEquivalents "画面をロック"
 
 # ウィンドウの分割: 画面の左半分・右半分に置くキー
 delete_dict_entry com.apple.symbolichotkeys AppleSymbolicHotKeys 240

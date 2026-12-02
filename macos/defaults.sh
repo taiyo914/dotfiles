@@ -22,6 +22,8 @@ disabled_hotkey() {
 
 # アプリのショートカット: Chrome の「他のタブをすべて閉じる」を Cmd+Shift+W にする。もともとこのキーだった「ウインドウを閉じる」からは、macOS がキーを外す
 defaults write com.google.Chrome NSUserKeyEquivalents -dict-add "他のタブをすべて閉じる" '@$w'
+# アプリのショートカット: すべてのアプリのアップルメニューの「ロック画面」を Ctrl+Option+L にする
+defaults write NSGlobalDomain NSUserKeyEquivalents -dict-add "ロック画面" '~^l'
 
 # ウィンドウの分割: 画面の左半分・右半分に置くキーを Ctrl+Option+← / → にする
 defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 240 "$(hotkey 65535 123 9175040)"
