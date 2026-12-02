@@ -6025,6 +6025,248 @@
                                         "type": "expression_if"
                                     },
                                     {
+                                        "bundle_identifiers": [
+                                            "^com\\.google\\.Chrome$"
+                                        ],
+                                        "type": "frontmost_application_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "h",
+                                    "modifiers": { "mandatory": ["command"] }
+                                },
+                                "parameters": { "basic.to_delayed_action_delay_milliseconds": 1000 },
+                                "to": [
+                                    {
+                                        "set_variable": {
+                                            "name": "space_pending_key",
+                                            "value": 9
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "space_used",
+                                            "value": 1
+                                        }
+                                    }
+                                ],
+                                "to_after_key_up": [
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "space_pending_key",
+                                                "type": "variable_if",
+                                                "value": 9
+                                            },
+                                            {
+                                                "name": "space_layer",
+                                                "type": "variable_if",
+                                                "value": 1
+                                            }
+                                        ],
+                                        "key_code": "0",
+                                        "modifiers": ["left_command"]
+                                    },
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "space_pending_key",
+                                                "type": "variable_if",
+                                                "value": 9
+                                            },
+                                            {
+                                                "name": "space_layer",
+                                                "type": "variable_if",
+                                                "value": 0
+                                            }
+                                        ],
+                                        "key_code": "spacebar",
+                                        "modifiers": ["left_command"]
+                                    },
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "space_pending_key",
+                                                "type": "variable_if",
+                                                "value": 9
+                                            },
+                                            {
+                                                "name": "space_layer",
+                                                "type": "variable_if",
+                                                "value": 0
+                                            },
+                                            {
+                                                "name": "ime_composing",
+                                                "type": "variable_if",
+                                                "value": 0
+                                            }
+                                        ],
+                                        "key_code": "japanese_eisuu",
+                                        "modifiers": ["left_command"]
+                                    },
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "space_pending_key",
+                                                "type": "variable_if",
+                                                "value": 9
+                                            },
+                                            {
+                                                "name": "space_layer",
+                                                "type": "variable_if",
+                                                "value": 0
+                                            },
+                                            {
+                                                "name": "ime_composing",
+                                                "type": "variable_if",
+                                                "value": 0
+                                            }
+                                        ],
+                                        "set_variable": {
+                                            "name": "ime_composing",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "space_pending_key",
+                                                "type": "variable_if",
+                                                "value": 9
+                                            },
+                                            {
+                                                "name": "space_layer",
+                                                "type": "variable_if",
+                                                "value": 0
+                                            }
+                                        ],
+                                        "key_code": "h",
+                                        "modifiers": ["command", "shift"]
+                                    },
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "space_pending_key",
+                                                "type": "variable_if",
+                                                "value": 9
+                                            },
+                                            {
+                                                "name": "space_layer",
+                                                "type": "variable_if",
+                                                "value": 0
+                                            }
+                                        ],
+                                        "set_variable": {
+                                            "name": "space_layer",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "space_pending_key",
+                                            "value": 0
+                                        }
+                                    }
+                                ],
+                                "to_delayed_action": {
+                                    "to_if_canceled": [
+                                        {
+                                            "conditions": [
+                                                {
+                                                    "name": "space_pending_key",
+                                                    "type": "variable_if",
+                                                    "value": 9
+                                                }
+                                            ],
+                                            "key_code": "spacebar",
+                                            "modifiers": ["left_command"]
+                                        },
+                                        {
+                                            "conditions": [
+                                                {
+                                                    "name": "space_pending_key",
+                                                    "type": "variable_if",
+                                                    "value": 9
+                                                },
+                                                {
+                                                    "name": "ime_composing",
+                                                    "type": "variable_if",
+                                                    "value": 0
+                                                }
+                                            ],
+                                            "key_code": "japanese_eisuu",
+                                            "modifiers": ["left_command"]
+                                        },
+                                        {
+                                            "conditions": [
+                                                {
+                                                    "name": "space_pending_key",
+                                                    "type": "variable_if",
+                                                    "value": 9
+                                                },
+                                                {
+                                                    "name": "ime_composing",
+                                                    "type": "variable_if",
+                                                    "value": 0
+                                                }
+                                            ],
+                                            "set_variable": {
+                                                "name": "ime_composing",
+                                                "value": 0
+                                            }
+                                        },
+                                        {
+                                            "conditions": [
+                                                {
+                                                    "name": "space_pending_key",
+                                                    "type": "variable_if",
+                                                    "value": 9
+                                                }
+                                            ],
+                                            "key_code": "h",
+                                            "modifiers": ["command", "shift"]
+                                        },
+                                        {
+                                            "conditions": [
+                                                {
+                                                    "name": "space_pending_key",
+                                                    "type": "variable_if",
+                                                    "value": 9
+                                                }
+                                            ],
+                                            "set_variable": {
+                                                "name": "space_layer",
+                                                "value": 0
+                                            }
+                                        },
+                                        {
+                                            "set_variable": {
+                                                "name": "space_pending_key",
+                                                "value": 0
+                                            }
+                                        }
+                                    ],
+                                    "to_if_invoked": []
+                                },
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "name": "space_pending_key",
+                                        "type": "variable_if",
+                                        "value": 0
+                                    },
+                                    {
+                                        "name": "space_layer",
+                                        "type": "variable_if",
+                                        "value": 1
+                                    },
+                                    {
+                                        "expression": "system.now.milliseconds - space_down_ms < 125",
+                                        "type": "expression_if"
+                                    },
+                                    {
                                         "input_sources": [{ "language": "^ja$" }],
                                         "type": "input_source_if"
                                     }
@@ -15354,6 +15596,200 @@
                                     }
                                 ],
                                 "from": {
+                                    "key_code": "h",
+                                    "modifiers": { "mandatory": ["command"] }
+                                },
+                                "to": [
+                                    {
+                                        "key_code": "spacebar",
+                                        "modifiers": ["left_command"]
+                                    },
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "ime_composing",
+                                                "type": "variable_if",
+                                                "value": 0
+                                            }
+                                        ],
+                                        "key_code": "japanese_eisuu",
+                                        "modifiers": ["left_command"]
+                                    },
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "ime_composing",
+                                                "type": "variable_if",
+                                                "value": 0
+                                            }
+                                        ],
+                                        "set_variable": {
+                                            "name": "ime_composing",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "space_layer",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "space_used",
+                                            "value": 1
+                                        }
+                                    },
+                                    {
+                                        "key_code": "h",
+                                        "modifiers": ["command", "shift"]
+                                    }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "name": "space_layer",
+                                        "type": "variable_if",
+                                        "value": 1
+                                    },
+                                    {
+                                        "expression": "system.now.milliseconds - space_down_ms < 125",
+                                        "type": "expression_if"
+                                    },
+                                    {
+                                        "input_sources": [{ "language": "^ja$" }],
+                                        "type": "input_source_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "h",
+                                    "modifiers": { "optional": ["shift", "caps_lock"] }
+                                },
+                                "to": [
+                                    { "key_code": "spacebar" },
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "ime_composing",
+                                                "type": "variable_if",
+                                                "value": 0
+                                            }
+                                        ],
+                                        "key_code": "japanese_eisuu"
+                                    },
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "ime_composing",
+                                                "type": "variable_if",
+                                                "value": 0
+                                            }
+                                        ],
+                                        "set_variable": {
+                                            "name": "ime_composing",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "space_layer",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "space_used",
+                                            "value": 1
+                                        }
+                                    },
+                                    { "key_code": "h" },
+                                    {
+                                        "set_variable": {
+                                            "name": "ime_composing",
+                                            "value": 1
+                                        }
+                                    }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "name": "space_layer",
+                                        "type": "variable_if",
+                                        "value": 1
+                                    },
+                                    {
+                                        "expression": "system.now.milliseconds - space_down_ms < 125",
+                                        "type": "expression_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "h",
+                                    "modifiers": { "optional": ["any"] }
+                                },
+                                "to": [
+                                    { "key_code": "spacebar" },
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "ime_composing",
+                                                "type": "variable_if",
+                                                "value": 0
+                                            }
+                                        ],
+                                        "key_code": "japanese_eisuu"
+                                    },
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "ime_composing",
+                                                "type": "variable_if",
+                                                "value": 0
+                                            }
+                                        ],
+                                        "set_variable": {
+                                            "name": "ime_composing",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "space_layer",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "space_used",
+                                            "value": 1
+                                        }
+                                    },
+                                    { "key_code": "h" }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "name": "space_layer",
+                                        "type": "variable_if",
+                                        "value": 1
+                                    },
+                                    {
+                                        "expression": "system.now.milliseconds - space_down_ms < 125",
+                                        "type": "expression_if"
+                                    },
+                                    {
+                                        "bundle_identifiers": [
+                                            "^com\\.google\\.Chrome$"
+                                        ],
+                                        "type": "frontmost_application_if"
+                                    }
+                                ],
+                                "from": {
                                     "key_code": "b",
                                     "modifiers": { "mandatory": ["command"] }
                                 },
@@ -16784,130 +17220,6 @@
                                         }
                                     },
                                     { "key_code": "g" }
-                                ],
-                                "type": "basic"
-                            },
-                            {
-                                "conditions": [
-                                    {
-                                        "name": "space_layer",
-                                        "type": "variable_if",
-                                        "value": 1
-                                    },
-                                    {
-                                        "expression": "system.now.milliseconds - space_down_ms < 125",
-                                        "type": "expression_if"
-                                    },
-                                    {
-                                        "input_sources": [{ "language": "^ja$" }],
-                                        "type": "input_source_if"
-                                    }
-                                ],
-                                "from": {
-                                    "key_code": "h",
-                                    "modifiers": { "optional": ["shift", "caps_lock"] }
-                                },
-                                "to": [
-                                    { "key_code": "spacebar" },
-                                    {
-                                        "conditions": [
-                                            {
-                                                "name": "ime_composing",
-                                                "type": "variable_if",
-                                                "value": 0
-                                            }
-                                        ],
-                                        "key_code": "japanese_eisuu"
-                                    },
-                                    {
-                                        "conditions": [
-                                            {
-                                                "name": "ime_composing",
-                                                "type": "variable_if",
-                                                "value": 0
-                                            }
-                                        ],
-                                        "set_variable": {
-                                            "name": "ime_composing",
-                                            "value": 0
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "space_layer",
-                                            "value": 0
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "space_used",
-                                            "value": 1
-                                        }
-                                    },
-                                    { "key_code": "h" },
-                                    {
-                                        "set_variable": {
-                                            "name": "ime_composing",
-                                            "value": 1
-                                        }
-                                    }
-                                ],
-                                "type": "basic"
-                            },
-                            {
-                                "conditions": [
-                                    {
-                                        "name": "space_layer",
-                                        "type": "variable_if",
-                                        "value": 1
-                                    },
-                                    {
-                                        "expression": "system.now.milliseconds - space_down_ms < 125",
-                                        "type": "expression_if"
-                                    }
-                                ],
-                                "from": {
-                                    "key_code": "h",
-                                    "modifiers": { "optional": ["any"] }
-                                },
-                                "to": [
-                                    { "key_code": "spacebar" },
-                                    {
-                                        "conditions": [
-                                            {
-                                                "name": "ime_composing",
-                                                "type": "variable_if",
-                                                "value": 0
-                                            }
-                                        ],
-                                        "key_code": "japanese_eisuu"
-                                    },
-                                    {
-                                        "conditions": [
-                                            {
-                                                "name": "ime_composing",
-                                                "type": "variable_if",
-                                                "value": 0
-                                            }
-                                        ],
-                                        "set_variable": {
-                                            "name": "ime_composing",
-                                            "value": 0
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "space_layer",
-                                            "value": 0
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "space_used",
-                                            "value": 1
-                                        }
-                                    },
-                                    { "key_code": "h" }
                                 ],
                                 "type": "basic"
                             },
@@ -32352,6 +32664,211 @@
                                         "type": "device_if"
                                     },
                                     {
+                                        "bundle_identifiers": [
+                                            "^com\\.google\\.Chrome$"
+                                        ],
+                                        "type": "frontmost_application_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "h",
+                                    "modifiers": { "mandatory": ["command"] }
+                                },
+                                "parameters": { "basic.to_delayed_action_delay_milliseconds": 1000 },
+                                "to": [
+                                    {
+                                        "set_variable": {
+                                            "name": "kana_pending_key",
+                                            "value": 15
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "kana_used",
+                                            "value": 1
+                                        }
+                                    }
+                                ],
+                                "to_after_key_up": [
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "kana_pending_key",
+                                                "type": "variable_if",
+                                                "value": 15
+                                            },
+                                            {
+                                                "name": "kana_layer",
+                                                "type": "variable_if",
+                                                "value": 1
+                                            }
+                                        ],
+                                        "key_code": "3",
+                                        "modifiers": ["left_shift", "left_command"]
+                                    },
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "kana_pending_key",
+                                                "type": "variable_if",
+                                                "value": 15
+                                            },
+                                            {
+                                                "name": "kana_layer",
+                                                "type": "variable_if",
+                                                "value": 0
+                                            }
+                                        ],
+                                        "key_code": "japanese_kana",
+                                        "modifiers": ["left_command"]
+                                    },
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "kana_pending_key",
+                                                "type": "variable_if",
+                                                "value": 15
+                                            },
+                                            {
+                                                "name": "kana_layer",
+                                                "type": "variable_if",
+                                                "value": 0
+                                            }
+                                        ],
+                                        "set_variable": {
+                                            "name": "ime_composing",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "kana_pending_key",
+                                                "type": "variable_if",
+                                                "value": 15
+                                            },
+                                            {
+                                                "name": "kana_layer",
+                                                "type": "variable_if",
+                                                "value": 0
+                                            }
+                                        ],
+                                        "key_code": "h",
+                                        "modifiers": ["command", "shift"]
+                                    },
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "kana_pending_key",
+                                                "type": "variable_if",
+                                                "value": 15
+                                            },
+                                            {
+                                                "name": "kana_layer",
+                                                "type": "variable_if",
+                                                "value": 0
+                                            }
+                                        ],
+                                        "set_variable": {
+                                            "name": "kana_layer",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "kana_pending_key",
+                                            "value": 0
+                                        }
+                                    }
+                                ],
+                                "to_delayed_action": {
+                                    "to_if_canceled": [
+                                        {
+                                            "conditions": [
+                                                {
+                                                    "name": "kana_pending_key",
+                                                    "type": "variable_if",
+                                                    "value": 15
+                                                }
+                                            ],
+                                            "key_code": "japanese_kana",
+                                            "modifiers": ["left_command"]
+                                        },
+                                        {
+                                            "conditions": [
+                                                {
+                                                    "name": "kana_pending_key",
+                                                    "type": "variable_if",
+                                                    "value": 15
+                                                }
+                                            ],
+                                            "set_variable": {
+                                                "name": "ime_composing",
+                                                "value": 0
+                                            }
+                                        },
+                                        {
+                                            "conditions": [
+                                                {
+                                                    "name": "kana_pending_key",
+                                                    "type": "variable_if",
+                                                    "value": 15
+                                                }
+                                            ],
+                                            "key_code": "h",
+                                            "modifiers": ["command", "shift"]
+                                        },
+                                        {
+                                            "conditions": [
+                                                {
+                                                    "name": "kana_pending_key",
+                                                    "type": "variable_if",
+                                                    "value": 15
+                                                }
+                                            ],
+                                            "set_variable": {
+                                                "name": "kana_layer",
+                                                "value": 0
+                                            }
+                                        },
+                                        {
+                                            "set_variable": {
+                                                "name": "kana_pending_key",
+                                                "value": 0
+                                            }
+                                        }
+                                    ],
+                                    "to_if_invoked": []
+                                },
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "name": "kana_pending_key",
+                                        "type": "variable_if",
+                                        "value": 0
+                                    },
+                                    {
+                                        "name": "kana_layer",
+                                        "type": "variable_if",
+                                        "value": 1
+                                    },
+                                    {
+                                        "expression": "system.now.milliseconds - kana_down_ms < 125",
+                                        "type": "expression_if"
+                                    },
+                                    {
+                                        "identifiers": [
+                                            { "is_built_in_keyboard": true },
+                                            {
+                                                "product_id": 666,
+                                                "vendor_id": 1452
+                                            }
+                                        ],
+                                        "type": "device_if"
+                                    },
+                                    {
                                         "input_sources": [{ "language": "^ja$" }],
                                         "type": "input_source_if"
                                     }
@@ -41185,6 +41702,178 @@
                                     }
                                 ],
                                 "from": {
+                                    "key_code": "h",
+                                    "modifiers": { "mandatory": ["command"] }
+                                },
+                                "to": [
+                                    {
+                                        "key_code": "japanese_kana",
+                                        "modifiers": ["left_command"]
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "ime_composing",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "kana_layer",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "kana_used",
+                                            "value": 1
+                                        }
+                                    },
+                                    {
+                                        "key_code": "h",
+                                        "modifiers": ["command", "shift"]
+                                    }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "name": "kana_layer",
+                                        "type": "variable_if",
+                                        "value": 1
+                                    },
+                                    {
+                                        "expression": "system.now.milliseconds - kana_down_ms < 125",
+                                        "type": "expression_if"
+                                    },
+                                    {
+                                        "identifiers": [
+                                            { "is_built_in_keyboard": true },
+                                            {
+                                                "product_id": 666,
+                                                "vendor_id": 1452
+                                            }
+                                        ],
+                                        "type": "device_if"
+                                    },
+                                    {
+                                        "input_sources": [{ "language": "^ja$" }],
+                                        "type": "input_source_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "h",
+                                    "modifiers": { "optional": ["shift", "caps_lock"] }
+                                },
+                                "to": [
+                                    { "key_code": "japanese_kana" },
+                                    {
+                                        "set_variable": {
+                                            "name": "ime_composing",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "kana_layer",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "kana_used",
+                                            "value": 1
+                                        }
+                                    },
+                                    { "key_code": "h" },
+                                    {
+                                        "set_variable": {
+                                            "name": "ime_composing",
+                                            "value": 1
+                                        }
+                                    }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "name": "kana_layer",
+                                        "type": "variable_if",
+                                        "value": 1
+                                    },
+                                    {
+                                        "expression": "system.now.milliseconds - kana_down_ms < 125",
+                                        "type": "expression_if"
+                                    },
+                                    {
+                                        "identifiers": [
+                                            { "is_built_in_keyboard": true },
+                                            {
+                                                "product_id": 666,
+                                                "vendor_id": 1452
+                                            }
+                                        ],
+                                        "type": "device_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "h",
+                                    "modifiers": { "optional": ["any"] }
+                                },
+                                "to": [
+                                    { "key_code": "japanese_kana" },
+                                    {
+                                        "set_variable": {
+                                            "name": "ime_composing",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "kana_layer",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "kana_used",
+                                            "value": 1
+                                        }
+                                    },
+                                    { "key_code": "h" }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "name": "kana_layer",
+                                        "type": "variable_if",
+                                        "value": 1
+                                    },
+                                    {
+                                        "expression": "system.now.milliseconds - kana_down_ms < 125",
+                                        "type": "expression_if"
+                                    },
+                                    {
+                                        "identifiers": [
+                                            { "is_built_in_keyboard": true },
+                                            {
+                                                "product_id": 666,
+                                                "vendor_id": 1452
+                                            }
+                                        ],
+                                        "type": "device_if"
+                                    },
+                                    {
+                                        "bundle_identifiers": [
+                                            "^com\\.google\\.Chrome$"
+                                        ],
+                                        "type": "frontmost_application_if"
+                                    }
+                                ],
+                                "from": {
                                     "key_code": "b",
                                     "modifiers": { "mandatory": ["command"] }
                                 },
@@ -42386,116 +43075,6 @@
                                         }
                                     },
                                     { "key_code": "g" }
-                                ],
-                                "type": "basic"
-                            },
-                            {
-                                "conditions": [
-                                    {
-                                        "name": "kana_layer",
-                                        "type": "variable_if",
-                                        "value": 1
-                                    },
-                                    {
-                                        "expression": "system.now.milliseconds - kana_down_ms < 125",
-                                        "type": "expression_if"
-                                    },
-                                    {
-                                        "identifiers": [
-                                            { "is_built_in_keyboard": true },
-                                            {
-                                                "product_id": 666,
-                                                "vendor_id": 1452
-                                            }
-                                        ],
-                                        "type": "device_if"
-                                    },
-                                    {
-                                        "input_sources": [{ "language": "^ja$" }],
-                                        "type": "input_source_if"
-                                    }
-                                ],
-                                "from": {
-                                    "key_code": "h",
-                                    "modifiers": { "optional": ["shift", "caps_lock"] }
-                                },
-                                "to": [
-                                    { "key_code": "japanese_kana" },
-                                    {
-                                        "set_variable": {
-                                            "name": "ime_composing",
-                                            "value": 0
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "kana_layer",
-                                            "value": 0
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "kana_used",
-                                            "value": 1
-                                        }
-                                    },
-                                    { "key_code": "h" },
-                                    {
-                                        "set_variable": {
-                                            "name": "ime_composing",
-                                            "value": 1
-                                        }
-                                    }
-                                ],
-                                "type": "basic"
-                            },
-                            {
-                                "conditions": [
-                                    {
-                                        "name": "kana_layer",
-                                        "type": "variable_if",
-                                        "value": 1
-                                    },
-                                    {
-                                        "expression": "system.now.milliseconds - kana_down_ms < 125",
-                                        "type": "expression_if"
-                                    },
-                                    {
-                                        "identifiers": [
-                                            { "is_built_in_keyboard": true },
-                                            {
-                                                "product_id": 666,
-                                                "vendor_id": 1452
-                                            }
-                                        ],
-                                        "type": "device_if"
-                                    }
-                                ],
-                                "from": {
-                                    "key_code": "h",
-                                    "modifiers": { "optional": ["any"] }
-                                },
-                                "to": [
-                                    { "key_code": "japanese_kana" },
-                                    {
-                                        "set_variable": {
-                                            "name": "ime_composing",
-                                            "value": 0
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "kana_layer",
-                                            "value": 0
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "kana_used",
-                                            "value": 1
-                                        }
-                                    },
-                                    { "key_code": "h" }
                                 ],
                                 "type": "basic"
                             },
@@ -52975,7 +53554,7 @@
                                             }
                                         ],
                                         "key_code": "h",
-                                        "modifiers": ["left_command"]
+                                        "modifiers": ["command", "shift"]
                                     },
                                     {
                                         "conditions": [
@@ -53024,7 +53603,7 @@
                                                 }
                                             ],
                                             "key_code": "h",
-                                            "modifiers": ["left_command"]
+                                            "modifiers": ["command", "shift"]
                                         },
                                         {
                                             "conditions": [
@@ -69257,6 +69836,32 @@
                                     {
                                         "key_code": "p",
                                         "modifiers": ["command", "control"]
+                                    }
+                                ],
+                                "type": "basic"
+                            }
+                        ]
+                    },
+                    {
+                        "description": "chrome-home",
+                        "manipulators": [
+                            {
+                                "conditions": [
+                                    {
+                                        "bundle_identifiers": [
+                                            "^com\\.google\\.Chrome$"
+                                        ],
+                                        "type": "frontmost_application_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "h",
+                                    "modifiers": { "mandatory": ["command"] }
+                                },
+                                "to": [
+                                    {
+                                        "key_code": "h",
+                                        "modifiers": ["command", "shift"]
                                     }
                                 ],
                                 "type": "basic"

@@ -85,6 +85,7 @@ Karabiner-Elements は、あるルールが出したキーをほかのルール�
 | `chrome-new-tab-in-group` | Chrome で `Cmd+T` / `Cmd+Ctrl+T` → タブグループの中 / 外に新しいタブ |
 | `chrome-vertical-tabs` | Chrome で `Cmd+B` → 縦のタブバーの表示を切り替える |
 | `chrome-new-tab-group` | Chrome で `Cmd+N` → 新しいタブグループ |
+| `chrome-home` | Chrome で `Cmd+H` → ホームページ |
 | `apple-keyboards-colon-first` | 記号レイヤーの `C` を、単独で `:`、Shift と一緒で `;` にする |
 | `apple-keyboards-slash-hold-to-shift` | 右 Shift をタップで `/`、ホールドで右 Shift |
 | `apple-keyboards-shift-symbols` | Shift と一緒に押したときの `,` `.` `/` を `!` `?` `\` にする |
@@ -470,3 +471,9 @@ Chrome で `Cmd+B` を押すと、縦のタブバーの表示を切り替える�
 Chrome で `Cmd+N` を押すと、新しいウィンドウの代わりに新しいタブグループを作る（Chrome のタブグループを作るキー `Cmd+Ctrl+P` を送る）。Chrome のウィンドウは増やさず、タブグループで分けて使うため。Chrome でのみ適用。
 
 新しいウィンドウを開きたいときは、メニューの「ファイル」→「新規ウィンドウ」を使う。左右に並べたいときは `chrome-split-window` の `Cmd+D` を使う。
+
+### 3-29. `chrome-home`
+
+Chrome で `Cmd+H` を押すと、今のタブでホームページを開く（Chrome のホームページを開くキー `Cmd+Shift+H` を送る）。Chrome でのみ適用。
+
+注意: Chrome を `Cmd+H` で隠す（macOS の「Google Chrome を隠す」）ことはできなくなる。
