@@ -26,10 +26,23 @@ delete_dict_entry com.google.Chrome NSUserKeyEquivalents "他のタブをすべ�
 # ウィンドウの分割: 画面の左半分・右半分に置くキー
 delete_dict_entry com.apple.symbolichotkeys AppleSymbolicHotKeys 240
 delete_dict_entry com.apple.symbolichotkeys AppleSymbolicHotKeys 241
+delete_dict_entry com.apple.symbolichotkeys AppleSymbolicHotKeys 248
+delete_dict_entry com.apple.symbolichotkeys AppleSymbolicHotKeys 249
 
 # デスクトップを表示
 delete_dict_entry com.apple.symbolichotkeys AppleSymbolicHotKeys 36
 delete_dict_entry com.apple.symbolichotkeys AppleSymbolicHotKeys 37
+
+# Mission Control
+delete_dict_entry com.apple.symbolichotkeys AppleSymbolicHotKeys 32
+delete_dict_entry com.apple.symbolichotkeys AppleSymbolicHotKeys 34
+
+# スクリーンショット
+delete_dict_entry com.apple.symbolichotkeys AppleSymbolicHotKeys 28
+delete_dict_entry com.apple.symbolichotkeys AppleSymbolicHotKeys 29
+delete_dict_entry com.apple.symbolichotkeys AppleSymbolicHotKeys 30
+delete_dict_entry com.apple.symbolichotkeys AppleSymbolicHotKeys 31
+delete_dict_entry com.apple.symbolichotkeys AppleSymbolicHotKeys 184
 
 # 文字入力の自動修正
 delete_key NSGlobalDomain NSAutomaticSpellingCorrectionEnabled
