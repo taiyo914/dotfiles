@@ -85,6 +85,7 @@ Karabiner-Elements は、あるルールが出したキーをほかのルール�
 | `chrome-new-tab-in-group` | Chrome で `Cmd+T` / `Cmd+Ctrl+T` → タブグループの中 / 外に新しいタブ |
 | `apple-keyboards-colon-first` | 記号レイヤーの `C` を、単独で `:`、Shift と一緒で `;` にする |
 | `apple-keyboards-slash-hold-to-shift` | 右 Shift をタップで `/`、ホールドで右 Shift |
+| `apple-keyboards-shift-symbols` | Shift と一緒に押したときの `,` `.` `/` を `!` `?` `\` にする |
 | `apple-keyboards-right-command-tap-to-eisuu` | 右 Command タップ → 英数 |
 | `apple-keyboards-center-macros` | アルファベットの真ん中のキー → スクリーンショットなどのマクロ |
 | `slack-disable-esc` | Slack で Esc を無効にする |
@@ -234,7 +235,7 @@ Chrome の分割ビューを `Cmd+D` で開く。Chrome でのみ適用。
 
 アルファベットの真ん中の 6 つのキー（JIS の `Y` `U` `H` `J` `N` `M`）は、F15〜F20 にして、`apple-keyboards-center-macros` で明るさ・スクリーンショット・音量のキーにする。
 
-表の記号のキーは、Shift と一緒に押すと US 配列で Shift と一緒に押したときの文字になる（たとえば `-` のキーは `_`）。
+表の記号のキーは、Shift と一緒に押すと US 配列で Shift と一緒に押したときの文字になる（たとえば `-` のキーは `_`）。ただし `,` `.` `/` は `apple-keyboards-shift-symbols` で `!` `?` `\` にする。
 
 Cmd と一緒に押しても入れ替えるので、たとえば Ghostty では `Cmd+]`（印字）で文字を縮小できる（`Cmd+-` が送られる）。
 
@@ -384,7 +385,7 @@ Space レイヤーの `Cmd+Space+D` / `Cmd+Space+E` でも同じようにチャ�
 
 右 Shift をタップすると `/` を入力する。200 ms 以上長押しするか、ほかのキーと一緒に押すと右 Shift になる。配列の付け替えで、右 Shift の位置に `/` を置いたため。内蔵キーボードと Magic Keyboard のみ適用。
 
-左 Shift を押しながらタップすると `?` になる。
+左 Shift を押しながらタップすると `\` になる（`apple-keyboards-shift-symbols`）。
 
 ### 3-21. `apple-keyboards-eisuu-hold-to-command`
 
@@ -436,3 +437,21 @@ hold-preferredで、200 ms 以内でも他のキーと組み合わさったと�
 注意: 下の段のキーを 1 つだけ押したときは、同時押しかどうかを判定するために、音量が変わるのが少し（最大 50 ms）遅れる。
 
 配列の付け替え（「3-7. 内蔵キーボードと Magic Keyboard の配列」）で、これらのキーをいったん F15〜F20 にしてから、このルールで送るキーに変える。右手のアルファベットを 2 つ右にずらしているので、たとえば JIS の `H` のキーをルールで直接受けると、`H` が出るキー（JIS の `K`）と区別できないため。
+
+### 3-26. `apple-keyboards-shift-symbols`
+
+Shift と一緒に押したときの `,` `.` `/` の記号を変える。内蔵キーボードと Magic Keyboard のみ適用。
+
+| 操作 | 結果 | US 配列での本来の記号 |
+| - | - | - |
+| `Shift+,` | `!` | `<` |
+| `Shift+.` | `?` | `>` |
+| 左 Shift を押しながら右 Shift をタップ（`Shift+/`） | `\` | `?` |
+
+`!` と `?` は、`、` `。` と同じく文の終わりに付ける記号の仲間なので、`,` `.` の Shift 側に置く。`\` は `/` を左右反対にした記号なので、`/` の Shift 側に置く。日本語入力中は `！` `？` になる。
+
+`<` `>` `?` は、記号レイヤー（`apple-keyboards-kana-symbol-layer`）の `L` / L の右のキー / `Y` で入力する。記号レイヤーが出したキーを変えないように、このルールは `src/stages.ts` の 1 段目に置いている。
+
+Cmd などと一緒に押したとき（たとえば `Cmd+Shift+.`）は変えないので、ショートカットはそのまま使える。
+
+注意: Space や かなキーを押している間に押したときは変わらない。Space レイヤーや記号レイヤーが先にキーを受け取るため。

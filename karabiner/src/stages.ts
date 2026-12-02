@@ -7,6 +7,7 @@ import appleKeyboardsEisuuHoldToCommand from './rules/apple-keyboards-eisuu-hold
 import appleKeyboardsDLayer from './rules/apple-keyboards-d-layer.ts'
 import appleKeyboardsKanaSymbolLayer from './rules/apple-keyboards-kana-symbol-layer.ts'
 import appleKeyboardsRightCommandTapToEisuu from './rules/apple-keyboards-right-command-tap-to-eisuu.ts'
+import appleKeyboardsShiftSymbols from './rules/apple-keyboards-shift-symbols.ts'
 import appleKeyboardsSlashHoldToShift from './rules/apple-keyboards-slash-hold-to-shift.ts'
 import appleKeyboardsTabHoldToOption from './rules/apple-keyboards-tab-hold-to-option.ts'
 import chromeArrowTabSwitch from './rules/chrome-arrow-tab-switch.ts'
@@ -39,6 +40,8 @@ export const stages: Stage[] = [
     appleKeyboardsCtrlTapToEsc,
     appleKeyboardsTabHoldToOption,
     appleKeyboardsEisuuHoldToCommand,
+    // 2 段目に置くと記号レイヤーが出す < > ? まで変えてしまうので、1 段目に置く。右 Shift を先に受けるため slash-hold-to-shift より上に置く
+    appleKeyboardsShiftSymbols,
     appleKeyboardsSlashHoldToShift,
     appleKeyboardsRightCommandTapToEisuu,
     appleKeyboardsCenterMacros,
