@@ -26,5 +26,8 @@ export const ifMagicKeyboard = ifDevice(magicKeyboardIdentifier)
 export const ifChrome = ifApp(/^com\.google\.Chrome$/)
 export const ifSlack = ifApp(/^com\.tinyspeck\.slackmacgap$/)
 
+// ロック画面（前面が loginwindow）のときは動かさない
+export const unlessLockScreen = ifApp(/^com\.apple\.loginwindow$/).unless()
+
 // 前面のアプリが Obsidian のときだけ動かす
 export const ifObsidian = ifApp(/^md\.obsidian$/)

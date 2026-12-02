@@ -12,6 +12,12 @@
                                     {
                                         "identifiers": [{ "is_built_in_keyboard": true }],
                                         "type": "device_if"
+                                    },
+                                    {
+                                        "bundle_identifiers": [
+                                            "^com\\.apple\\.loginwindow$"
+                                        ],
+                                        "type": "frontmost_application_unless"
                                     }
                                 ],
                                 "from": {
@@ -26,6 +32,12 @@
                                     {
                                         "identifiers": [{ "is_built_in_keyboard": true }],
                                         "type": "device_if"
+                                    },
+                                    {
+                                        "bundle_identifiers": [
+                                            "^com\\.apple\\.loginwindow$"
+                                        ],
+                                        "type": "frontmost_application_unless"
                                     }
                                 ],
                                 "from": {
@@ -51,6 +63,12 @@
                                             }
                                         ],
                                         "type": "device_if"
+                                    },
+                                    {
+                                        "bundle_identifiers": [
+                                            "^com\\.apple\\.loginwindow$"
+                                        ],
+                                        "type": "frontmost_application_unless"
                                     }
                                 ],
                                 "from": {
@@ -70,6 +88,12 @@
                                             }
                                         ],
                                         "type": "device_if"
+                                    },
+                                    {
+                                        "bundle_identifiers": [
+                                            "^com\\.apple\\.loginwindow$"
+                                        ],
+                                        "type": "frontmost_application_unless"
                                     }
                                 ],
                                 "from": {
@@ -24032,38 +24056,6 @@
                                     },
                                     {
                                         "bundle_identifiers": [
-                                            "^md\\.obsidian$"
-                                        ],
-                                        "type": "frontmost_application_if"
-                                    }
-                                ],
-                                "from": {
-                                    "key_code": "open_bracket",
-                                    "modifiers": { "mandatory": ["command"] }
-                                },
-                                "to": [
-                                    {
-                                        "set_variable": {
-                                            "name": "space_used",
-                                            "value": 1
-                                        }
-                                    },
-                                    {
-                                        "key_code": "tab",
-                                        "modifiers": ["control", "shift"]
-                                    }
-                                ],
-                                "type": "basic"
-                            },
-                            {
-                                "conditions": [
-                                    {
-                                        "name": "space_layer",
-                                        "type": "variable_if",
-                                        "value": 1
-                                    },
-                                    {
-                                        "bundle_identifiers": [
                                             "^com\\.google\\.Chrome$"
                                         ],
                                         "type": "frontmost_application_if"
@@ -24140,6 +24132,38 @@
                                         }
                                     },
                                     { "key_code": "b" }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "name": "space_layer",
+                                        "type": "variable_if",
+                                        "value": 1
+                                    },
+                                    {
+                                        "bundle_identifiers": [
+                                            "^md\\.obsidian$"
+                                        ],
+                                        "type": "frontmost_application_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "open_bracket",
+                                    "modifiers": { "mandatory": ["command"] }
+                                },
+                                "to": [
+                                    {
+                                        "set_variable": {
+                                            "name": "space_used",
+                                            "value": 1
+                                        }
+                                    },
+                                    {
+                                        "key_code": "tab",
+                                        "modifiers": ["control", "shift"]
+                                    }
                                 ],
                                 "type": "basic"
                             },
@@ -59573,51 +59597,6 @@
                                             "value": 1
                                         }
                                     },
-                                    { "key_code": "d" }
-                                ],
-                                "type": "basic"
-                            },
-                            {
-                                "conditions": [
-                                    {
-                                        "name": "d_layer",
-                                        "type": "variable_if",
-                                        "value": 1
-                                    },
-                                    {
-                                        "name": "d_used",
-                                        "type": "variable_if",
-                                        "value": 0
-                                    },
-                                    {
-                                        "identifiers": [
-                                            { "is_built_in_keyboard": true },
-                                            {
-                                                "product_id": 666,
-                                                "vendor_id": 1452
-                                            }
-                                        ],
-                                        "type": "device_if"
-                                    }
-                                ],
-                                "from": {
-                                    "key_code": "d",
-                                    "modifiers": { "optional": ["any"] }
-                                },
-                                "to": [
-                                    { "key_code": "d" },
-                                    {
-                                        "set_variable": {
-                                            "name": "d_layer",
-                                            "value": 0
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "d_used",
-                                            "value": 1
-                                        }
-                                    },
                                     { "key_code": "up_arrow" }
                                 ],
                                 "type": "basic"
@@ -59841,6 +59820,51 @@
                                             "value": 1
                                         }
                                     }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "name": "d_layer",
+                                        "type": "variable_if",
+                                        "value": 1
+                                    },
+                                    {
+                                        "name": "d_used",
+                                        "type": "variable_if",
+                                        "value": 0
+                                    },
+                                    {
+                                        "identifiers": [
+                                            { "is_built_in_keyboard": true },
+                                            {
+                                                "product_id": 666,
+                                                "vendor_id": 1452
+                                            }
+                                        ],
+                                        "type": "device_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "d",
+                                    "modifiers": { "optional": ["any"] }
+                                },
+                                "to": [
+                                    { "key_code": "d" },
+                                    {
+                                        "set_variable": {
+                                            "name": "d_layer",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "d_used",
+                                            "value": 1
+                                        }
+                                    },
+                                    { "key_code": "d" }
                                 ],
                                 "type": "basic"
                             },

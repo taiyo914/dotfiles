@@ -274,6 +274,8 @@ Magic Keyboard with Touch ID（Vendor ID 1452 / Product ID 666）のキーをす
 
 通常のキー（`key_code`）と、音量や明るさなどのメディアキー（`consumer_key_code`）を何も入力しないキー（`vk_none`）に変える。ほかのルールより先に判定させるため、`src/stages.ts` の 1 段目の一番上に置く。
 
+ロック画面（前面のアプリが `com.apple.loginwindow`）では、このルールは効かない。ON のままうっかりスリープしても、Magic Keyboard でパスワードを打ってロックを解除できるようにするため。
+
 普段は OFF。`npm run build` を実行すると OFF に戻る。
 
 注意: fn（地球儀）キーは `any` で指定できない種類のキーなので、無効にならない。
@@ -291,6 +293,8 @@ Space レイヤーの `Cmd+Space+D` / `Cmd+Space+E` でも同じようにタブ�
 MacBook のキーボードを掃除するときに、MacBook の内蔵キーボードのキーをすべて無効にする。Magic Keyboard には適用しない。
 
 普段は OFF にしておく。掃除するときだけ、Karabiner-Elements の設定画面の Complex Modifications でこのルールを ON にし、終わったら OFF に戻す。内蔵キーボードが使えない間も、外付けのキーボード・トラックパッド・マウスで OFF に戻せる。
+
+ロック画面（前面のアプリが `com.apple.loginwindow`）では、このルールは効かない。ON のままうっかりスリープして Touch ID が使えなくなっても、内蔵キーボードでパスワードを打ってロックを解除できるようにするため。
 
 ほかのルールより先に判定させるため、`src/stages.ts` の 1 段目の一番上に置く。`npm run build` を実行すると OFF に戻る。
 
