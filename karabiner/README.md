@@ -83,6 +83,7 @@ Karabiner-Elements は、あるルールが出したキーをほかのルール�
 | `chrome-arrow-tab-switch` | Chrome で `Cmd+↓` / `Cmd+↑` → 次 / 前のタブ |
 | `chrome-zoom-in` | Chrome で `Cmd+Shift+-` → 拡大 |
 | `chrome-new-tab-in-group` | Chrome で `Cmd+T` / `Cmd+Ctrl+T` → タブグループの中 / 外に新しいタブ |
+| `chrome-vertical-tabs` | Chrome で `Cmd+B` → 縦のタブバーの表示を切り替える |
 | `apple-keyboards-colon-first` | 記号レイヤーの `C` を、単独で `:`、Shift と一緒で `;` にする |
 | `apple-keyboards-slash-hold-to-shift` | 右 Shift をタップで `/`、ホールドで右 Shift |
 | `apple-keyboards-shift-symbols` | Shift と一緒に押したときの `,` `.` `/` を `!` `?` `\` にする |
@@ -455,3 +456,9 @@ Shift と一緒に押したときの `,` `.` `/` の記号を変える。内蔵�
 Cmd などと一緒に押したとき（たとえば `Cmd+Shift+.`）は変えないので、ショートカットはそのまま使える。
 
 注意: Space や かなキーを押している間に押したときは変わらない。Space レイヤーや記号レイヤーが先にキーを受け取るため。
+
+### 3-27. `chrome-vertical-tabs`
+
+Chrome で `Cmd+B` を押すと、縦のタブバーの表示を切り替える（Chrome の切り替えのキー `Cmd+Shift+L` を送る）。Chrome でのみ適用。
+
+注意: Chrome の中のページで `Cmd+B` を使う操作（Google ドキュメントや Gmail の太字など）は使えなくなる。

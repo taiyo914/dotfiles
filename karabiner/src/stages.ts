@@ -14,6 +14,7 @@ import chromeArrowTabSwitch from './rules/chrome-arrow-tab-switch.ts'
 import chromeImgWidth from './rules/chrome-img-width.ts'
 import chromeNewTabInGroup from './rules/chrome-new-tab-in-group.ts'
 import chromeSplitView from './rules/chrome-split-view.ts'
+import chromeVerticalTabs from './rules/chrome-vertical-tabs.ts'
 import chromeZoomIn from './rules/chrome-zoom-in.ts'
 import imeComposing from './rules/ime-composing.ts'
 import imeDisableEsc from './rules/ime-disable-esc.ts'
@@ -54,6 +55,7 @@ export const stages: Stage[] = [
     chromeSplitView,
     chromeZoomIn,
     chromeNewTabInGroup,
+    chromeVerticalTabs,
     slackArrowChannelSwitch,
     obsidianPreviousTab,
   ],
