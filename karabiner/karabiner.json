@@ -52386,7 +52386,7 @@
                                             }
                                         ],
                                         "key_code": "delete_or_backspace",
-                                        "modifiers": ["left_option", "left_command"]
+                                        "modifiers": ["left_command"]
                                     },
                                     {
                                         "conditions": [
@@ -52558,7 +52558,7 @@
                                             }
                                         ],
                                         "key_code": "delete_or_backspace",
-                                        "modifiers": ["left_option"]
+                                        "modifiers": ["left_command"]
                                     },
                                     {
                                         "conditions": [
@@ -52784,7 +52784,7 @@
                                             }
                                         ],
                                         "key_code": "delete_or_backspace",
-                                        "modifiers": ["left_option"]
+                                        "modifiers": ["left_command"]
                                     },
                                     {
                                         "conditions": [
@@ -52953,8 +52953,8 @@
                                                 "value": 1
                                             }
                                         ],
-                                        "key_code": "delete_forward",
-                                        "modifiers": ["left_option", "left_command"]
+                                        "key_code": "k",
+                                        "modifiers": ["left_control", "left_command"]
                                     },
                                     {
                                         "conditions": [
@@ -53125,8 +53125,8 @@
                                                 "value": 1
                                             }
                                         ],
-                                        "key_code": "delete_forward",
-                                        "modifiers": ["left_option"]
+                                        "key_code": "k",
+                                        "modifiers": ["left_control"]
                                     },
                                     {
                                         "conditions": [
@@ -53351,8 +53351,8 @@
                                                 "value": 1
                                             }
                                         ],
-                                        "key_code": "delete_forward",
-                                        "modifiers": ["left_option"]
+                                        "key_code": "k",
+                                        "modifiers": ["left_control"]
                                     },
                                     {
                                         "conditions": [
@@ -53522,7 +53522,7 @@
                                             }
                                         ],
                                         "key_code": "delete_or_backspace",
-                                        "modifiers": ["left_command"]
+                                        "modifiers": ["left_option", "left_command"]
                                     },
                                     {
                                         "conditions": [
@@ -53694,7 +53694,7 @@
                                             }
                                         ],
                                         "key_code": "delete_or_backspace",
-                                        "modifiers": ["left_command"]
+                                        "modifiers": ["left_option"]
                                     },
                                     {
                                         "conditions": [
@@ -53920,7 +53920,7 @@
                                             }
                                         ],
                                         "key_code": "delete_or_backspace",
-                                        "modifiers": ["left_command"]
+                                        "modifiers": ["left_option"]
                                     },
                                     {
                                         "conditions": [
@@ -55820,8 +55820,8 @@
                                                 "value": 1
                                             }
                                         ],
-                                        "key_code": "k",
-                                        "modifiers": ["left_control", "left_command"]
+                                        "key_code": "delete_forward",
+                                        "modifiers": ["left_option", "left_command"]
                                     },
                                     {
                                         "conditions": [
@@ -55992,8 +55992,8 @@
                                                 "value": 1
                                             }
                                         ],
-                                        "key_code": "k",
-                                        "modifiers": ["left_control"]
+                                        "key_code": "delete_forward",
+                                        "modifiers": ["left_option"]
                                     },
                                     {
                                         "conditions": [
@@ -56218,8 +56218,8 @@
                                                 "value": 1
                                             }
                                         ],
-                                        "key_code": "k",
-                                        "modifiers": ["left_control"]
+                                        "key_code": "delete_forward",
+                                        "modifiers": ["left_option"]
                                     },
                                     {
                                         "conditions": [
@@ -56478,7 +56478,7 @@
                                     },
                                     {
                                         "key_code": "delete_or_backspace",
-                                        "modifiers": ["left_option"]
+                                        "modifiers": ["left_command"]
                                     }
                                 ],
                                 "type": "basic"
@@ -56513,8 +56513,8 @@
                                         }
                                     },
                                     {
-                                        "key_code": "delete_forward",
-                                        "modifiers": ["left_option"]
+                                        "key_code": "k",
+                                        "modifiers": ["left_control"]
                                     }
                                 ],
                                 "type": "basic"
@@ -56550,7 +56550,7 @@
                                     },
                                     {
                                         "key_code": "delete_or_backspace",
-                                        "modifiers": ["left_command"]
+                                        "modifiers": ["left_option"]
                                     }
                                 ],
                                 "type": "basic"
@@ -56736,8 +56736,8 @@
                                         }
                                     },
                                     {
-                                        "key_code": "k",
-                                        "modifiers": ["left_control"]
+                                        "key_code": "delete_forward",
+                                        "modifiers": ["left_option"]
                                     }
                                 ],
                                 "type": "basic"
