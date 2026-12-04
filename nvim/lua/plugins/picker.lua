@@ -11,14 +11,17 @@ local function format_item_as_location(item)
   return ("%s:%d: %s"):format(relative_path, line_number, line_text)
 end
 
--- 選んだ項目（選んでいなければ一覧の全部）をクリップボードにコピーする
+-- 1 行目に何を検索したか、2 行目からは選んだ項目（選んでいなければ一覧の全部）を並べて、クリップボードにコピーする。
+-- 1 行目は、rg / fd で検索する picker なら「❯ そのまま打てるコマンド」、それ以外は「picker の名前: 検索した言葉」にする
 ---@param picker snacks.Picker
 local function copy_locations(picker)
   local selected_items = picker:selected()
   local items = #selected_items > 0 and selected_items or picker:items()
-  local lines = vim.tbl_map(format_item_as_location, items)
-  vim.fn.setreg("+", table.concat(lines, "\n"))
-  Snacks.notify(("%d 件をコピーしました"):format(#lines), { title = "Snacks Picker" })
+  local locations = vim.tbl_map(format_item_as_location, items)
+  local command = require("search_command").from_picker(picker)
+  local search_line = command and ("❯ " .. command) or require("quickfix_stack").list_title(picker)
+  vim.fn.setreg("+", table.concat({ search_line, unpack(locations) }, "\n"))
+  Snacks.notify(("%d 件をコピーしました"):format(#locations), { title = "Snacks Picker" })
 end
 
 -- インサートモードで文字が入っていればノーマルモードに戻り、それ以外は picker を閉じる
@@ -121,7 +124,7 @@ return {
         win = {
           input = {
             keys = {
-              -- picker で Ctrl + y を押すと、一覧を「ファイル:行番号: 行の内容」の形でクリップボードにコピーする
+              -- picker で Ctrl + y を押すと、検索に使ったコマンドと、一覧を「ファイル:行番号: 行の内容」の形でクリップボードにコピーする
               ["<c-y>"] = { "copy_locations", mode = { "n", "i" } },
               -- Esc を押すと、インサートモードで文字が入っていればノーマルモードに戻り、それ以外は picker を閉じる。
               -- snacks は <Esc> の設定をモードごとではなくキーごとに 1 つしか持てないので、ノーマルモードの分もここで受け持つ

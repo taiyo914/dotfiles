@@ -42,7 +42,7 @@ end
 
 -- picker から、リストに付ける「picker の名前: 検索した言葉」を作る
 ---@param picker snacks.Picker
-local function list_title(picker)
+function M.list_title(picker)
   local filter = picker.input.filter
   local query = vim.trim(filter.search) ~= "" and filter.search or filter.pattern
   if vim.trim(query) == "" and CURSOR_WORD_SOURCES[picker.opts.source] then
@@ -58,7 +58,7 @@ end
 function M.titled_send_action(action_name)
   ---@param picker snacks.Picker
   return function(picker)
-    local title = list_title(picker)
+    local title = M.list_title(picker)
     local main_win = picker.main
     require("snacks.picker.actions")[action_name](picker)
     if action_name == "loclist" then
