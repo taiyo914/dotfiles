@@ -28,6 +28,13 @@ end
 -- Cmd + S でファイルを保存する（LazyVim の Ctrl + S と同じ動作）
 vim.keymap.set({ "i", "x", "n", "s" }, "<D-s>", "<cmd>w<cr><esc>", { desc = "Save File" })
 
+-- LazyVim の <leader>b から始まるバッファ操作のキーを <leader>t に移す。<leader>b はファイルツリーの開閉に使う（plugins/explorer.lua）
+for _, key in ipairs({ "b", "d", "o", "i", "D" }) do
+  local buffer_keymap = vim.fn.maparg("<leader>b" .. key, "n", false, true)
+  vim.keymap.del("n", "<leader>b" .. key)
+  vim.keymap.set("n", "<leader>t" .. key, buffer_keymap.callback or buffer_keymap.rhs, { desc = buffer_keymap.desc })
+end
+
 -- ノーマルモードで Esc を2回押したら nvim を終了する（<leader>qq と同じ動作）
 -- 保存していないファイルがあるときは終了せずにエラーを出す
 vim.keymap.set("n", "<Esc><Esc>", "<cmd>qa<cr>", { desc = "Quit All" })
