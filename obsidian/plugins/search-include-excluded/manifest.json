@@ -3,7 +3,7 @@
   "name": "Search Include Excluded",
   "version": "1.0.0",
   "minAppVersion": "1.0.0",
-  "description": "サイドバーの検索に、「除外するファイル」に入れたファイルも出すかどうかをオンオフできるようにする",
+  "description": "サイドバーの検索に、「除外するファイル」に入れたファイルも出すかどうかをオンオフできるようにする。決めたフォルダーを「除外するファイル」に自動で足す",
   "author": "taiyo",
   "isDesktopOnly": false
 }
