@@ -83,7 +83,8 @@ keybind = cmd+f=text:\x1b[102;9u?
 
 # 以下は Ghostty に割り当てがないので unbind しなくても herdr に届く
 # cmd+p = herdr の prefix
-# cmd+shift+n = space の名前を変える
+# cmd+r = space の名前を変える
+# cmd+shift+n = worktree を作ってその space を開く
 
 # ctrl+tab / ctrl+shift+tab = 次 / 前のタブへ移動
 # これらだけは unbind が効かないので工夫が必要

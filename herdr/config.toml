@@ -49,7 +49,9 @@ next_workspace = "cmd+down"
 previous_workspace = "cmd+up"
 # cmd + 1〜9 で番号のスペースへ移動する
 switch_workspace = "cmd+1..9"
-rename_workspace = ["prefix+shift+w", "cmd+shift+n"]
+rename_workspace = ["prefix+shift+w", "cmd+r"]
+# cmd + shift + n で、git worktree を作ってそのスペースを開く
+new_worktree = ["prefix+shift+g", "cmd+shift+n"]
 toggle_sidebar = ["prefix+b", "cmd+b"]
 
 # コピーモード
