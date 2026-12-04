@@ -37,7 +37,8 @@ const customLayoutKeys: Array<[FromKeyCode, ToKeyCode]> = [
 // simple modifications はどのルールよりも先に当たるので、ほかのルールは付け替えたあとのキーを受け取る
 export const appleKeyboardsSimpleModifications = appleKeyboardIdentifiers.map((identifiers) => ({
   identifiers,
-  simple_modifications: customLayoutKeys.map(
-    ([from, to]): SimpleManipulator => ({ from: { key_code: from }, to: [{ key_code: to }] }),
-  ),
+  // Karabiner は設定画面で保存するときに元のキーのアルファベット順に並べ替えるので、同じ順番で書き出して git の差分を出さないようにする
+  simple_modifications: [...customLayoutKeys]
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([from, to]): SimpleManipulator => ({ from: { key_code: from }, to: [{ key_code: to }] })),
 }))
