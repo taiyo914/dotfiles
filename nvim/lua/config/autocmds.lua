@@ -185,6 +185,19 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
+-- quickfix ウィンドウの中で x を押すと、その項目に済んだ印（✓ と取り消し線）を付け外しする。
+-- dd を押すと、その項目をリストから消す。どちらもビジュアルモードで選んだ行や、数を付けて押した分の行にも使える
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = "qf",
+  callback = function(event)
+    local quickfix_edit = require("quickfix_edit")
+    quickfix_edit.highlight_checked_lines()
+    vim.keymap.set({ "n", "x" }, "x", quickfix_edit.toggle_check, { buffer = event.buf, desc = "Toggle Quickfix Check" })
+    vim.keymap.set("n", "dd", quickfix_edit.delete_items, { buffer = event.buf, desc = "Delete Quickfix Items" })
+    vim.keymap.set("x", "d", quickfix_edit.delete_items, { buffer = event.buf, desc = "Delete Quickfix Items" })
+  end,
+})
+
 -- :Chistory で、quickfix リストの重なりを「何枚目/全部で何枚  何を検索したときのリストか」の形で一覧にする。:chistory の見た目は変えられないので代わりに作る
 vim.api.nvim_create_user_command("Chistory", function()
   require("quickfix_stack").show_history()
