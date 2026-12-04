@@ -6,7 +6,8 @@
       "context": "Chat",
       "bindings": {
         "enter": "chat:newline",
-        "tab": "chat:submit"
+        "tab": "chat:submit",
+        "ctrl+y": "command:copy"
       }
     },
     {
