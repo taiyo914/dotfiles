@@ -154,6 +154,7 @@ end
 -- quickfix ウィンドウで Enter を押したとき、ファイルを開いているウィンドウがなければ、ダッシュボードのウィンドウにファイルを開く
 -- Neovim はダッシュボードを「ファイルを開けないウィンドウ」として扱い、quickfix ウィンドウを割って小さいウィンドウを作ってしまうため
 -- ロケーションリストは、持ち主のウィンドウにファイルを開くので、元の動作のままにする
+-- 開いたファイルでは、折りたたみを開いて、項目の行を画面の真ん中に持ってくる
 vim.api.nvim_create_autocmd("FileType", {
   pattern = "qf",
   callback = function(event)
@@ -165,6 +166,7 @@ vim.api.nvim_create_autocmd("FileType", {
         vim.api.nvim_set_current_win(dashboard_win)
       end
       vim.cmd((is_loclist and "ll " or "cc ") .. entry_number)
+      vim.cmd("normal! zvzz")
     end, { buffer = event.buf, desc = "Open Quickfix Entry" })
   end,
 })
@@ -195,6 +197,22 @@ vim.api.nvim_create_autocmd("FileType", {
     vim.keymap.set({ "n", "x" }, "x", quickfix_edit.toggle_check, { buffer = event.buf, desc = "Toggle Quickfix Check" })
     vim.keymap.set("n", "dd", quickfix_edit.delete_items, { buffer = event.buf, desc = "Delete Quickfix Items" })
     vim.keymap.set("x", "d", quickfix_edit.delete_items, { buffer = event.buf, desc = "Delete Quickfix Items" })
+  end,
+})
+
+-- コマンドラインで :cnext などの、quickfix やロケーションリストの項目に移るコマンドを打ったときも、移った先の行を画面の真ん中に持ってくる。
+-- 項目に移ったことを知らせるイベントはないので、コマンドラインを抜けるときに打ったコマンドを見て、コマンドが動いた後に真ん中に寄せる
+local LIST_JUMP_COMMAND =
+  vim.regex([[\v^\s*\d*\s*(cc|ll|[cl](n%[ext]|p%[revious]|N%[ext]|r%[ewind]|fir%[st]|la%[st]|nf%[ile]|pf%[ile]|Nf%[ile]))!?\s*\d*\s*$]])
+vim.api.nvim_create_autocmd("CmdlineLeave", {
+  pattern = ":",
+  callback = function()
+    if vim.v.event.abort or not LIST_JUMP_COMMAND:match_str(vim.fn.getcmdline()) then
+      return
+    end
+    vim.schedule(function()
+      vim.cmd("normal! zvzz")
+    end)
   end,
 })
 

@@ -79,3 +79,32 @@ end, { desc = "Git Blame Line" })
 vim.keymap.set({ "n", "x" }, "<leader>gy", function()
   github_permalink(false)
 end, { desc = "Git Browse (copy permalink on default branch)" })
+
+-- quickfix やロケーションリストの項目に移るキーで、移った先の行を画面の真ん中に持ってくる。折りたたまれていたら開く
+-- [q ]q は LazyVim が、それ以外は Neovim が最初から用意しているキーで、移る先は元のキーと同じ
+local function jump_and_center(command)
+  return function()
+    local ok, err = pcall(vim.cmd, (vim.v.count > 0 and vim.v.count or "") .. command)
+    if not ok then
+      return vim.notify((err:gsub("^Vim%(%a+%):", "")), vim.log.levels.WARN)
+    end
+    vim.cmd("normal! zvzz")
+  end
+end
+local list_jump_commands = {
+  ["[q"] = "cprevious",
+  ["]q"] = "cnext",
+  ["[Q"] = "crewind",
+  ["]Q"] = "clast",
+  ["[<C-Q>"] = "cpfile",
+  ["]<C-Q>"] = "cnfile",
+  ["[l"] = "lprevious",
+  ["]l"] = "lnext",
+  ["[L"] = "lrewind",
+  ["]L"] = "llast",
+  ["[<C-L>"] = "lpfile",
+  ["]<C-L>"] = "lnfile",
+}
+for lhs, command in pairs(list_jump_commands) do
+  vim.keymap.set("n", lhs, jump_and_center(command), { desc = ":" .. command .. " (centered)" })
+end
