@@ -60,6 +60,34 @@ local function grep_current_file(search)
   })
 end
 
+-- 開く picker の名前と、検索する言葉を入力した状態でその picker を開く関数
+local OPEN_PICKER_WITH = {
+  files = function(word)
+    LazyVim.pick("files", { pattern = word })()
+  end,
+  grep = function(word)
+    LazyVim.pick("grep", { search = word })()
+  end,
+  grep_file = grep_current_file,
+}
+
+-- 今の picker を閉じて、検索欄の文字を「--」の後ろのオプションも含めてそのまま入力した状態で、source の picker を開くアクションを作る
+---@param source "files"|"grep"|"grep_file"
+local function switch_picker_action(source)
+  ---@param picker snacks.Picker
+  return function(picker)
+    if picker.opts.source == source then
+      return
+    end
+    local input_text = picker.input:get()
+    picker:close()
+    -- 閉じた picker の後片付けが終わり、元のウィンドウに戻ってから開く。<leader>l は元のウィンドウのファイルを検索するため
+    vim.schedule(function()
+      OPEN_PICKER_WITH[source](input_text)
+    end)
+  end
+end
+
 -- ビジュアルモードで選んでいる文字列（複数の行なら 1 行目）を、正規表現の中でそのままの文字として扱われるように、記号の前に \ を付けて返す
 local function selected_text_as_regex()
   local lines = vim.fn.getregion(vim.fn.getpos("v"), vim.fn.getpos("."), { type = vim.fn.mode() })
@@ -116,6 +144,9 @@ return {
           copy_locations = copy_locations,
           cancel_if_input_empty = cancel_if_input_empty,
           clear_input = clear_input,
+          switch_to_files = switch_picker_action("files"),
+          switch_to_grep = switch_picker_action("grep"),
+          switch_to_grep_file = switch_picker_action("grep_file"),
           -- Ctrl + q などで quickfix やロケーションリストに送ったリストに、「picker の名前: 検索した言葉」の名前を付ける（quickfix_stack.lua）
           qflist = require("quickfix_stack").titled_send_action("qflist"),
           qflist_all = require("quickfix_stack").titled_send_action("qflist_all"),
@@ -131,10 +162,22 @@ return {
               ["<esc>"] = { "cancel_if_input_empty", mode = { "n", "i" } },
               -- 検索欄で Ctrl + u を押すと、入力した文字を全部消す。snacks の初期設定の「一覧を上にスクロールする」を上書きする
               ["<c-u>"] = { "clear_input", mode = { "n", "i" } },
+              -- Option + j / k / l で、検索欄の文字をそのままにして、ファイル検索・全体の文字列検索・今のファイルの中の検索に切り替える。
+              -- 開くときの <leader>j / k / l と同じ文字にそろえている
+              ["<a-j>"] = { "switch_to_files", mode = { "n", "i" } },
+              ["<a-k>"] = { "switch_to_grep", mode = { "n", "i" } },
+              ["<a-l>"] = { "switch_to_grep_file", mode = { "n", "i" } },
             },
           },
-          -- 一覧の欄でも Ctrl + y でコピーできるようにする
-          list = { keys = { ["<c-y>"] = "copy_locations" } },
+          -- 一覧の欄でも Ctrl + y でコピーし、Option + j / k / l で検索を切り替えられるようにする
+          list = {
+            keys = {
+              ["<c-y>"] = "copy_locations",
+              ["<a-j>"] = "switch_to_files",
+              ["<a-k>"] = "switch_to_grep",
+              ["<a-l>"] = "switch_to_grep_file",
+            },
+          },
         },
         sources = {
           -- 一覧を、一致度が同じものどうしはファイルパスの短い順に並べ、hoge.tsx を hoge.stories.tsx より先に出す。長さも同じなら文字コード順にする。
