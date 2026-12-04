@@ -118,6 +118,15 @@ return {
     keys = {
       { "<leader>j", LazyVim.pick("files"), desc = "Find Files (Root Dir)" },
       { "<leader>k", LazyVim.pick("grep"), desc = "Grep (Root Dir)" },
+      -- ビジュアルモードの <leader>k では、選んでいる文字列を入力した状態で文字列検索を開く
+      {
+        "<leader>k",
+        function()
+          OPEN_PICKER_WITH.grep(selected_text_as_regex())
+        end,
+        mode = "x",
+        desc = "Grep Selection (Root Dir)",
+      },
       { "<leader><space>", function() Snacks.lazygit({ cwd = LazyVim.root.git() }) end, desc = "Lazygit (Root Dir)" },
       { "<leader>/", false },
       -- <leader>l で今のファイルの中だけを検索する。ビジュアルモードでは、選んでいる文字列を入力した状態で開く。
