@@ -25,7 +25,8 @@ const layerKeys: Record<string, ToEvent> = {
   y: toKey('slash', 'left_shift'), // ?
   u: toKey('9', 'left_shift'), // (
   i: toKey('0', 'left_shift'), // )
-  p: toKey('equal_sign', 'left_shift'), // +
+  o: toKey('open_bracket', 'left_shift'), // {
+  p: toKey('close_bracket', 'left_shift'), // }
   a: toKey('2', 'left_shift'), // @
   s: toKey('8', 'left_shift'), // *
   d: toKey('4', 'left_shift'), // $
@@ -36,6 +37,7 @@ const layerKeys: Record<string, ToEvent> = {
   k: toKey('close_bracket'), // ]
   l: toKey('comma', 'left_shift'), // <
   hyphen: toKey('period', 'left_shift'), // >
+  z: toKey('equal_sign', 'left_shift'), // +
   x: toKey('1', 'left_shift'), // !
   // : / ; のキー。Shift なしで : になるのは、下の段の apple-keyboards-colon-first が「単独なら :、Shift と一緒なら ;」にするため
   c: toKey('semicolon'),

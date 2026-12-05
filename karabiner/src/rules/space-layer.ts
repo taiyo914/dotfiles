@@ -18,7 +18,7 @@ const layerUsed = 'space_used'
 const pressedAt = 'space_down_ms'
 const tappedAt = 'space_tap_ms'
 
-// Space を押している間にキーを押したときに出すキー。左手はカーソル移動、右手は数字
+// Space を押している間にキーを押したときに出すキー。左手はカーソル移動、右手は数字と計算の基本の記号
 const commonLayerKeys = {
   e: toKey('up_arrow'),
   s: toKey('left_arrow'),
@@ -28,24 +28,32 @@ const commonLayerKeys = {
   g: toKey('right_arrow', 'left_command'),
   w: toKey('left_arrow', 'left_option'),
   r: toKey('right_arrow', 'left_option'),
-  h: toKey('0'),
-  j: toKey('1'),
-  k: toKey('2'),
-  l: toKey('3'),
-  y: toKey('5'),
-  u: toKey('6'),
-  i: toKey('7'),
-  o: toKey('8'),
-  p: toKey('9'),
+  // 数字はキーボードの数字の段と同じく 1 から始めて、0 を最後に置く
+  h: toKey('1'),
+  j: toKey('2'),
+  k: toKey('3'),
+  l: toKey('4'),
+  y: toKey('6'),
+  u: toKey('7'),
+  i: toKey('8'),
+  o: toKey('9'),
+  p: toKey('0'),
+  n: toKey('equal_sign', 'left_shift'), // +
+  m: toKey('hyphen'),
+  comma: toKey('8', 'left_shift'), // *
+  period: toKey('slash'),
 }
 
 type LayerKey = { key: FromKeyCode; event: ToEvent; condition?: ConditionBuilder }
 
-// 4 は L の右のキーに置く。内蔵キーボードと Magic Keyboard では配列の付け替え（src/apple-keyboards-layout.ts）で L の右のキーが - になるので、キーボードごとに受けるキーを変える
+// 5 は L の右のキーに置く。内蔵キーボードと Magic Keyboard では配列の付け替え（src/apple-keyboards-layout.ts）で L の右のキーが - になるので、キーボードごとに受けるキーを変える
 const layerKeys: LayerKey[] = [
   ...Object.entries(commonLayerKeys).map(([key, event]) => ({ key: key as FromKeyCode, event })),
-  { key: 'hyphen', event: toKey('4'), condition: ifAppleKeyboards },
-  { key: 'semicolon', event: toKey('4'), condition: ifOtherKeyboards },
+  { key: 'hyphen', event: toKey('5'), condition: ifAppleKeyboards },
+  // = は / のキーに置く。内蔵キーボードと Magic Keyboard では / の位置が右 Shift なので置かない
+  // 右 Shift をレイヤーのキーにすると、Space のすぐあとに右 Shift で大文字を打ったときに Shift が効かなくなるため
+  { key: 'slash', event: toKey('equal_sign'), condition: ifOtherKeyboards },
+  { key: 'semicolon', event: toKey('5'), condition: ifOtherKeyboards },
 ]
 
 // Space をタップしたときに出すキー。Space を入力して英数に切り替える
