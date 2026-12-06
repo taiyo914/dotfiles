@@ -35,6 +35,9 @@ local function on_start()
   Snacks.explorer({ cwd = LazyVim.root(), enter = false })
 end
 
+-- main 以外のブランチで起動したときは、差分の比べる相手を main にしておく。ファイルツリーを開く前にやるのは、ファイルツリーに最初から main との差分を出すため
+require("diff_against_main").setup()
+
 -- このファイルは、引数なしで起動すると VimEnter より後に読み込まれるので、その場合はすぐに開く
 if vim.v.vim_did_enter == 1 then
   on_start()

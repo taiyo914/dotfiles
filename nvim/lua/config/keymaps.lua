@@ -80,6 +80,11 @@ vim.keymap.set({ "n", "x" }, "<leader>gy", function()
   github_permalink(false)
 end, { desc = "Git Browse (copy permalink on default branch)" })
 
+-- <leader>gm で、行の左の差分の印とファイルツリーの git の印の比べる相手を、main から枝分かれしたコミットと直前のコミットで切り替える
+vim.keymap.set("n", "<leader>gm", function()
+  require("diff_against_main").toggle()
+end, { desc = "Toggle Diff Against Default Branch" })
+
 -- quickfix やロケーションリストの項目に移るキーで、移った先の行を画面の真ん中に持ってくる。折りたたまれていたら開く
 -- [q ]q は LazyVim が、それ以外は Neovim が最初から用意しているキーで、移る先は元のキーと同じ
 local function jump_and_center(command)
