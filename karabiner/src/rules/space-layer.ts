@@ -41,7 +41,6 @@ const commonLayerKeys = {
   n: toKey('equal_sign', 'left_shift'), // +
   m: toKey('hyphen'),
   comma: toKey('8', 'left_shift'), // *
-  period: toKey('slash'),
 }
 
 type LayerKey = { key: FromKeyCode; event: ToEvent; condition?: ConditionBuilder }
@@ -50,9 +49,6 @@ type LayerKey = { key: FromKeyCode; event: ToEvent; condition?: ConditionBuilder
 const layerKeys: LayerKey[] = [
   ...Object.entries(commonLayerKeys).map(([key, event]) => ({ key: key as FromKeyCode, event })),
   { key: 'hyphen', event: toKey('5'), condition: ifAppleKeyboards },
-  // = は / のキーに置く。内蔵キーボードと Magic Keyboard では / の位置が右 Shift なので置かない
-  // 右 Shift をレイヤーのキーにすると、Space のすぐあとに右 Shift で大文字を打ったときに Shift が効かなくなるため
-  { key: 'slash', event: toKey('equal_sign'), condition: ifOtherKeyboards },
   { key: 'semicolon', event: toKey('5'), condition: ifOtherKeyboards },
 ]
 

@@ -121,15 +121,13 @@ Space を押しながら左手のキーを押すとカーソル移動、右手�
 | Space + `W` / `R`             | 1 単語左 / 右（`Option+←` / `Option+→`）               |
 | Space + `H` / `J` / `K` / `L` / L の右のキー | `1` / `2` / `3` / `4` / `5`                 |
 | Space + `Y` / `U` / `I` / `O` / `P` | `6` / `7` / `8` / `9` / `0`                 |
-| Space + `N` / `M` / `,` / `.` / `/` | `+` / `-` / `*` / `/` / `=`                 |
+| Space + `N` / `M` / `,`       | `+` / `-` / `*`                                  |
 
 数字は、キーボードの数字の段と同じく `1` から始めて、`0` を最後に置く。
 
 内蔵キーボードと Magic Keyboard では、右手のキーが配列に合わせて 2 つ右にずれる。たとえば `1` は `H` が出るキー（JIS の印字は `K`）、`5` は `-` が出るキー（JIS の印字は `]`）になる。
 
-数字と計算の基本の記号は、CLine46 の数字レイヤー（`~/keyboards/cline46/zmk-config/config/CLine46.keymap` の `layer_1`）と同じ位置にしている。小数点の `.` は、Space を離してから打つ。
-
-注意: 内蔵キーボードと Magic Keyboard では、`=` は置かない。`/` の位置が右 Shift（`apple-keyboards-slash-hold-to-shift`）なので、右 Shift をレイヤーのキーにすると、Space のすぐあとに右 Shift で大文字を打ったときに Shift が効かなくなるため。`=` は記号レイヤー（`apple-keyboards-kana-symbol-layer`）の `E` で打つ。
+数字と計算の基本の記号は、CLine46 の数字レイヤー（`~/keyboards/cline46/zmk-config/config/CLine46.keymap` の `layer_1`）と同じ位置にしている。`.` と `/` のキーはレイヤーに入れていないので、Space を押したままでもふだんどおり `.` と `/` が出る。そのため `2.1` のような小数も Space を押したまま打てる。`=` は記号レイヤー（`apple-keyboards-kana-symbol-layer`）の `E` で打つ。
 
 数字は下の段のルールにも渡るので、Space と一緒に Shift を押すと、Shift と数字を押したときの記号になる。たとえば Space + Shift + `J` を押すと `@` になる。
 
