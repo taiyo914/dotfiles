@@ -224,6 +224,9 @@ vim.api.nvim_create_user_command("Chistory", function()
   require("quickfix_stack").show_history()
 end, { desc = "Show Quickfix List History" })
 
+-- ファイルを開いているウィンドウの一番上の行に、そのファイルのパスを出す（file_winbar.lua）
+require("file_winbar").setup()
+
 -- Markdown ではスペルチェックをオフにする
 -- 必要なときは <leader>us でオンにできる
 vim.api.nvim_create_autocmd("FileType", {
