@@ -230,11 +230,11 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
--- Markdown では保存時に Prettier などで自動整形しない。箇条書きのスペース4つのインデントが2つに変えられてしまうため
--- 必要なときは <leader>cf で手動で整形できる
+-- Ruby と TypeScript / JavaScript のファイルだけ、保存時に自動整形する。それ以外のファイルは options.lua でオフにしている
+-- 自動整形しないファイルも、必要なときは <leader>cf で手動で整形できる
 vim.api.nvim_create_autocmd("FileType", {
-  pattern = "markdown",
+  pattern = { "ruby", "typescript", "typescriptreact", "javascript", "javascriptreact" },
   callback = function()
-    vim.b.autoformat = false
+    vim.b.autoformat = true
   end,
 })

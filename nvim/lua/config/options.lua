@@ -17,3 +17,7 @@ vim.opt.relativenumber = false
 
 -- ファイルツリーやファイル検索で、.git がある上のフォルダではなく、nvim を起動したフォルダを使う
 vim.g.root_spec = { "cwd" }
+
+-- 保存時の自動整形を、基本はすべてのファイルでオフにする
+-- Ruby と TypeScript / JavaScript のファイルだけは、autocmds.lua でオンに戻している
+vim.g.autoformat = false
