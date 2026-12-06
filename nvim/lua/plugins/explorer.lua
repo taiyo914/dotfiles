@@ -14,8 +14,8 @@ return {
             hidden = true,
             -- .gitignore に書かれたファイルと .git フォルダも表示する
             ignored = true,
-            -- ファイルツリーの幅（文字数）。snacks.nvim の初期値は 40
-            layout = { layout = { width = 25 } },
+            -- ファイルツリーを画面の右側に、幅 25 文字で出す。snacks.nvim の初期値は左側・幅 40
+            layout = { layout = { width = 25, position = "right" } },
           },
           files = {
             -- ファイル検索でも . から始まるファイルを検索の対象にする
