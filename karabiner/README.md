@@ -358,7 +358,7 @@ Esc を押すと `ime_composing` を 0 に戻すので、続けてもう一度 E
 | 中段 | `A` → `@`、`S` → `*`、`D` → `$`、`F` → `/`、`G` → `` ` ``、`H` → `#`、`J` → `[`、`K` → `]`、`L` → `<`、L の右のキー → `>` |
 | 下段 | `Z` → `+`、`X` → `!`、`C` → `:`（Shift と一緒なら `;`）、`V` → `\|`、`B` → `\`、`N` → `&`、`M` → `%` |
 
-位置は英語の呼び名の頭文字などで決めている（`A` は at、`S` は star、`D` は dollar、`F` は forward slash、`X` は eXclamation、`C` は colon、`V` は vertical、`B` は backslash、`H` は hash、`N` は 'n（and）、`M` は mod など）。かっこは、`U` `I` が `( )`、`O` `P` が `{ }`、`J` `K` が `[ ]`、`L` と L の右のキーが `< >` で、まとめて右手に置く。
+位置は英語の呼び名の頭文字などで決めている（`A` は at、`S` は star、`D` は dollar、`F` は forward slash、`X` は eXclamation、`C` は colon、`V` は vertical、`B` は backslash、`Y` は whY?、`H` は hash、`N` は 'n（and）、`M` は mod など）。かっこは、`U` `I` が `( )`、`O` `P` が `{ }`、`J` `K` が `[ ]`、`L` と L の右のキーが `< >` で、まとめて右手に置く。
 
 `Z` の `+` だけは、日本語の「zouka（増加）」でこじつけている。`+` はよく使うので、押しにくい `P`（plus）ではなく、押しやすい `Z` に置くため。
 
