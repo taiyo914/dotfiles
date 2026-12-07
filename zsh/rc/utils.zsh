@@ -32,7 +32,7 @@ eza() {
 }
 
 # よく使うディレクトリへのcdエイリアス
-alias v='cd ~/vault'
+alias ob='cd ~/vault'
 alias dev='cd ~/dev'
 alias dot='cd ~/dotfiles'
 alias key='cd ~/keyboards'
@@ -68,4 +68,4 @@ alias ghostty-config='nvim "$DOTFILES/ghostty/config"'
 setopt SHARE_HISTORY
 
 # nvim のエイリアス
-alias nv='nvim'
+alias v='nvim'
