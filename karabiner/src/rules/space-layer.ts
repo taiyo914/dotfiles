@@ -52,8 +52,14 @@ const layerKeys: LayerKey[] = [
   { key: 'semicolon', event: toKey('5'), condition: ifOtherKeyboards },
 ]
 
+// Space をタップしたときに英数に切り替えるかどうか。一時的に false にして、Space だけを入力するようにしている
+const switchToEisuuOnTap = false
+
 // Space をタップしたときに出すキー。Space を入力して英数に切り替える
-const tapEvents: ToEvent[] = [toKey('spacebar'), unlessImeComposing(toKey('japanese_eisuu'))]
+const tapEvents: ToEvent[] = [
+  toKey('spacebar'),
+  ...(switchToEisuuOnTap ? [unlessImeComposing(toKey('japanese_eisuu'))] : []),
+]
 
 const setVar = (name: string, value: number): ToEvent => ({ set_variable: { name, value } })
 const setNow = (name: string): ToEvent => ({ set_variable: { name, expression: 'system.now.milliseconds' } })
@@ -109,7 +115,7 @@ export default rule('space-layer').manipulators([
 
   // Space をタップした直後にもう一度押したら、レイヤーにせず Space を連続で入力する
   map('spacebar', null, 'any')
-    .to([tapEvents[1], tapEvents[0]])
+    .to([...tapEvents].reverse())
     .condition(ifExpression(`system.now.milliseconds - ${tappedAt} < 200`)),
 
   map('spacebar', null, 'any')
