@@ -22,7 +22,7 @@ cc() {
   case "$1" in
     low|medium|high|xhigh|max) effort="$1"; shift ;;
   esac
-  claude --permission-mode auto --model "$model" --effort "$effort" "$@"
+  claude --permission-mode auto --model "$model" --effort "$effort" --autocompact 1M "$@"
 }
 
 vcc() { cd ~/vault && cc "$@"; }
