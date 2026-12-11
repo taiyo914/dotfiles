@@ -9,6 +9,7 @@ SOUND="$2"
 [ "${CLAUDE_SKIP_HOOKS:-}" = "1" ] && exit 0
 
 MSG=$(jq -r "$FIELD")
+[[ "$MSG" =~ ^[-\[\(\{\"\'] ]] && MSG="\\$MSG"
 
 # 通知をクリックしたとき、Claude Code を起動したターミナルを最前面に出す
 case "$TERM_PROGRAM" in
