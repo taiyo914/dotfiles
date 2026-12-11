@@ -35,12 +35,39 @@ local function search_paths(opts)
   end, paths)
 end
 
+-- rg の大文字・小文字の扱いを決めるオプションと、それを 1 文字で書いたときの文字
+local CASE_FLAG_LETTERS = {
+  ["-S"] = "S",
+  ["--smart-case"] = "S",
+  ["-s"] = "s",
+  ["--case-sensitive"] = "s",
+  ["-i"] = "i",
+  ["--ignore-case"] = "i",
+}
+
+-- -P と大文字・小文字の扱いのオプションを、-PS や -Pi のように 1 つにまとめる。大文字・小文字のオプションは rg と同じく最後に書いたものを使う
+---@param extra_args string[]
+local function combine_short_flags(extra_args)
+  local uses_pcre2, case_letter, other_args = false, "S", {}
+  for _, arg in ipairs(extra_args) do
+    if arg == "-P" or arg == "--pcre2" then
+      uses_pcre2 = true
+    elseif CASE_FLAG_LETTERS[arg] then
+      case_letter = CASE_FLAG_LETTERS[arg]
+    else
+      other_args[#other_args + 1] = arg
+    end
+  end
+  return "-" .. (uses_pcre2 and "P" or "") .. case_letter, other_args
+end
+
 -- 文字列検索（grep）の picker を rg のコマンドにする
 ---@param opts snacks.picker.grep.Config
 ---@param filter snacks.picker.Filter
 local function rg_args(opts, filter)
   local pattern, args_after_dashes = Snacks.picker.util.parse(filter.search)
-  local args = { "rg", "--smart-case" }
+  local short_flags, extra_args = combine_short_flags(vim.list_extend(vim.deepcopy(opts.args or {}), args_after_dashes))
+  local args = { "rg", short_flags }
   for _, exclude in ipairs(opts.exclude or {}) do
     vim.list_extend(args, { "-g", "!" .. exclude })
   end
@@ -62,8 +89,7 @@ local function rg_args(opts, filter)
   for _, glob in ipairs(type(opts.glob) == "table" and opts.glob or { opts.glob }) do
     vim.list_extend(args, { "-g", glob })
   end
-  vim.list_extend(args, opts.args or {})
-  vim.list_extend(args, args_after_dashes)
+  vim.list_extend(args, extra_args)
   -- fzf に渡すときも行番号が出るようにする。ターミナルに直接出すときは rg が最初から付ける
   if filter.pattern ~= "" then
     args[#args + 1] = "--line-number"
