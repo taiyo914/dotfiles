@@ -8,5 +8,6 @@ require("window-focus-center")
 require("image-paste")
 require("input-source-badge")
 require("close-other-apps")
+require("four-finger-app-switch")
 
 hs.alert.show("Hammerspoon loaded")
