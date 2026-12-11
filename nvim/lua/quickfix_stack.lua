@@ -52,7 +52,27 @@ function M.list_title(picker)
   return query == "" and picker.title or ("%s: %s"):format(picker.title, query)
 end
 
--- snacks の、quickfix やロケーションリストに送るアクションを、送ったリストに名前を付けるアクションにする。
+-- snacks のアクションで quickfix やロケーションリストに送り、picker は閉じずに検索欄に戻る。
+-- snacks のアクションは送る前に picker を閉じ、picker の外のウィンドウに移ったときも picker を閉じるので、送っている間だけどちらも止める
+---@param picker snacks.Picker
+---@param action_name "qflist"|"qflist_all"|"loclist"
+local function send_keeping_picker_open(picker, action_name)
+  local picker_win = vim.api.nvim_get_current_win()
+  local auto_close = picker.opts.auto_close
+  picker.opts.auto_close = false
+  picker.close = function() end
+  -- :lopen は今いるウィンドウのロケーションリストを開くので、picker を開く前のウィンドウに移ってから送る
+  vim.api.nvim_set_current_win(picker.main)
+  local ok, err = pcall(require("snacks.picker.actions")[action_name], picker)
+  vim.api.nvim_set_current_win(picker_win)
+  picker.close = nil
+  picker.opts.auto_close = auto_close
+  if not ok then
+    error(err)
+  end
+end
+
+-- snacks の、quickfix やロケーションリストに送るアクションを、送ったリストに名前を付けて、picker を閉じないアクションにする。
 -- snacks が picker の項目を quickfix の形に直す関数は外から呼べないので、snacks のアクションで送ってから名前だけ書き足す
 ---@param action_name "qflist"|"qflist_all"|"loclist"
 function M.titled_send_action(action_name)
@@ -60,7 +80,7 @@ function M.titled_send_action(action_name)
   return function(picker)
     local title = M.list_title(picker)
     local main_win = picker.main
-    require("snacks.picker.actions")[action_name](picker)
+    send_keeping_picker_open(picker, action_name)
     if action_name == "loclist" then
       vim.fn.setloclist(main_win, {}, "a", { title = title })
     else

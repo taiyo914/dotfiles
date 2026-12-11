@@ -156,7 +156,8 @@ return {
           switch_to_files = switch_picker_action("files"),
           switch_to_grep = switch_picker_action("grep"),
           switch_to_grep_file = switch_picker_action("grep_file"),
-          -- Ctrl + q などで quickfix やロケーションリストに送ったリストに、「picker の名前: 検索した言葉」の名前を付ける（quickfix_stack.lua）
+          -- Ctrl + q などで quickfix やロケーションリストに送ったリストに、「picker の名前: 検索した言葉」の名前を付ける。
+          -- 送った後も picker は閉じない（quickfix_stack.lua）
           qflist = require("quickfix_stack").titled_send_action("qflist"),
           qflist_all = require("quickfix_stack").titled_send_action("qflist_all"),
           loclist = require("quickfix_stack").titled_send_action("loclist"),
