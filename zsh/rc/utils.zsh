@@ -32,12 +32,18 @@ eza() {
 }
 
 # よく使うディレクトリへのcdエイリアス
-alias ob='cd ~/vault'
+alias vau='cd ~/vault'
 alias dev='cd ~/dev'
 alias dot='cd ~/dotfiles'
+alias book='cd ~/books'
 alias key='cd ~/keyboards'
 alias cline='cd ~/keyboards/cline46/zmk-config'
 alias keyball='cd ~/keyboards/keyball61'
+
+# neovim のエイリアス
+alias n='nvim'
+alias nv='nvim'
+alias ng='ngit'
 
 # ~/dev にあるリポジトリを fzf で選んで移動する
 repo() {
@@ -67,5 +73,3 @@ alias ghostty-config='nvim "$DOTFILES/ghostty/config"'
 # コマンドの履歴がグローバル&リアルタイムに共有されるzshのオプション
 setopt SHARE_HISTORY
 
-# nvim のエイリアス
-alias v='nvim'
