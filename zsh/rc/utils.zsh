@@ -57,14 +57,6 @@ alias s-zsh='source ~/.zshrc'
 # Lazydocker エイリアス
 alias lzd="lazydocker"
 
-# Ghostty を light の設定で開く
-# --config-default-files=false で、ふだんの config を読み込ませないようにする
-ghostty-light() {
-  open -na Ghostty --args \
-    --config-default-files=false \
-    --config-file="$DOTFILES/ghostty/light.config"
-}
-
 # Ghostty の設定ファイルを nvim で開く
 alias ghostty-config='nvim "$DOTFILES/ghostty/config"'
  
