@@ -108,7 +108,7 @@ brew bundle --file ~/dotfiles/Brewfile
 
 ツールを増やしたり減らしたりしたら、`Brewfile` も書き換える。`brew bundle check --file ~/dotfiles/Brewfile` で、`Brewfile` に書いたものがすべて入っているかを確認できる。
 
-GUI のアプリは Homebrew では入れない。新しいマシンではアクセシビリティなどの許可をどうせ一つずつ設定し直すので、まとめて入れても手間があまり減らないため。
+アイコンがあって Dock に置けるような GUI のアプリは、Homebrew では入れずに公式サイトから入れる。
 
 ### 3-3. npm でインストール
 
@@ -145,17 +145,19 @@ QMK CLI は QMK ファームウェアをローカルでビルドするために�
 
 GUI のアプリは公式サイトからダウンロードして入れる。
 
-| アプリ             | リンク                               |
-| ------------------ | ------------------------------------ |
-| Ghostty            | https://ghostty.org/                 |
-| VS Code            | https://code.visualstudio.com/       |
-| Obsidian           | https://obsidian.md/                 |
-| Karabiner-Elements | https://karabiner-elements.pqrs.org/ |
-| Raycast            | https://www.raycast.com/             |
-| HammerSpoon        | https://www.hammerspoon.org/         |
-| Shottr             | https://shottr.cc/                   |
-| AltTab             | https://alt-tab.app/                 |
-| Google 日本語入力  | https://www.google.co.jp/ime/        |
+| アプリ             | リンク                                           |
+| ------------------ | ------------------------------------------------ |
+| Ghostty            | https://ghostty.org/                             |
+| VS Code            | https://code.visualstudio.com/                   |
+| Obsidian           | https://obsidian.md/                             |
+| Karabiner-Elements | https://karabiner-elements.pqrs.org/             |
+| Raycast            | https://www.raycast.com/                         |
+| HammerSpoon        | https://www.hammerspoon.org/                     |
+| Shottr             | https://shottr.cc/                               |
+| AltTab             | https://alt-tab.app/                             |
+| KeyCastr           | https://github.com/keycastr/keycastr             |
+| MonitorControl     | https://github.com/MonitorControl/MonitorControl |
+| Google 日本語入力  | https://www.google.co.jp/ime/                    |
 
 ## 4. セットアップ
 
