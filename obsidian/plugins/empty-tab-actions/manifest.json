@@ -3,7 +3,7 @@
   "name": "Empty Tab Actions",
   "version": "1.0.0",
   "minAppVersion": "1.0.0",
-  "description": "新規タブの画面のボタンを「新規ノート」と「ファイルに移動する」の2つだけにする",
+  "description": "新規タブの画面のボタンを「新規ノート」「ファイルに移動する」「TASKS を開く」の3つだけにする",
   "author": "taiyo",
   "isDesktopOnly": false
 }

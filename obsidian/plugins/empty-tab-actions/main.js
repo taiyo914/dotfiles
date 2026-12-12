@@ -3,6 +3,7 @@ const obsidian = require("obsidian");
 const ACTIONS = [
   { commandId: "new-dated-note:create", label: "新規ノート", icon: "lucide-square-pen" },
   { commandId: "switcher:open", label: "ファイルに移動する", icon: "lucide-search" },
+  { commandId: "task-kanban:open-board", label: "TASKS を開く", icon: "lucide-square-kanban" },
 ];
 
 // 見た目は Obsidian が作るボタンと同じクラスにそろえ、右にショートカットも出す
