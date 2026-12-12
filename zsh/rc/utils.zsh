@@ -54,8 +54,9 @@ repo() {
 alias e-zsh='nvim "$DOTFILES/zsh/.zshrc"'
 alias s-zsh='source ~/.zshrc'
 
-# Lazydocker エイリアス
-alias lzd="lazydocker"
+# lazydocker/lazygit のエイリアス
+alias lzd='lazydocker'
+alias lzg='lazygit'
 
 # Ghostty の設定ファイルを nvim で開く
 alias ghostty-config='nvim "$DOTFILES/ghostty/config"'
