@@ -31,3 +31,6 @@ export const unlessLockScreen = ifApp(/^com\.apple\.loginwindow$/).unless()
 
 // 前面のアプリが Obsidian のときだけ動かす
 export const ifObsidian = ifApp(/^md\.obsidian$/)
+
+// 前面のアプリが LINE のときだけ動かす
+export const ifLine = ifApp(/^jp\.naver\.line\.mac$/)

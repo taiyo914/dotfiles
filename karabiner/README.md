@@ -94,6 +94,7 @@ Karabiner-Elements は、あるルールが出したキーをほかのルール�
 | `slack-disable-esc` | Slack で Esc を無効にする |
 | `slack-arrow-channel-switch` | Slack で `Cmd+↓` / `Cmd+↑` → 次 / 前のチャンネル。Shift も押すと未読のチャンネルだけ |
 | `obsidian-previous-tab` | Obsidian で `Cmd+[` → 前のタブ |
+| `line-enter-newline` | LINE で Enter → 改行、`Cmd+Enter` → 送信 |
 | `shift-backspace-to-delete` | `Shift+Backspace` → Delete forward |
 | `ime-composing` | 日本語の入力途中かどうかを変数 `ime_composing` に記録する |
 | `ime-disable-esc` | 日本語の入力途中に Esc を押しても文字が消えないようにする |
@@ -487,3 +488,11 @@ Chrome で `Cmd+N` を押すと、新しいウィンドウの代わりに新し�
 Chrome で `Cmd+H` を押すと、今のタブでホームページを開く（Chrome のホームページを開くキー `Cmd+Shift+H` を送る）。Chrome でのみ適用。
 
 注意: Chrome を `Cmd+H` で隠す（macOS の「Google Chrome を隠す」）ことはできなくなる。
+
+### 3-30. `line-enter-newline`
+
+LINE で Enter を押すと改行し（`Shift+Enter` を送る）、`Cmd+Enter` を押すと送信する（Enter を送る）。長い文を書いている途中で、うっかり送信しないようにするため。LINE でのみ適用。
+
+日本語の入力途中（`ime-composing` の変数 `ime_composing` が 1 のとき）の Enter は、変換の確定に使うので変えずにそのまま通す。
+
+注意: `ime_composing` は、マウスのクリックで確定したときなどに 1 のまま残ることがある（「3-17. `ime-disable-esc`」）。そのときに Enter を押すと、改行ではなく送信になる。

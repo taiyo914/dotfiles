@@ -20,6 +20,7 @@ import chromeVerticalTabs from './rules/chrome-vertical-tabs.ts'
 import chromeZoomIn from './rules/chrome-zoom-in.ts'
 import imeComposing from './rules/ime-composing.ts'
 import imeDisableEsc from './rules/ime-disable-esc.ts'
+import lineEnterNewline from './rules/line-enter-newline.ts'
 import macbookKeyboardDisabled from './rules/macbook-keyboard-disabled.ts'
 import magicKeyboardDisabled from './rules/magic-keyboard-disabled.ts'
 import obsidianPreviousTab from './rules/obsidian-previous-tab.ts'
@@ -62,6 +63,7 @@ export const stages: Stage[] = [
     chromeVerticalTabs,
     slackArrowChannelSwitch,
     obsidianPreviousTab,
+    lineEnterNewline,
   ],
   [slackDisableEsc, imeDisableEsc],
   imeComposing,
