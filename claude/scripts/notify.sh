@@ -17,7 +17,6 @@ case "$TERM_PROGRAM" in
     # herdr の中では TERM_PROGRAM が herdr になる。herdr は Ghostty の中で使っているので Ghostty を前に出す
     # 注意: herdr を Ghostty 以外のターミナルで動かしても、クリックで前に出るのは Ghostty になる
     herdr)   APP="com.mitchellh.ghostty" ;;
-    vscode)  APP="com.microsoft.VSCode" ;;
     *)       APP="" ;;
 esac
 

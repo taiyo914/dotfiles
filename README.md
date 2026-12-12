@@ -8,34 +8,31 @@ public リポジトリなので、 **機密情報や業務に関わる情報は�
 
 ## 1. 設定ファイル一覧
 
-| 項目        | ファイル                   | リンク先                                                   |
-| ----------- | -------------------------- | ---------------------------------------------------------- |
-| zsh         | `zsh/.zshrc`               | `~/.zshrc`                                                 |
-|             | `zsh/.zprofile`            | `~/.zprofile`                                              |
-| Claude Code | `claude/settings.json`     | `~/.claude/settings.json`                                  |
-|             | `claude/CLAUDE.md`         | `~/.claude/CLAUDE.md`                                      |
-|             | `claude/scripts/`          | `~/.claude/scripts`                                        |
-|             | `claude/hooks/`            | `~/.claude/hooks`                                          |
-|             | `claude/keybindings.json`  | `~/.claude/keybindings.json`                               |
-|             | `claude/skills/`           | `~/.claude/skills`                                         |
-|             | `claude/commands/`         | `~/.claude/commands`                                       |
-|             | `claude/mods/`             | `~/.claude/mods`                                           |
-| VS Code     | `vscode/settings.json`     | `~/Library/Application Support/Code/User/settings.json`    |
-|             | `vscode/keybindings.json`  | `~/Library/Application Support/Code/User/keybindings.json` |
-|             | `vscode/tasks.json`        | `~/Library/Application Support/Code/User/tasks.json`       |
-| Git         | `git/`                     | `~/.config/git`                                            |
-| Ghossty     | `ghostty/config`           | `~/.config/ghostty/config`                                 |
-| Starship    | `starship/starship.toml`   | `~/.config/starship.toml`                                  |
-| HammerSpoon | `hammerspoon/`             | `~/.hammerspoon`                                           |
-| Neovim      | `nvim/`                    | `~/.config/nvim`                                           |
-| Lazygit     | `lazygit/config.yml`       | `~/Library/Application Support/lazygit/config.yml`         |
-| Herdr       | `herdr/config.toml`        | `~/.config/herdr/config.toml`                              |
-| ov          | `ov/config.yaml`           | `~/.config/ov/config.yaml`                                 |
-| Karabiner   | `karabiner/`               | `~/.config/karabiner`                                      |
-| Obsidian    | `obsidian/plugins/*/`      | `~/vault/.obsidian/plugins/*/`                             |
-|             | `obsidian/snippets/`       | `~/vault/.obsidian/snippets`                               |
-|             | `obsidian/appearance.json` | `~/vault/.obsidian/appearance.json`                        |
-|             | `obsidian/hotkeys.json`    | `~/vault/.obsidian/hotkeys.json`                           |
+| 項目        | ファイル                   | リンク先                                           |
+| ----------- | -------------------------- | -------------------------------------------------- |
+| zsh         | `zsh/.zshrc`               | `~/.zshrc`                                         |
+|             | `zsh/.zprofile`            | `~/.zprofile`                                      |
+| Claude Code | `claude/settings.json`     | `~/.claude/settings.json`                          |
+|             | `claude/CLAUDE.md`         | `~/.claude/CLAUDE.md`                              |
+|             | `claude/scripts/`          | `~/.claude/scripts`                                |
+|             | `claude/hooks/`            | `~/.claude/hooks`                                  |
+|             | `claude/keybindings.json`  | `~/.claude/keybindings.json`                       |
+|             | `claude/skills/`           | `~/.claude/skills`                                 |
+|             | `claude/commands/`         | `~/.claude/commands`                               |
+|             | `claude/mods/`             | `~/.claude/mods`                                   |
+| Git         | `git/`                     | `~/.config/git`                                    |
+| Ghossty     | `ghostty/config`           | `~/.config/ghostty/config`                         |
+| Starship    | `starship/starship.toml`   | `~/.config/starship.toml`                          |
+| HammerSpoon | `hammerspoon/`             | `~/.hammerspoon`                                   |
+| Neovim      | `nvim/`                    | `~/.config/nvim`                                   |
+| Lazygit     | `lazygit/config.yml`       | `~/Library/Application Support/lazygit/config.yml` |
+| Herdr       | `herdr/config.toml`        | `~/.config/herdr/config.toml`                      |
+| ov          | `ov/config.yaml`           | `~/.config/ov/config.yaml`                         |
+| Karabiner   | `karabiner/`               | `~/.config/karabiner`                              |
+| Obsidian    | `obsidian/plugins/*/`      | `~/vault/.obsidian/plugins/*/`                     |
+|             | `obsidian/snippets/`       | `~/vault/.obsidian/snippets`                       |
+|             | `obsidian/appearance.json` | `~/vault/.obsidian/appearance.json`                |
+|             | `obsidian/hotkeys.json`    | `~/vault/.obsidian/hotkeys.json`                   |
 
 ## 2. dotfiles-local
 
@@ -148,7 +145,6 @@ GUI のアプリは公式サイトからダウンロードして入れる。
 | アプリ             | リンク                                           |
 | ------------------ | ------------------------------------------------ |
 | Ghostty            | https://ghostty.org/                             |
-| VS Code            | https://code.visualstudio.com/                   |
 | Obsidian           | https://obsidian.md/                             |
 | Karabiner-Elements | https://karabiner-elements.pqrs.org/             |
 | Raycast            | https://www.raycast.com/                         |
@@ -255,9 +251,6 @@ ln -s ~/dotfiles/claude/keybindings.json ~/.claude/keybindings.json
 ln -s ~/dotfiles/claude/skills ~/.claude/skills
 ln -s ~/dotfiles/claude/commands ~/.claude/commands
 ln -s ~/dotfiles/claude/mods ~/.claude/mods
-ln -s ~/dotfiles/vscode/settings.json ~/Library/Application\ Support/Code/User/settings.json
-ln -s ~/dotfiles/vscode/keybindings.json ~/Library/Application\ Support/Code/User/keybindings.json
-ln -s ~/dotfiles/vscode/tasks.json ~/Library/Application\ Support/Code/User/tasks.json
 ln -s ~/dotfiles/git ~/.config/git
 ln -s ~/dotfiles/ghostty/config ~/.config/ghostty/config
 ln -s ~/dotfiles/starship/starship.toml ~/.config/starship.toml

@@ -4,9 +4,7 @@ alias c="clear"
 
 alias fzf-preview="fzf --preview 'bat --color=always {}' --preview-window '~3'"
 
-# fzfで曖昧検索→vscode/neovimで開く
-alias fcode='dir=$(fd . ~ -H -I -E Library -E .cache -E .git --max-depth 4 | fzf) && code "$dir"'
-alias fcode-c='dir=$(fd . . -H -I -E Library -E .cache -E .git --max-depth 4 | fzf) && code "$dir"'
+# fzfで曖昧検索→neovimで開く
 alias fvim='dir=$(fd . ~ -H -I -E Library -E .cache -E .git --max-depth 4 | fzf) && nvim "$dir"'
 alias fvim-c='dir=$(fd . . -H -I -E Library -E .cache -E .git --max-depth 4 | fzf) && nvim "$dir"'
 
