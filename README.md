@@ -89,6 +89,7 @@ https://brew.sh/ja/
 | ripgrep                 | https://github.com/BurntSushi/ripgrep                |
 | ast-grep                | https://ast-grep.github.io/                          |
 | jq                      | https://github.com/jqlang/jq                         |
+| yq                      | https://github.com/mikefarah/yq                      |
 | ov                      | https://github.com/noborus/ov                        |
 | lazygit                 | https://github.com/jesseduffield/lazygit             |
 | lazydocker              | https://github.com/jesseduffield/lazydocker          |
