@@ -75,7 +75,7 @@ Karabiner-Elements は、あるルールが出したキーをほかのルール�
 | `apple-keyboards-kana-symbol-layer` | かな長押しで記号レイヤー。タップでかな |
 | `apple-keyboards-bottom-modifiers` | 下の段の左の修飾キーを caps lock・Option・Ctrl・Command の並びにする |
 | `apple-keyboards-ctrl-tap-to-esc` | 左 Ctrl タップ → Esc |
-| `apple-keyboards-d-layer` | D 長押しで削除レイヤー（1 文字・1 単語・行頭まで・行末まで）。タップで d |
+| `apple-keyboards-d-layer` | D 長押しで削除レイヤー（1 文字・2 文字・1 単語・行頭まで・行末まで）。タップで d |
 | `apple-keyboards-tab-hold-to-option` | Tab ホールド → 左 Option |
 | `apple-keyboards-eisuu-hold-to-command` | 英数ホールド → 左 Command |
 | `chrome-split-window` | Chrome で `Cmd+D` → 新しいウィンドウを開いて左右に並べる |
@@ -174,11 +174,12 @@ D を押しながら右手のキーを押すと、文字を消す。D は delete
 | D を単独でタップ | `d` を入力する（D を離したときに出る） |
 | D + `U` | 行頭までを消す（`Cmd+Backspace`） |
 | D + `I` | 行末までを消す（`Ctrl+K`） |
-| D + `H` / `L` | カーソルの左 / 右の 1 単語を消す（`Option+Backspace` / `Option+Delete forward`） |
+| D + `Y` / `O` | カーソルの左 / 右の 1 単語を消す（`Option+Backspace` / `Option+Delete forward`） |
+| D + `H` / `L` | カーソルの左 / 右の 2 文字を消す（Backspace 2 回 / Delete forward 2 回） |
 | D + `J` / `K` | カーソルの左 / 右の 1 文字を消す（Backspace / Delete forward） |
 | D を押したまま、表にないキーを押す | 文章を打っているとみなして、`d` とそのキーを順番に入力する |
 
-左の列（`U` `H` `J`）はカーソルの左を、右の列（`I` `K` `L`）はカーソルの右を消す。上の段は行頭・行末まで消す。真ん中の段は、内側（`J` `K`）が 1 文字、外側（`H` `L`）が 1 単語ずつ消す。
+左の列（`Y` `U` `H` `J`）はカーソルの左を、右の列（`I` `O` `K` `L`）はカーソルの右を消す。上の段は、内側（`U` `I`）が行頭・行末まで、外側（`Y` `O`）が 1 単語ずつ消す。真ん中の段は、内側（`J` `K`）が 1 文字、外側（`H` `L`）が 2 文字ずつ消す。
 
 D と一緒に押したキーを押し続けると、連続で消える。
 

@@ -16,15 +16,19 @@ const layerUsed = 'd_used'
 const pressedAt = 'd_down_ms'
 
 // D を押している間にキーを押したときに出すキー。左の列はカーソルの左を、右の列はカーソルの右を消す
-// 上の段は行頭・行末まで、真ん中の段は内側が 1 文字、外側が 1 単語
-const layerKeys: Record<string, ToEvent> = {
-  u: toKey('delete_or_backspace', 'left_command'),
+// 上の段は内側が行頭・行末まで、外側が 1 単語。真ん中の段は内側が 1 文字、外側が 2 文字
+const layerKeys: Record<string, ToEvent[]> = {
+  y: [toKey('delete_or_backspace', 'left_option')],
+  u: [toKey('delete_or_backspace', 'left_command')],
   // 行末までを消すふつうのキーがないので、macOS の入力欄やシェルで行末まで消す Ctrl+K を送る
-  i: toKey('k', 'left_control'),
-  h: toKey('delete_or_backspace', 'left_option'),
-  j: toKey('delete_or_backspace'),
-  k: toKey('delete_forward'),
-  l: toKey('delete_forward', 'left_option'),
+  i: [toKey('k', 'left_control')],
+  o: [toKey('delete_forward', 'left_option')],
+  // 日本語の単語の区切りはアプリによって違い、Option での単語削除はどこまで消えるか予想しにくいので、2 文字ずつ消す
+  // Karabiner は最後のキーだけを離すまで押したままにするので、押し続けると 2 文字消したあと 1 文字ずつ消し続ける
+  h: [toKey('delete_or_backspace'), toKey('delete_or_backspace')],
+  j: [toKey('delete_or_backspace')],
+  k: [toKey('delete_forward')],
+  l: [toKey('delete_forward'), toKey('delete_forward')],
 }
 
 const tapEvent = toKey('d')
@@ -55,11 +59,11 @@ const typeAfterD = (key: FromKeyCode, conditions: Condition[]): ToEvent[] => [
 // adjust の dj のように、D を離す前に J を押してしまう打ち方と見分けるため
 // そのキーを先に離したら（D はまだ押している）レイヤーのキー、D を先に離したら文章として d とそのキーを入力する
 // 離す前にほかのキーを押したら、文章を打っているとみなして d とそのキーを先に入力する
-function pendingLayerKey(key: FromKeyCode, event: ToEvent) {
+function pendingLayerKey(key: FromKeyCode, events: ToEvent[]) {
   return map(key, null, 'any')
     .to([setVar(pendingKey, pendingKeys.indexOf(key) + 1), setVar(layerUsed, 1)])
     .toAfterKeyUp([
-      withConditions(event, [ifPending(key), ifDHeld]),
+      ...events.map((e) => withConditions(e, [ifPending(key), ifDHeld])),
       ...typeAfterD(key, [ifPending(key), ifDReleased]),
       setVar(pendingKey, 0),
     ])
@@ -76,16 +80,16 @@ function pendingLayerKey(key: FromKeyCode, event: ToEvent) {
 export default rule('apple-keyboards-d-layer', ifAppleKeyboards).manipulators([
   // 保留していたキーは、次のキーを押したときに toDelayedAction のキャンセルで入力される
   // Karabiner はキャンセルの処理も上のマニピュレーターから順に動かすので、一番上に置いて、次のキーより先に入力されるようにする
-  ...Object.entries(layerKeys).map(([key, event]) => pendingLayerKey(key as FromKeyCode, event)),
+  ...Object.entries(layerKeys).map(([key, events]) => pendingLayerKey(key as FromKeyCode, events)),
 
   // 修飾キーと一緒に押したとき（Shift+D や Cmd+D、Ctrl+D）は、レイヤーにせず D のまま通す
   map('d')
     .to([setVar(layerActive, 1), setVar(layerUsed, 0), setNow(pressedAt)])
     .toAfterKeyUp([setVar(layerActive, 0), { ...tapEvent, conditions: [ifLayerUnused] }]),
 
-  ...Object.entries(layerKeys).map(([key, event]) =>
+  ...Object.entries(layerKeys).map(([key, events]) =>
     map(key as FromKeyCode, null, 'any')
-      .to([setVar(layerUsed, 1), event])
+      .to([setVar(layerUsed, 1), ...events])
       .condition(ifVar(layerActive, 1)),
   ),
 
