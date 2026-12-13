@@ -24,10 +24,23 @@ const commonLayerKeys = {
   s: toKey('left_arrow'),
   d: toKey('down_arrow'),
   f: toKey('right_arrow'),
-  a: toKey('left_arrow', 'left_command'),
-  g: toKey('right_arrow', 'left_command'),
-  w: toKey('left_arrow', 'left_option'),
-  r: toKey('right_arrow', 'left_option'),
+  // 左手の上の段とホーム段の外側は、apple-keyboards-d-layer の削除と同じ並びにする
+  // 上の段は内側が行頭・行末、外側が 1 単語。ホーム段の外側が 2 文字
+  w: toKey('left_arrow', 'left_command'),
+  r: toKey('right_arrow', 'left_command'),
+  q: toKey('left_arrow', 'left_option'),
+  t: toKey('right_arrow', 'left_option'),
+  // 日本語では Option での単語移動がどこまで動くか予想しにくいので、2 文字ずつ動かす
+  // Karabiner は最後のキーだけを離すまで押したままにするので、押し続けると 2 文字動いたあと 1 文字ずつ動き続ける
+  a: [toKey('left_arrow'), toKey('left_arrow')],
+  g: [toKey('right_arrow'), toKey('right_arrow')],
+  // 下の段で、上の S / F の動きと、行頭・行末までを、選択しながら動かす
+  x: toKey('left_arrow', 'left_shift'),
+  v: toKey('right_arrow', 'left_shift'),
+  z: toKey('left_arrow', ['left_command', 'left_shift']),
+  b: toKey('right_arrow', ['left_command', 'left_shift']),
+  // 今いる行をまるごと選択する（行頭に移ってから行末まで選択する）
+  c: [toKey('left_arrow', 'left_command'), toKey('right_arrow', ['left_command', 'left_shift'])],
   // 数字はキーボードの数字の段と同じく 1 から始めて、0 を最後に置く
   h: toKey('1'),
   j: toKey('2'),
@@ -43,13 +56,13 @@ const commonLayerKeys = {
   comma: toKey('8', 'left_shift'), // *
 }
 
-type LayerKey = { key: FromKeyCode; event: ToEvent; condition?: ConditionBuilder }
+type LayerKey = { key: FromKeyCode; events: ToEvent[]; condition?: ConditionBuilder }
 
 // 5 は L の右のキーに置く。内蔵キーボードと Magic Keyboard では配列の付け替え（src/apple-keyboards-layout.ts）で L の右のキーが - になるので、キーボードごとに受けるキーを変える
 const layerKeys: LayerKey[] = [
-  ...Object.entries(commonLayerKeys).map(([key, event]) => ({ key: key as FromKeyCode, event })),
-  { key: 'hyphen', event: toKey('5'), condition: ifAppleKeyboards },
-  { key: 'semicolon', event: toKey('5'), condition: ifOtherKeyboards },
+  ...Object.entries(commonLayerKeys).map(([key, events]) => ({ key: key as FromKeyCode, events: [events].flat() })),
+  { key: 'hyphen', events: [toKey('5')], condition: ifAppleKeyboards },
+  { key: 'semicolon', events: [toKey('5')], condition: ifOtherKeyboards },
 ]
 
 // Space をタップしたときに英数に切り替えるかどうか。一時的に false にして、Space だけを入力するようにしている
@@ -89,11 +102,11 @@ const typeAfterSpace = (key: FromKeyCode, conditions: Condition[]): ToEvent[] =>
 // そのキーを先に離したら（Space はまだ押している）レイヤーのキー、Space を先に離したら文章として Space とそのキーを入力する
 // 離す前にほかのキーを押したら、文章を打っているとみなして Space とそのキーを先に入力する
 // 判定を保留しているキーがあるときは、次のキーを保留せず、保留していたキーを出したあとに普通に入力させる
-function pendingLayerKey({ key, event, condition }: LayerKey) {
+function pendingLayerKey({ key, events, condition }: LayerKey) {
   return map(key, null, 'any')
     .to([setVar(pendingKey, pendingKeys.indexOf(key) + 1), setVar(layerUsed, 1)])
     .toAfterKeyUp([
-      withConditions(event, [ifPending(key), ifSpaceHeld]),
+      ...events.map((e) => withConditions(e, [ifPending(key), ifSpaceHeld])),
       ...typeAfterSpace(key, [ifPending(key), ifSpaceReleased]),
       setVar(pendingKey, 0),
     ])
@@ -131,9 +144,9 @@ export default rule('space-layer').manipulators([
     .to([...tapEvents, setVar(layerActive, 0), setVar(layerUsed, 1), { from_event: true }])
     .condition(ifVar(layerActive, 1), ifExpression(`system.now.milliseconds - ${pressedAt} < 125`)),
 
-  ...layerKeys.map(({ key, event, condition }) =>
+  ...layerKeys.map(({ key, events, condition }) =>
     map(key, null, 'any')
-      .to([setVar(layerUsed, 1), event])
+      .to([setVar(layerUsed, 1), ...events])
       .condition(ifVar(layerActive, 1), ...onKeyboard(condition)),
   ),
 
