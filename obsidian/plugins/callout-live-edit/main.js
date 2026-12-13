@@ -33,12 +33,12 @@ function findQuoteBlock(doc, lineNumber) {
   return { first, last };
 }
 
-// 引用のまとまりが callout なら、種類やタイトルを付けて返す。callout でなければ null
+// 引用のまとまりが callout なら、種類やタイトルを付けて返す。
+// callout でなければ（コードブロックの中に書かれた "> [!note]" も含む）null を返す
 function parseCallout(state, block) {
   const firstLine = state.doc.line(block.first);
   const match = firstLine.text.match(HEADER_RE);
   if (!match) return null;
-  // コードブロックの中に書かれた "> [!note]" は callout ではない
   if (isInCodeBlock(state, firstLine.from)) return null;
 
   const [type, metadata = ""] = match[1].split("|");
@@ -47,8 +47,7 @@ function parseCallout(state, block) {
     last: block.last,
     type: type.trim().toLowerCase(),
     metadata: metadata.trim(),
-    // "> [!note] " までの文字数。タイトルをクリックしたときに、ここより後ろから文字を探す
-    markerLength: match[0].length,
+    titleStart: match[0].length,
   };
 }
 
@@ -59,20 +58,10 @@ function findCallout(state, lineNumber) {
 
 const hidePrefix = Decoration.replace({});
 
-function buildDecorations(view) {
+// 画面に見えている範囲にある callout を、上から順に返す
+function visibleCallouts(view) {
   const state = view.state;
-  const decorations = new RangeSetBuilder();
-  // カーソルが中に入れない範囲（隠した "> "）
-  const atomic = new RangeSetBuilder();
-  if (!isLivePreview(state)) {
-    return { decorations: decorations.finish(), atomic: atomic.finish() };
-  }
-
-  const hide = (from, to, deco) => {
-    decorations.add(from, to, deco);
-    atomic.add(from, to, deco);
-  };
-
+  const callouts = [];
   let doneUntil = 0;
   for (const { from, to } of view.visibleRanges) {
     const endLine = state.doc.lineAt(to).number;
@@ -82,40 +71,48 @@ function buildDecorations(view) {
       if (!block) continue;
       doneUntil = block.last;
       const callout = parseCallout(state, block);
-      if (!callout) continue;
+      if (callout) callouts.push(callout);
+    }
+  }
+  return callouts;
+}
 
-      for (let i = callout.first; i <= callout.last; i++) {
-        const line = state.doc.line(i);
-        const prefixLength = quotePrefixLength(line.text);
-        // "callout" クラスと data-callout を付けると、Obsidian 本体や CSS スニペットが
-        // 種類ごとに決めている色（--callout-color など）がこの行でも使える
-        const classes = ["callout", "cm-callout-edit"];
-        if (i === callout.first) classes.push("cm-callout-edit-first");
-        if (i === callout.last) classes.push("cm-callout-edit-last");
-        const attributes = {
-          "data-callout": callout.type,
-          "data-callout-metadata": callout.metadata,
-        };
+// 本文の行の先頭にある字下げとリスト記号の幅（px）
+function bodyIndentWidth(view, line) {
+  const indent = line.text.slice(quotePrefixLength(line.text)).match(INDENT_RE)[0];
+  const columns = indent.replace(/\t/g, " ".repeat(view.state.tabSize)).length;
+  return Math.floor(columns * view.defaultCharacterWidth);
+}
 
-        if (i > callout.first) {
-          const indent = line.text.slice(prefixLength).match(INDENT_RE)[0];
-          if (indent) {
-            const columns = indent.replace(/\t/g, " ".repeat(state.tabSize)).length;
-            attributes.style = `--callout-edit-indent: ${Math.floor(columns * view.defaultCharacterWidth)}px`;
-          }
-          decorations.add(line.from, line.from, Decoration.line({ class: classes.join(" "), attributes }));
-          hide(line.from, line.from + prefixLength, hidePrefix);
-          continue;
-        }
+// callout の 1 行に付ける見た目。"callout" クラスと data-callout を付けると、
+// Obsidian 本体や CSS スニペットが種類ごとに決めている色（--callout-color など）がこの行でも使える
+function calloutLineDecoration(view, callout, line) {
+  const isTitle = line.number === callout.first;
+  const classes = ["callout", "cm-callout-edit"];
+  if (isTitle) classes.push("cm-callout-edit-first", "cm-callout-edit-title");
+  if (line.number === callout.last) classes.push("cm-callout-edit-last");
+  const attributes = { "data-callout": callout.type, "data-callout-metadata": callout.metadata };
+  const indentWidth = isTitle ? 0 : bodyIndentWidth(view, line);
+  if (indentWidth) attributes.style = `--callout-edit-indent: ${indentWidth}px`;
+  return Decoration.line({ class: classes.join(" "), attributes });
+}
 
-        // ここから下はタイトル行（1 行目）
-        classes.push("cm-callout-edit-title");
-        decorations.add(line.from, line.from, Decoration.line({ class: classes.join(" "), attributes }));
-        hide(line.from, line.from + prefixLength, hidePrefix);
+// 画面に見えている callout の各行に見た目を付けて、行頭の "> " を隠す。
+// 隠した "> " は atomic にも入れて、カーソルが中に入れないようにする
+function buildDecorations(view) {
+  const decorations = new RangeSetBuilder();
+  const atomic = new RangeSetBuilder();
+  if (isLivePreview(view.state)) {
+    for (const callout of visibleCallouts(view)) {
+      for (let n = callout.first; n <= callout.last; n++) {
+        const line = view.state.doc.line(n);
+        const prefixEnd = line.from + quotePrefixLength(line.text);
+        decorations.add(line.from, line.from, calloutLineDecoration(view, callout, line));
+        decorations.add(line.from, prefixEnd, hidePrefix);
+        atomic.add(line.from, prefixEnd, hidePrefix);
       }
     }
   }
-
   return { decorations: decorations.finish(), atomic: atomic.finish() };
 }
 
@@ -263,28 +260,42 @@ function findInBody(view, callout, contentEl, segment) {
   ];
 
   for (const attempt of attempts) {
-    const candidates = [];
-    for (let i = callout.first + 1; i <= callout.last; i++) {
-      const line = doc.line(i);
-      let index = line.text.indexOf(attempt.text, quotePrefixLength(line.text));
-      while (index >= 0) {
-        candidates.push(line.from + index);
-        index = line.text.indexOf(attempt.text, index + 1);
-      }
-    }
-    if (candidates.length === 0) continue;
-
-    // 同じ文字が本文に何回も出てくるときは、表示上でクリックした場所より前に出てくる回数を数えて、
-    // Markdown でも同じ順番のものを選ぶ
-    const before = contentEl.ownerDocument.createRange();
-    before.setStart(contentEl, 0);
-    before.setEnd(attempt.node, attempt.start);
-    const rank = countOccurrences(before.toString(), attempt.text);
-    return candidates[Math.min(rank, candidates.length - 1)] + attempt.offset;
+    const candidates = findTextInBody(doc, callout, attempt.text);
+    if (candidates.length > 0) return pickSameOrderCandidate(contentEl, attempt, candidates) + attempt.offset;
   }
   return null;
 }
 
+// 本文の Markdown で text が出てくる位置を、すべて返す
+function findTextInBody(doc, callout, text) {
+  const positions = [];
+  for (let n = callout.first + 1; n <= callout.last; n++) {
+    const line = doc.line(n);
+    for (let i = line.text.indexOf(text, quotePrefixLength(line.text)); i >= 0; i = line.text.indexOf(text, i + 1)) {
+      positions.push(line.from + i);
+    }
+  }
+  return positions;
+}
+
+// 同じ文字が本文に何回も出てくるときは、表示上でクリックした場所より前に出てくる回数を数えて、
+// Markdown でも同じ順番のものを選ぶ
+function pickSameOrderCandidate(contentEl, attempt, candidates) {
+  const before = contentEl.ownerDocument.createRange();
+  before.setStart(contentEl, 0);
+  before.setEnd(attempt.node, attempt.start);
+  const rank = countOccurrences(before.toString(), attempt.text);
+  return candidates[Math.min(rank, candidates.length - 1)];
+}
+
+function firstBodyPosition(doc, callout) {
+  if (callout.last === callout.first) return doc.line(callout.first).to;
+  const firstBodyLine = doc.line(callout.first + 1);
+  return firstBodyLine.from + quotePrefixLength(firstBodyLine.text);
+}
+
+// クリックした場所の Markdown での位置を返す。
+// 場所がわからないとき（余白をクリックした、数式をクリックした、など）は本文の先頭を返す
 function findClickedPosition(view, callout, widgetEl, event) {
   const doc = view.state.doc;
   const titleLine = doc.line(callout.first);
@@ -296,7 +307,7 @@ function findClickedPosition(view, callout, widgetEl, event) {
   const contentEl = widgetEl.querySelector(".callout > .callout-content");
 
   if (titleEl && titleEl.contains(event.target)) {
-    const index = segment ? titleLine.text.indexOf(segment.text, callout.markerLength) : -1;
+    const index = segment ? titleLine.text.indexOf(segment.text, callout.titleStart) : -1;
     return index >= 0 ? titleLine.from + index + segment.offset : titleLine.to;
   }
 
@@ -305,10 +316,14 @@ function findClickedPosition(view, callout, widgetEl, event) {
     if (pos !== null) return pos;
   }
 
-  // 場所がわからないとき（余白をクリックした、数式をクリックした、など）は本文の先頭に置く
-  if (callout.last === callout.first) return titleLine.to;
-  const firstBodyLine = doc.line(callout.first + 1);
-  return firstBodyLine.from + quotePrefixLength(firstBodyLine.text);
+  return firstBodyPosition(doc, callout);
+}
+
+// callout の文字をドラッグで選んだ直後か
+function hasTextSelectionIn(el) {
+  const selection = el.ownerDocument.getSelection();
+  if (!selection || selection.isCollapsed) return false;
+  return el.contains(selection.anchorNode) || el.contains(selection.focusNode);
 }
 
 function handleCalloutClick(event) {
@@ -318,16 +333,8 @@ function handleCalloutClick(event) {
   if (!target || typeof target.closest !== "function") return;
   const widgetEl = target.closest(".cm-embed-block.cm-callout");
   if (!widgetEl || target.closest(INTERACTIVE_SELECTOR)) return;
-
-  // callout の文字をドラッグで選択した直後は何もしない（コピーするための選択を消さない）
-  const domSelection = widgetEl.ownerDocument.getSelection();
-  if (
-    domSelection &&
-    !domSelection.isCollapsed &&
-    (widgetEl.contains(domSelection.anchorNode) || widgetEl.contains(domSelection.focusNode))
-  ) {
-    return;
-  }
+  // コピーするために選んだ文字の選択を消さない
+  if (hasTextSelectionIn(widgetEl)) return;
 
   const view = EditorView.findFromDOM(widgetEl);
   if (!view || !isLivePreview(view.state)) return;
@@ -347,19 +354,157 @@ function handleCalloutClick(event) {
   view.dispatch({ selection: { anchor: pos }, scrollIntoView: true });
 }
 
+// --- クリックした行を画面の同じ高さに残す ---
+// callout の表示が切り替わると高さが変わり、CodeMirror は画面の一番上の行に合わせて画面を動かす。
+// その行が callout の中だと、callout の先頭まで画面が飛ぶので、代わりにクリックした行が動かないようにする。
+
+// クリックしてからこの時間のうちに起きた高さの変化だけを打ち消す
+const KEEP_CLICKED_BLOCK_MS = 500;
+
+let clickedBlock = null;
+
+function screenTopOf(view, pos) {
+  return view.lineBlockAt(pos).top + view.documentTop;
+}
+
+// クリックした高さにある行を返す。callout の中なら、表示が切り替わっても残る callout の先頭の行を返す
+function blockStartAtHeight(view, y) {
+  const rect = view.contentDOM.getBoundingClientRect();
+  const pos = view.posAtCoords({ x: rect.left + rect.width / 2, y }, false);
+  const line = view.state.doc.lineAt(pos);
+  const callout = findCallout(view.state, line.number);
+  return callout ? view.state.doc.line(callout.first).from : line.from;
+}
+
+function rememberClickedBlock(view, event) {
+  const pos = blockStartAtHeight(view, event.clientY);
+  clickedBlock = {
+    view,
+    pos,
+    top: screenTopOf(view, pos),
+    until: Date.now() + KEEP_CLICKED_BLOCK_MS,
+    x: event.clientX,
+    y: event.clientY,
+  };
+}
+
+function restoreClickedBlock(view) {
+  if (!clickedBlock || clickedBlock.view !== view || Date.now() > clickedBlock.until) return;
+  const diff = screenTopOf(view, clickedBlock.pos) - clickedBlock.top;
+  if (Math.abs(diff) >= 1) view.scrollDOM.scrollTop += diff;
+}
+
+// CodeMirror は高さを測る処理の最後に、画面の一番上の行に合わせてスクロール位置を書き換える。
+// それより後に直すため、測る処理の中から queueMicrotask で、測る処理が終わった直後に回す
+const keepClickedBlockPlugin = ViewPlugin.fromClass(
+  class {
+    update(update) {
+      if (!clickedBlock || clickedBlock.view !== update.view) return;
+      if (!update.selectionSet && !update.heightChanged && !update.geometryChanged) return;
+      const view = update.view;
+      view.requestMeasure({
+        key: "callout-live-edit-keep-clicked-block",
+        read: () => null,
+        write: () => queueMicrotask(() => restoreClickedBlock(view)),
+      });
+    }
+  }
+);
+
+// --- 本文の横のクリック ---
+// 本文の左右の余白や行番号をクリックすると、ふつうはエディタからフォーカスが外れるだけで、カーソルは元の場所に残る。
+// 代わりに、クリックした高さの行にカーソルを置く。callout の横なら、callout の前後の行に置いて callout から出る。
+
+function isOnScrollbar(view, event) {
+  const rect = view.scrollDOM.getBoundingClientRect();
+  return event.clientX >= rect.left + view.scrollDOM.clientWidth;
+}
+
+// 本文の外の、何も置かれていない場所か（タイトルやプロパティの欄、折りたたみの印などは含まない）
+function isBesideText(view, target) {
+  if (target === view.scrollDOM || target === view.dom) return true;
+  if (target.classList.contains("cm-sizer") || target.classList.contains("cm-contentContainer")) return true;
+  return Boolean(target.closest(".cm-gutters")) && !target.closest(".cm-foldGutter");
+}
+
+function isBesideContentHeight(view, y) {
+  const rect = view.contentDOM.getBoundingClientRect();
+  return y >= rect.top && y <= rect.bottom;
+}
+
+// callout の上半分の横なら callout の前の行の末尾、下半分の横なら callout の後ろの行の先頭を返す
+function positionOutsideCallout(view, callout, y) {
+  const doc = view.state.doc;
+  const top = screenTopOf(view, doc.line(callout.first).from);
+  const bottom = view.lineBlockAt(doc.line(callout.last).from).bottom + view.documentTop;
+  const before = callout.first > 1 ? doc.line(callout.first - 1).to : null;
+  const after = callout.last < doc.lines ? doc.line(callout.last + 1).from : null;
+  if (y < (top + bottom) / 2) return before ?? after;
+  return after ?? before;
+}
+
+function positionBesideText(view, event) {
+  const rect = view.contentDOM.getBoundingClientRect();
+  const x = Math.min(Math.max(event.clientX, rect.left + 1), rect.right - 1);
+  const pos = view.posAtCoords({ x, y: event.clientY }, false);
+  const callout = findCallout(view.state, view.state.doc.lineAt(pos).number);
+  return callout ? positionOutsideCallout(view, callout, event.clientY) : pos;
+}
+
+function handleMouseDown(event) {
+  if (event.button !== 0 || event.detail > 1) return;
+  if (event.shiftKey || event.metaKey || event.ctrlKey || event.altKey) return;
+  const target = event.target;
+  if (!target || typeof target.closest !== "function") return;
+  const editorEl = target.closest(".cm-editor");
+  const view = editorEl && EditorView.findFromDOM(editorEl);
+  if (!view || !isLivePreview(view.state) || isOnScrollbar(view, event)) return;
+  if (!isBesideContentHeight(view, event.clientY)) return;
+
+  rememberClickedBlock(view, event);
+  if (!isBesideText(view, target)) return;
+  const pos = positionBesideText(view, event);
+  if (pos === null) return;
+  // フォーカスが本文の外の要素に移らないように止める
+  event.preventDefault();
+  view.focus();
+  view.dispatch({ selection: { anchor: pos }, userEvent: "select.pointer" });
+}
+
+// キー入力、ドラッグ、ホイールでのスクロールが始まったら、クリックした行を残す処理をやめる。
+// カーソルを画面に入れるスクロールや、ドラッグ中の自動スクロールを打ち消さないため
+function forgetClickedBlock() {
+  clickedBlock = null;
+}
+
+// ドラッグとみなす、マウスを押してから動かした距離
+const DRAG_THRESHOLD_PX = 4;
+
+function forgetClickedBlockOnDrag(event) {
+  if (!clickedBlock || event.buttons === 0) return;
+  if (Math.hypot(event.clientX - clickedBlock.x, event.clientY - clickedBlock.y) > DRAG_THRESHOLD_PX) {
+    forgetClickedBlock();
+  }
+}
+
+function registerDocumentEvents(plugin, doc) {
+  // Obsidian と CodeMirror の処理より先に受け取るために capture を使う
+  plugin.registerDomEvent(doc, "click", handleCalloutClick, { capture: true });
+  plugin.registerDomEvent(doc, "mousedown", handleMouseDown, { capture: true });
+  plugin.registerDomEvent(doc, "keydown", forgetClickedBlock, { capture: true });
+  plugin.registerDomEvent(doc, "wheel", forgetClickedBlock, { capture: true, passive: true });
+  plugin.registerDomEvent(doc, "mousemove", forgetClickedBlockOnDrag, { capture: true, passive: true });
+}
+
 class CalloutLiveEditPlugin extends obsidian.Plugin {
   async onload() {
-    // Obsidian 側の処理より先に受け取るために capture を使う
-    this.registerDomEvent(document, "click", handleCalloutClick, { capture: true });
+    registerDocumentEvents(this, document);
     // 別ウィンドウで開いたノートにも同じ処理を付ける
-    this.registerEvent(
-      this.app.workspace.on("window-open", (_, win) => {
-        this.registerDomEvent(win.document, "click", handleCalloutClick, { capture: true });
-      })
-    );
+    this.registerEvent(this.app.workspace.on("window-open", (_, win) => registerDocumentEvents(this, win.document)));
 
     this.registerEditorExtension([
       calloutEditPlugin,
+      keepClickedBlockPlugin,
       keepCursorAfterPrefix,
       Prec.high(
         keymap.of([
