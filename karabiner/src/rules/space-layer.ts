@@ -24,16 +24,14 @@ const commonLayerKeys = {
   s: toKey('left_arrow'),
   d: toKey('down_arrow'),
   f: toKey('right_arrow'),
-  // 左手の上の段とホーム段の外側は、apple-keyboards-d-layer の削除と同じ並びにする
-  // 上の段は内側が行頭・行末、外側が 1 単語。ホーム段の外側が 2 文字
-  w: toKey('left_arrow', 'left_command'),
-  r: toKey('right_arrow', 'left_command'),
-  q: toKey('left_arrow', 'left_option'),
-  t: toKey('right_arrow', 'left_option'),
-  // 日本語では Option での単語移動がどこまで動くか予想しにくいので、2 文字ずつ動かす
-  // Karabiner は最後のキーだけを離すまで押したままにするので、押し続けると 2 文字動いたあと 1 文字ずつ動き続ける
-  a: [toKey('left_arrow'), toKey('left_arrow')],
-  g: [toKey('right_arrow'), toKey('right_arrow')],
+  // W / R で 1 単語、A / G で行頭・行末まで動かす
+  w: toKey('left_arrow', 'left_option'),
+  r: toKey('right_arrow', 'left_option'),
+  a: toKey('left_arrow', 'left_command'),
+  g: toKey('right_arrow', 'left_command'),
+  // Q / T は Option+↓ / Option+↑。ふつうは段落の末尾・先頭へ動き、VS Code などでは今いる行を下・上へ移す
+  q: toKey('down_arrow', 'left_option'),
+  t: toKey('up_arrow', 'left_option'),
   // 下の段で、上の S / F の動きと、行頭・行末までを、選択しながら動かす
   x: toKey('left_arrow', 'left_shift'),
   v: toKey('right_arrow', 'left_shift'),

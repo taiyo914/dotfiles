@@ -2851,7 +2851,7 @@
                                             }
                                         ],
                                         "key_code": "left_arrow",
-                                        "modifiers": ["left_command"]
+                                        "modifiers": ["left_option"]
                                     },
                                     {
                                         "conditions": [
@@ -3036,7 +3036,7 @@
                                             }
                                         ],
                                         "key_code": "left_arrow",
-                                        "modifiers": ["left_command"]
+                                        "modifiers": ["left_option"]
                                     },
                                     {
                                         "conditions": [
@@ -3194,7 +3194,7 @@
                                             }
                                         ],
                                         "key_code": "right_arrow",
-                                        "modifiers": ["left_command"]
+                                        "modifiers": ["left_option"]
                                     },
                                     {
                                         "conditions": [
@@ -3379,7 +3379,7 @@
                                             }
                                         ],
                                         "key_code": "right_arrow",
-                                        "modifiers": ["left_command"]
+                                        "modifiers": ["left_option"]
                                     },
                                     {
                                         "conditions": [
@@ -3504,7 +3504,7 @@
                                     }
                                 ],
                                 "from": {
-                                    "key_code": "q",
+                                    "key_code": "a",
                                     "modifiers": { "optional": ["shift", "caps_lock"] }
                                 },
                                 "parameters": { "basic.to_delayed_action_delay_milliseconds": 1000 },
@@ -3537,7 +3537,7 @@
                                             }
                                         ],
                                         "key_code": "left_arrow",
-                                        "modifiers": ["left_option"]
+                                        "modifiers": ["left_command"]
                                     },
                                     {
                                         "conditions": [
@@ -3567,7 +3567,7 @@
                                                 "value": 0
                                             }
                                         ],
-                                        "key_code": "q"
+                                        "key_code": "a"
                                     },
                                     {
                                         "conditions": [
@@ -3632,7 +3632,7 @@
                                                     "value": 7
                                                 }
                                             ],
-                                            "key_code": "q"
+                                            "key_code": "a"
                                         },
                                         {
                                             "conditions": [
@@ -3689,7 +3689,7 @@
                                     }
                                 ],
                                 "from": {
-                                    "key_code": "q",
+                                    "key_code": "a",
                                     "modifiers": { "optional": ["any"] }
                                 },
                                 "parameters": { "basic.to_delayed_action_delay_milliseconds": 1000 },
@@ -3722,7 +3722,7 @@
                                             }
                                         ],
                                         "key_code": "left_arrow",
-                                        "modifiers": ["left_option"]
+                                        "modifiers": ["left_command"]
                                     },
                                     {
                                         "conditions": [
@@ -3752,7 +3752,7 @@
                                                 "value": 0
                                             }
                                         ],
-                                        "key_code": "q"
+                                        "key_code": "a"
                                     },
                                     {
                                         "conditions": [
@@ -3799,7 +3799,7 @@
                                                     "value": 7
                                                 }
                                             ],
-                                            "key_code": "q"
+                                            "key_code": "a"
                                         },
                                         {
                                             "conditions": [
@@ -3807,6 +3807,692 @@
                                                     "name": "space_pending_key",
                                                     "type": "variable_if",
                                                     "value": 7
+                                                }
+                                            ],
+                                            "set_variable": {
+                                                "name": "space_layer",
+                                                "value": 0
+                                            }
+                                        },
+                                        {
+                                            "set_variable": {
+                                                "name": "space_pending_key",
+                                                "value": 0
+                                            }
+                                        }
+                                    ],
+                                    "to_if_invoked": []
+                                },
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "name": "space_pending_key",
+                                        "type": "variable_if",
+                                        "value": 0
+                                    },
+                                    {
+                                        "name": "space_layer",
+                                        "type": "variable_if",
+                                        "value": 1
+                                    },
+                                    {
+                                        "expression": "system.now.milliseconds - space_down_ms < 125",
+                                        "type": "expression_if"
+                                    },
+                                    {
+                                        "input_sources": [{ "language": "^ja$" }],
+                                        "type": "input_source_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "g",
+                                    "modifiers": { "optional": ["shift", "caps_lock"] }
+                                },
+                                "parameters": { "basic.to_delayed_action_delay_milliseconds": 1000 },
+                                "to": [
+                                    {
+                                        "set_variable": {
+                                            "name": "space_pending_key",
+                                            "value": 8
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "space_used",
+                                            "value": 1
+                                        }
+                                    }
+                                ],
+                                "to_after_key_up": [
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "space_pending_key",
+                                                "type": "variable_if",
+                                                "value": 8
+                                            },
+                                            {
+                                                "name": "space_layer",
+                                                "type": "variable_if",
+                                                "value": 1
+                                            }
+                                        ],
+                                        "key_code": "right_arrow",
+                                        "modifiers": ["left_command"]
+                                    },
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "space_pending_key",
+                                                "type": "variable_if",
+                                                "value": 8
+                                            },
+                                            {
+                                                "name": "space_layer",
+                                                "type": "variable_if",
+                                                "value": 0
+                                            }
+                                        ],
+                                        "key_code": "spacebar"
+                                    },
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "space_pending_key",
+                                                "type": "variable_if",
+                                                "value": 8
+                                            },
+                                            {
+                                                "name": "space_layer",
+                                                "type": "variable_if",
+                                                "value": 0
+                                            }
+                                        ],
+                                        "key_code": "g"
+                                    },
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "space_pending_key",
+                                                "type": "variable_if",
+                                                "value": 8
+                                            },
+                                            {
+                                                "name": "space_layer",
+                                                "type": "variable_if",
+                                                "value": 0
+                                            }
+                                        ],
+                                        "set_variable": {
+                                            "name": "ime_composing",
+                                            "value": 1
+                                        }
+                                    },
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "space_pending_key",
+                                                "type": "variable_if",
+                                                "value": 8
+                                            },
+                                            {
+                                                "name": "space_layer",
+                                                "type": "variable_if",
+                                                "value": 0
+                                            }
+                                        ],
+                                        "set_variable": {
+                                            "name": "space_layer",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "space_pending_key",
+                                            "value": 0
+                                        }
+                                    }
+                                ],
+                                "to_delayed_action": {
+                                    "to_if_canceled": [
+                                        {
+                                            "conditions": [
+                                                {
+                                                    "name": "space_pending_key",
+                                                    "type": "variable_if",
+                                                    "value": 8
+                                                }
+                                            ],
+                                            "key_code": "spacebar"
+                                        },
+                                        {
+                                            "conditions": [
+                                                {
+                                                    "name": "space_pending_key",
+                                                    "type": "variable_if",
+                                                    "value": 8
+                                                }
+                                            ],
+                                            "key_code": "g"
+                                        },
+                                        {
+                                            "conditions": [
+                                                {
+                                                    "name": "space_pending_key",
+                                                    "type": "variable_if",
+                                                    "value": 8
+                                                }
+                                            ],
+                                            "set_variable": {
+                                                "name": "ime_composing",
+                                                "value": 1
+                                            }
+                                        },
+                                        {
+                                            "conditions": [
+                                                {
+                                                    "name": "space_pending_key",
+                                                    "type": "variable_if",
+                                                    "value": 8
+                                                }
+                                            ],
+                                            "set_variable": {
+                                                "name": "space_layer",
+                                                "value": 0
+                                            }
+                                        },
+                                        {
+                                            "set_variable": {
+                                                "name": "space_pending_key",
+                                                "value": 0
+                                            }
+                                        }
+                                    ],
+                                    "to_if_invoked": []
+                                },
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "name": "space_pending_key",
+                                        "type": "variable_if",
+                                        "value": 0
+                                    },
+                                    {
+                                        "name": "space_layer",
+                                        "type": "variable_if",
+                                        "value": 1
+                                    },
+                                    {
+                                        "expression": "system.now.milliseconds - space_down_ms < 125",
+                                        "type": "expression_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "g",
+                                    "modifiers": { "optional": ["any"] }
+                                },
+                                "parameters": { "basic.to_delayed_action_delay_milliseconds": 1000 },
+                                "to": [
+                                    {
+                                        "set_variable": {
+                                            "name": "space_pending_key",
+                                            "value": 8
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "space_used",
+                                            "value": 1
+                                        }
+                                    }
+                                ],
+                                "to_after_key_up": [
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "space_pending_key",
+                                                "type": "variable_if",
+                                                "value": 8
+                                            },
+                                            {
+                                                "name": "space_layer",
+                                                "type": "variable_if",
+                                                "value": 1
+                                            }
+                                        ],
+                                        "key_code": "right_arrow",
+                                        "modifiers": ["left_command"]
+                                    },
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "space_pending_key",
+                                                "type": "variable_if",
+                                                "value": 8
+                                            },
+                                            {
+                                                "name": "space_layer",
+                                                "type": "variable_if",
+                                                "value": 0
+                                            }
+                                        ],
+                                        "key_code": "spacebar"
+                                    },
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "space_pending_key",
+                                                "type": "variable_if",
+                                                "value": 8
+                                            },
+                                            {
+                                                "name": "space_layer",
+                                                "type": "variable_if",
+                                                "value": 0
+                                            }
+                                        ],
+                                        "key_code": "g"
+                                    },
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "space_pending_key",
+                                                "type": "variable_if",
+                                                "value": 8
+                                            },
+                                            {
+                                                "name": "space_layer",
+                                                "type": "variable_if",
+                                                "value": 0
+                                            }
+                                        ],
+                                        "set_variable": {
+                                            "name": "space_layer",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "space_pending_key",
+                                            "value": 0
+                                        }
+                                    }
+                                ],
+                                "to_delayed_action": {
+                                    "to_if_canceled": [
+                                        {
+                                            "conditions": [
+                                                {
+                                                    "name": "space_pending_key",
+                                                    "type": "variable_if",
+                                                    "value": 8
+                                                }
+                                            ],
+                                            "key_code": "spacebar"
+                                        },
+                                        {
+                                            "conditions": [
+                                                {
+                                                    "name": "space_pending_key",
+                                                    "type": "variable_if",
+                                                    "value": 8
+                                                }
+                                            ],
+                                            "key_code": "g"
+                                        },
+                                        {
+                                            "conditions": [
+                                                {
+                                                    "name": "space_pending_key",
+                                                    "type": "variable_if",
+                                                    "value": 8
+                                                }
+                                            ],
+                                            "set_variable": {
+                                                "name": "space_layer",
+                                                "value": 0
+                                            }
+                                        },
+                                        {
+                                            "set_variable": {
+                                                "name": "space_pending_key",
+                                                "value": 0
+                                            }
+                                        }
+                                    ],
+                                    "to_if_invoked": []
+                                },
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "name": "space_pending_key",
+                                        "type": "variable_if",
+                                        "value": 0
+                                    },
+                                    {
+                                        "name": "space_layer",
+                                        "type": "variable_if",
+                                        "value": 1
+                                    },
+                                    {
+                                        "expression": "system.now.milliseconds - space_down_ms < 125",
+                                        "type": "expression_if"
+                                    },
+                                    {
+                                        "input_sources": [{ "language": "^ja$" }],
+                                        "type": "input_source_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "q",
+                                    "modifiers": { "optional": ["shift", "caps_lock"] }
+                                },
+                                "parameters": { "basic.to_delayed_action_delay_milliseconds": 1000 },
+                                "to": [
+                                    {
+                                        "set_variable": {
+                                            "name": "space_pending_key",
+                                            "value": 9
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "space_used",
+                                            "value": 1
+                                        }
+                                    }
+                                ],
+                                "to_after_key_up": [
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "space_pending_key",
+                                                "type": "variable_if",
+                                                "value": 9
+                                            },
+                                            {
+                                                "name": "space_layer",
+                                                "type": "variable_if",
+                                                "value": 1
+                                            }
+                                        ],
+                                        "key_code": "down_arrow",
+                                        "modifiers": ["left_option"]
+                                    },
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "space_pending_key",
+                                                "type": "variable_if",
+                                                "value": 9
+                                            },
+                                            {
+                                                "name": "space_layer",
+                                                "type": "variable_if",
+                                                "value": 0
+                                            }
+                                        ],
+                                        "key_code": "spacebar"
+                                    },
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "space_pending_key",
+                                                "type": "variable_if",
+                                                "value": 9
+                                            },
+                                            {
+                                                "name": "space_layer",
+                                                "type": "variable_if",
+                                                "value": 0
+                                            }
+                                        ],
+                                        "key_code": "q"
+                                    },
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "space_pending_key",
+                                                "type": "variable_if",
+                                                "value": 9
+                                            },
+                                            {
+                                                "name": "space_layer",
+                                                "type": "variable_if",
+                                                "value": 0
+                                            }
+                                        ],
+                                        "set_variable": {
+                                            "name": "ime_composing",
+                                            "value": 1
+                                        }
+                                    },
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "space_pending_key",
+                                                "type": "variable_if",
+                                                "value": 9
+                                            },
+                                            {
+                                                "name": "space_layer",
+                                                "type": "variable_if",
+                                                "value": 0
+                                            }
+                                        ],
+                                        "set_variable": {
+                                            "name": "space_layer",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "space_pending_key",
+                                            "value": 0
+                                        }
+                                    }
+                                ],
+                                "to_delayed_action": {
+                                    "to_if_canceled": [
+                                        {
+                                            "conditions": [
+                                                {
+                                                    "name": "space_pending_key",
+                                                    "type": "variable_if",
+                                                    "value": 9
+                                                }
+                                            ],
+                                            "key_code": "spacebar"
+                                        },
+                                        {
+                                            "conditions": [
+                                                {
+                                                    "name": "space_pending_key",
+                                                    "type": "variable_if",
+                                                    "value": 9
+                                                }
+                                            ],
+                                            "key_code": "q"
+                                        },
+                                        {
+                                            "conditions": [
+                                                {
+                                                    "name": "space_pending_key",
+                                                    "type": "variable_if",
+                                                    "value": 9
+                                                }
+                                            ],
+                                            "set_variable": {
+                                                "name": "ime_composing",
+                                                "value": 1
+                                            }
+                                        },
+                                        {
+                                            "conditions": [
+                                                {
+                                                    "name": "space_pending_key",
+                                                    "type": "variable_if",
+                                                    "value": 9
+                                                }
+                                            ],
+                                            "set_variable": {
+                                                "name": "space_layer",
+                                                "value": 0
+                                            }
+                                        },
+                                        {
+                                            "set_variable": {
+                                                "name": "space_pending_key",
+                                                "value": 0
+                                            }
+                                        }
+                                    ],
+                                    "to_if_invoked": []
+                                },
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "name": "space_pending_key",
+                                        "type": "variable_if",
+                                        "value": 0
+                                    },
+                                    {
+                                        "name": "space_layer",
+                                        "type": "variable_if",
+                                        "value": 1
+                                    },
+                                    {
+                                        "expression": "system.now.milliseconds - space_down_ms < 125",
+                                        "type": "expression_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "q",
+                                    "modifiers": { "optional": ["any"] }
+                                },
+                                "parameters": { "basic.to_delayed_action_delay_milliseconds": 1000 },
+                                "to": [
+                                    {
+                                        "set_variable": {
+                                            "name": "space_pending_key",
+                                            "value": 9
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "space_used",
+                                            "value": 1
+                                        }
+                                    }
+                                ],
+                                "to_after_key_up": [
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "space_pending_key",
+                                                "type": "variable_if",
+                                                "value": 9
+                                            },
+                                            {
+                                                "name": "space_layer",
+                                                "type": "variable_if",
+                                                "value": 1
+                                            }
+                                        ],
+                                        "key_code": "down_arrow",
+                                        "modifiers": ["left_option"]
+                                    },
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "space_pending_key",
+                                                "type": "variable_if",
+                                                "value": 9
+                                            },
+                                            {
+                                                "name": "space_layer",
+                                                "type": "variable_if",
+                                                "value": 0
+                                            }
+                                        ],
+                                        "key_code": "spacebar"
+                                    },
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "space_pending_key",
+                                                "type": "variable_if",
+                                                "value": 9
+                                            },
+                                            {
+                                                "name": "space_layer",
+                                                "type": "variable_if",
+                                                "value": 0
+                                            }
+                                        ],
+                                        "key_code": "q"
+                                    },
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "space_pending_key",
+                                                "type": "variable_if",
+                                                "value": 9
+                                            },
+                                            {
+                                                "name": "space_layer",
+                                                "type": "variable_if",
+                                                "value": 0
+                                            }
+                                        ],
+                                        "set_variable": {
+                                            "name": "space_layer",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "space_pending_key",
+                                            "value": 0
+                                        }
+                                    }
+                                ],
+                                "to_delayed_action": {
+                                    "to_if_canceled": [
+                                        {
+                                            "conditions": [
+                                                {
+                                                    "name": "space_pending_key",
+                                                    "type": "variable_if",
+                                                    "value": 9
+                                                }
+                                            ],
+                                            "key_code": "spacebar"
+                                        },
+                                        {
+                                            "conditions": [
+                                                {
+                                                    "name": "space_pending_key",
+                                                    "type": "variable_if",
+                                                    "value": 9
+                                                }
+                                            ],
+                                            "key_code": "q"
+                                        },
+                                        {
+                                            "conditions": [
+                                                {
+                                                    "name": "space_pending_key",
+                                                    "type": "variable_if",
+                                                    "value": 9
                                                 }
                                             ],
                                             "set_variable": {
@@ -3857,7 +4543,7 @@
                                     {
                                         "set_variable": {
                                             "name": "space_pending_key",
-                                            "value": 8
+                                            "value": 10
                                         }
                                     },
                                     {
@@ -3873,7 +4559,7 @@
                                             {
                                                 "name": "space_pending_key",
                                                 "type": "variable_if",
-                                                "value": 8
+                                                "value": 10
                                             },
                                             {
                                                 "name": "space_layer",
@@ -3881,7 +4567,7 @@
                                                 "value": 1
                                             }
                                         ],
-                                        "key_code": "right_arrow",
+                                        "key_code": "up_arrow",
                                         "modifiers": ["left_option", "left_command"]
                                     },
                                     {
@@ -3889,7 +4575,7 @@
                                             {
                                                 "name": "space_pending_key",
                                                 "type": "variable_if",
-                                                "value": 8
+                                                "value": 10
                                             },
                                             {
                                                 "name": "space_layer",
@@ -3905,7 +4591,7 @@
                                             {
                                                 "name": "space_pending_key",
                                                 "type": "variable_if",
-                                                "value": 8
+                                                "value": 10
                                             },
                                             {
                                                 "name": "space_layer",
@@ -3921,7 +4607,7 @@
                                             {
                                                 "name": "space_pending_key",
                                                 "type": "variable_if",
-                                                "value": 8
+                                                "value": 10
                                             },
                                             {
                                                 "name": "space_layer",
@@ -3948,7 +4634,7 @@
                                                 {
                                                     "name": "space_pending_key",
                                                     "type": "variable_if",
-                                                    "value": 8
+                                                    "value": 10
                                                 }
                                             ],
                                             "key_code": "spacebar",
@@ -3959,7 +4645,7 @@
                                                 {
                                                     "name": "space_pending_key",
                                                     "type": "variable_if",
-                                                    "value": 8
+                                                    "value": 10
                                                 }
                                             ],
                                             "key_code": "t",
@@ -3970,7 +4656,7 @@
                                                 {
                                                     "name": "space_pending_key",
                                                     "type": "variable_if",
-                                                    "value": 8
+                                                    "value": 10
                                                 }
                                             ],
                                             "set_variable": {
@@ -4021,7 +4707,7 @@
                                     {
                                         "set_variable": {
                                             "name": "space_pending_key",
-                                            "value": 8
+                                            "value": 10
                                         }
                                     },
                                     {
@@ -4037,7 +4723,7 @@
                                             {
                                                 "name": "space_pending_key",
                                                 "type": "variable_if",
-                                                "value": 8
+                                                "value": 10
                                             },
                                             {
                                                 "name": "space_layer",
@@ -4045,7 +4731,7 @@
                                                 "value": 1
                                             }
                                         ],
-                                        "key_code": "right_arrow",
+                                        "key_code": "up_arrow",
                                         "modifiers": ["left_option", "left_command", "left_control"]
                                     },
                                     {
@@ -4053,7 +4739,7 @@
                                             {
                                                 "name": "space_pending_key",
                                                 "type": "variable_if",
-                                                "value": 8
+                                                "value": 10
                                             },
                                             {
                                                 "name": "space_layer",
@@ -4069,7 +4755,7 @@
                                             {
                                                 "name": "space_pending_key",
                                                 "type": "variable_if",
-                                                "value": 8
+                                                "value": 10
                                             },
                                             {
                                                 "name": "space_layer",
@@ -4085,7 +4771,7 @@
                                             {
                                                 "name": "space_pending_key",
                                                 "type": "variable_if",
-                                                "value": 8
+                                                "value": 10
                                             },
                                             {
                                                 "name": "space_layer",
@@ -4112,7 +4798,7 @@
                                                 {
                                                     "name": "space_pending_key",
                                                     "type": "variable_if",
-                                                    "value": 8
+                                                    "value": 10
                                                 }
                                             ],
                                             "key_code": "spacebar",
@@ -4123,7 +4809,7 @@
                                                 {
                                                     "name": "space_pending_key",
                                                     "type": "variable_if",
-                                                    "value": 8
+                                                    "value": 10
                                                 }
                                             ],
                                             "key_code": "y",
@@ -4134,7 +4820,7 @@
                                                 {
                                                     "name": "space_pending_key",
                                                     "type": "variable_if",
-                                                    "value": 8
+                                                    "value": 10
                                                 }
                                             ],
                                             "set_variable": {
@@ -4183,7 +4869,7 @@
                                     {
                                         "set_variable": {
                                             "name": "space_pending_key",
-                                            "value": 8
+                                            "value": 10
                                         }
                                     },
                                     {
@@ -4199,7 +4885,7 @@
                                             {
                                                 "name": "space_pending_key",
                                                 "type": "variable_if",
-                                                "value": 8
+                                                "value": 10
                                             },
                                             {
                                                 "name": "space_layer",
@@ -4207,7 +4893,7 @@
                                                 "value": 1
                                             }
                                         ],
-                                        "key_code": "right_arrow",
+                                        "key_code": "up_arrow",
                                         "modifiers": ["left_option"]
                                     },
                                     {
@@ -4215,7 +4901,7 @@
                                             {
                                                 "name": "space_pending_key",
                                                 "type": "variable_if",
-                                                "value": 8
+                                                "value": 10
                                             },
                                             {
                                                 "name": "space_layer",
@@ -4230,7 +4916,7 @@
                                             {
                                                 "name": "space_pending_key",
                                                 "type": "variable_if",
-                                                "value": 8
+                                                "value": 10
                                             },
                                             {
                                                 "name": "space_layer",
@@ -4245,7 +4931,7 @@
                                             {
                                                 "name": "space_pending_key",
                                                 "type": "variable_if",
-                                                "value": 8
+                                                "value": 10
                                             },
                                             {
                                                 "name": "space_layer",
@@ -4263,7 +4949,7 @@
                                             {
                                                 "name": "space_pending_key",
                                                 "type": "variable_if",
-                                                "value": 8
+                                                "value": 10
                                             },
                                             {
                                                 "name": "space_layer",
@@ -4290,7 +4976,7 @@
                                                 {
                                                     "name": "space_pending_key",
                                                     "type": "variable_if",
-                                                    "value": 8
+                                                    "value": 10
                                                 }
                                             ],
                                             "key_code": "spacebar"
@@ -4300,7 +4986,7 @@
                                                 {
                                                     "name": "space_pending_key",
                                                     "type": "variable_if",
-                                                    "value": 8
+                                                    "value": 10
                                                 }
                                             ],
                                             "key_code": "t"
@@ -4310,7 +4996,7 @@
                                                 {
                                                     "name": "space_pending_key",
                                                     "type": "variable_if",
-                                                    "value": 8
+                                                    "value": 10
                                                 }
                                             ],
                                             "set_variable": {
@@ -4323,7 +5009,7 @@
                                                 {
                                                     "name": "space_pending_key",
                                                     "type": "variable_if",
-                                                    "value": 8
+                                                    "value": 10
                                                 }
                                             ],
                                             "set_variable": {
@@ -4368,7 +5054,7 @@
                                     {
                                         "set_variable": {
                                             "name": "space_pending_key",
-                                            "value": 8
+                                            "value": 10
                                         }
                                     },
                                     {
@@ -4384,7 +5070,7 @@
                                             {
                                                 "name": "space_pending_key",
                                                 "type": "variable_if",
-                                                "value": 8
+                                                "value": 10
                                             },
                                             {
                                                 "name": "space_layer",
@@ -4392,7 +5078,7 @@
                                                 "value": 1
                                             }
                                         ],
-                                        "key_code": "right_arrow",
+                                        "key_code": "up_arrow",
                                         "modifiers": ["left_option"]
                                     },
                                     {
@@ -4400,7 +5086,7 @@
                                             {
                                                 "name": "space_pending_key",
                                                 "type": "variable_if",
-                                                "value": 8
+                                                "value": 10
                                             },
                                             {
                                                 "name": "space_layer",
@@ -4415,7 +5101,7 @@
                                             {
                                                 "name": "space_pending_key",
                                                 "type": "variable_if",
-                                                "value": 8
+                                                "value": 10
                                             },
                                             {
                                                 "name": "space_layer",
@@ -4430,7 +5116,7 @@
                                             {
                                                 "name": "space_pending_key",
                                                 "type": "variable_if",
-                                                "value": 8
+                                                "value": 10
                                             },
                                             {
                                                 "name": "space_layer",
@@ -4457,7 +5143,7 @@
                                                 {
                                                     "name": "space_pending_key",
                                                     "type": "variable_if",
-                                                    "value": 8
+                                                    "value": 10
                                                 }
                                             ],
                                             "key_code": "spacebar"
@@ -4467,752 +5153,10 @@
                                                 {
                                                     "name": "space_pending_key",
                                                     "type": "variable_if",
-                                                    "value": 8
+                                                    "value": 10
                                                 }
                                             ],
                                             "key_code": "t"
-                                        },
-                                        {
-                                            "conditions": [
-                                                {
-                                                    "name": "space_pending_key",
-                                                    "type": "variable_if",
-                                                    "value": 8
-                                                }
-                                            ],
-                                            "set_variable": {
-                                                "name": "space_layer",
-                                                "value": 0
-                                            }
-                                        },
-                                        {
-                                            "set_variable": {
-                                                "name": "space_pending_key",
-                                                "value": 0
-                                            }
-                                        }
-                                    ],
-                                    "to_if_invoked": []
-                                },
-                                "type": "basic"
-                            },
-                            {
-                                "conditions": [
-                                    {
-                                        "name": "space_pending_key",
-                                        "type": "variable_if",
-                                        "value": 0
-                                    },
-                                    {
-                                        "name": "space_layer",
-                                        "type": "variable_if",
-                                        "value": 1
-                                    },
-                                    {
-                                        "expression": "system.now.milliseconds - space_down_ms < 125",
-                                        "type": "expression_if"
-                                    },
-                                    {
-                                        "input_sources": [{ "language": "^ja$" }],
-                                        "type": "input_source_if"
-                                    }
-                                ],
-                                "from": {
-                                    "key_code": "a",
-                                    "modifiers": { "optional": ["shift", "caps_lock"] }
-                                },
-                                "parameters": { "basic.to_delayed_action_delay_milliseconds": 1000 },
-                                "to": [
-                                    {
-                                        "set_variable": {
-                                            "name": "space_pending_key",
-                                            "value": 9
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "space_used",
-                                            "value": 1
-                                        }
-                                    }
-                                ],
-                                "to_after_key_up": [
-                                    {
-                                        "conditions": [
-                                            {
-                                                "name": "space_pending_key",
-                                                "type": "variable_if",
-                                                "value": 9
-                                            },
-                                            {
-                                                "name": "space_layer",
-                                                "type": "variable_if",
-                                                "value": 1
-                                            }
-                                        ],
-                                        "key_code": "left_arrow"
-                                    },
-                                    {
-                                        "conditions": [
-                                            {
-                                                "name": "space_pending_key",
-                                                "type": "variable_if",
-                                                "value": 9
-                                            },
-                                            {
-                                                "name": "space_layer",
-                                                "type": "variable_if",
-                                                "value": 1
-                                            }
-                                        ],
-                                        "key_code": "left_arrow"
-                                    },
-                                    {
-                                        "conditions": [
-                                            {
-                                                "name": "space_pending_key",
-                                                "type": "variable_if",
-                                                "value": 9
-                                            },
-                                            {
-                                                "name": "space_layer",
-                                                "type": "variable_if",
-                                                "value": 0
-                                            }
-                                        ],
-                                        "key_code": "spacebar"
-                                    },
-                                    {
-                                        "conditions": [
-                                            {
-                                                "name": "space_pending_key",
-                                                "type": "variable_if",
-                                                "value": 9
-                                            },
-                                            {
-                                                "name": "space_layer",
-                                                "type": "variable_if",
-                                                "value": 0
-                                            }
-                                        ],
-                                        "key_code": "a"
-                                    },
-                                    {
-                                        "conditions": [
-                                            {
-                                                "name": "space_pending_key",
-                                                "type": "variable_if",
-                                                "value": 9
-                                            },
-                                            {
-                                                "name": "space_layer",
-                                                "type": "variable_if",
-                                                "value": 0
-                                            }
-                                        ],
-                                        "set_variable": {
-                                            "name": "ime_composing",
-                                            "value": 1
-                                        }
-                                    },
-                                    {
-                                        "conditions": [
-                                            {
-                                                "name": "space_pending_key",
-                                                "type": "variable_if",
-                                                "value": 9
-                                            },
-                                            {
-                                                "name": "space_layer",
-                                                "type": "variable_if",
-                                                "value": 0
-                                            }
-                                        ],
-                                        "set_variable": {
-                                            "name": "space_layer",
-                                            "value": 0
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "space_pending_key",
-                                            "value": 0
-                                        }
-                                    }
-                                ],
-                                "to_delayed_action": {
-                                    "to_if_canceled": [
-                                        {
-                                            "conditions": [
-                                                {
-                                                    "name": "space_pending_key",
-                                                    "type": "variable_if",
-                                                    "value": 9
-                                                }
-                                            ],
-                                            "key_code": "spacebar"
-                                        },
-                                        {
-                                            "conditions": [
-                                                {
-                                                    "name": "space_pending_key",
-                                                    "type": "variable_if",
-                                                    "value": 9
-                                                }
-                                            ],
-                                            "key_code": "a"
-                                        },
-                                        {
-                                            "conditions": [
-                                                {
-                                                    "name": "space_pending_key",
-                                                    "type": "variable_if",
-                                                    "value": 9
-                                                }
-                                            ],
-                                            "set_variable": {
-                                                "name": "ime_composing",
-                                                "value": 1
-                                            }
-                                        },
-                                        {
-                                            "conditions": [
-                                                {
-                                                    "name": "space_pending_key",
-                                                    "type": "variable_if",
-                                                    "value": 9
-                                                }
-                                            ],
-                                            "set_variable": {
-                                                "name": "space_layer",
-                                                "value": 0
-                                            }
-                                        },
-                                        {
-                                            "set_variable": {
-                                                "name": "space_pending_key",
-                                                "value": 0
-                                            }
-                                        }
-                                    ],
-                                    "to_if_invoked": []
-                                },
-                                "type": "basic"
-                            },
-                            {
-                                "conditions": [
-                                    {
-                                        "name": "space_pending_key",
-                                        "type": "variable_if",
-                                        "value": 0
-                                    },
-                                    {
-                                        "name": "space_layer",
-                                        "type": "variable_if",
-                                        "value": 1
-                                    },
-                                    {
-                                        "expression": "system.now.milliseconds - space_down_ms < 125",
-                                        "type": "expression_if"
-                                    }
-                                ],
-                                "from": {
-                                    "key_code": "a",
-                                    "modifiers": { "optional": ["any"] }
-                                },
-                                "parameters": { "basic.to_delayed_action_delay_milliseconds": 1000 },
-                                "to": [
-                                    {
-                                        "set_variable": {
-                                            "name": "space_pending_key",
-                                            "value": 9
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "space_used",
-                                            "value": 1
-                                        }
-                                    }
-                                ],
-                                "to_after_key_up": [
-                                    {
-                                        "conditions": [
-                                            {
-                                                "name": "space_pending_key",
-                                                "type": "variable_if",
-                                                "value": 9
-                                            },
-                                            {
-                                                "name": "space_layer",
-                                                "type": "variable_if",
-                                                "value": 1
-                                            }
-                                        ],
-                                        "key_code": "left_arrow"
-                                    },
-                                    {
-                                        "conditions": [
-                                            {
-                                                "name": "space_pending_key",
-                                                "type": "variable_if",
-                                                "value": 9
-                                            },
-                                            {
-                                                "name": "space_layer",
-                                                "type": "variable_if",
-                                                "value": 1
-                                            }
-                                        ],
-                                        "key_code": "left_arrow"
-                                    },
-                                    {
-                                        "conditions": [
-                                            {
-                                                "name": "space_pending_key",
-                                                "type": "variable_if",
-                                                "value": 9
-                                            },
-                                            {
-                                                "name": "space_layer",
-                                                "type": "variable_if",
-                                                "value": 0
-                                            }
-                                        ],
-                                        "key_code": "spacebar"
-                                    },
-                                    {
-                                        "conditions": [
-                                            {
-                                                "name": "space_pending_key",
-                                                "type": "variable_if",
-                                                "value": 9
-                                            },
-                                            {
-                                                "name": "space_layer",
-                                                "type": "variable_if",
-                                                "value": 0
-                                            }
-                                        ],
-                                        "key_code": "a"
-                                    },
-                                    {
-                                        "conditions": [
-                                            {
-                                                "name": "space_pending_key",
-                                                "type": "variable_if",
-                                                "value": 9
-                                            },
-                                            {
-                                                "name": "space_layer",
-                                                "type": "variable_if",
-                                                "value": 0
-                                            }
-                                        ],
-                                        "set_variable": {
-                                            "name": "space_layer",
-                                            "value": 0
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "space_pending_key",
-                                            "value": 0
-                                        }
-                                    }
-                                ],
-                                "to_delayed_action": {
-                                    "to_if_canceled": [
-                                        {
-                                            "conditions": [
-                                                {
-                                                    "name": "space_pending_key",
-                                                    "type": "variable_if",
-                                                    "value": 9
-                                                }
-                                            ],
-                                            "key_code": "spacebar"
-                                        },
-                                        {
-                                            "conditions": [
-                                                {
-                                                    "name": "space_pending_key",
-                                                    "type": "variable_if",
-                                                    "value": 9
-                                                }
-                                            ],
-                                            "key_code": "a"
-                                        },
-                                        {
-                                            "conditions": [
-                                                {
-                                                    "name": "space_pending_key",
-                                                    "type": "variable_if",
-                                                    "value": 9
-                                                }
-                                            ],
-                                            "set_variable": {
-                                                "name": "space_layer",
-                                                "value": 0
-                                            }
-                                        },
-                                        {
-                                            "set_variable": {
-                                                "name": "space_pending_key",
-                                                "value": 0
-                                            }
-                                        }
-                                    ],
-                                    "to_if_invoked": []
-                                },
-                                "type": "basic"
-                            },
-                            {
-                                "conditions": [
-                                    {
-                                        "name": "space_pending_key",
-                                        "type": "variable_if",
-                                        "value": 0
-                                    },
-                                    {
-                                        "name": "space_layer",
-                                        "type": "variable_if",
-                                        "value": 1
-                                    },
-                                    {
-                                        "expression": "system.now.milliseconds - space_down_ms < 125",
-                                        "type": "expression_if"
-                                    },
-                                    {
-                                        "input_sources": [{ "language": "^ja$" }],
-                                        "type": "input_source_if"
-                                    }
-                                ],
-                                "from": {
-                                    "key_code": "g",
-                                    "modifiers": { "optional": ["shift", "caps_lock"] }
-                                },
-                                "parameters": { "basic.to_delayed_action_delay_milliseconds": 1000 },
-                                "to": [
-                                    {
-                                        "set_variable": {
-                                            "name": "space_pending_key",
-                                            "value": 10
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "space_used",
-                                            "value": 1
-                                        }
-                                    }
-                                ],
-                                "to_after_key_up": [
-                                    {
-                                        "conditions": [
-                                            {
-                                                "name": "space_pending_key",
-                                                "type": "variable_if",
-                                                "value": 10
-                                            },
-                                            {
-                                                "name": "space_layer",
-                                                "type": "variable_if",
-                                                "value": 1
-                                            }
-                                        ],
-                                        "key_code": "right_arrow"
-                                    },
-                                    {
-                                        "conditions": [
-                                            {
-                                                "name": "space_pending_key",
-                                                "type": "variable_if",
-                                                "value": 10
-                                            },
-                                            {
-                                                "name": "space_layer",
-                                                "type": "variable_if",
-                                                "value": 1
-                                            }
-                                        ],
-                                        "key_code": "right_arrow"
-                                    },
-                                    {
-                                        "conditions": [
-                                            {
-                                                "name": "space_pending_key",
-                                                "type": "variable_if",
-                                                "value": 10
-                                            },
-                                            {
-                                                "name": "space_layer",
-                                                "type": "variable_if",
-                                                "value": 0
-                                            }
-                                        ],
-                                        "key_code": "spacebar"
-                                    },
-                                    {
-                                        "conditions": [
-                                            {
-                                                "name": "space_pending_key",
-                                                "type": "variable_if",
-                                                "value": 10
-                                            },
-                                            {
-                                                "name": "space_layer",
-                                                "type": "variable_if",
-                                                "value": 0
-                                            }
-                                        ],
-                                        "key_code": "g"
-                                    },
-                                    {
-                                        "conditions": [
-                                            {
-                                                "name": "space_pending_key",
-                                                "type": "variable_if",
-                                                "value": 10
-                                            },
-                                            {
-                                                "name": "space_layer",
-                                                "type": "variable_if",
-                                                "value": 0
-                                            }
-                                        ],
-                                        "set_variable": {
-                                            "name": "ime_composing",
-                                            "value": 1
-                                        }
-                                    },
-                                    {
-                                        "conditions": [
-                                            {
-                                                "name": "space_pending_key",
-                                                "type": "variable_if",
-                                                "value": 10
-                                            },
-                                            {
-                                                "name": "space_layer",
-                                                "type": "variable_if",
-                                                "value": 0
-                                            }
-                                        ],
-                                        "set_variable": {
-                                            "name": "space_layer",
-                                            "value": 0
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "space_pending_key",
-                                            "value": 0
-                                        }
-                                    }
-                                ],
-                                "to_delayed_action": {
-                                    "to_if_canceled": [
-                                        {
-                                            "conditions": [
-                                                {
-                                                    "name": "space_pending_key",
-                                                    "type": "variable_if",
-                                                    "value": 10
-                                                }
-                                            ],
-                                            "key_code": "spacebar"
-                                        },
-                                        {
-                                            "conditions": [
-                                                {
-                                                    "name": "space_pending_key",
-                                                    "type": "variable_if",
-                                                    "value": 10
-                                                }
-                                            ],
-                                            "key_code": "g"
-                                        },
-                                        {
-                                            "conditions": [
-                                                {
-                                                    "name": "space_pending_key",
-                                                    "type": "variable_if",
-                                                    "value": 10
-                                                }
-                                            ],
-                                            "set_variable": {
-                                                "name": "ime_composing",
-                                                "value": 1
-                                            }
-                                        },
-                                        {
-                                            "conditions": [
-                                                {
-                                                    "name": "space_pending_key",
-                                                    "type": "variable_if",
-                                                    "value": 10
-                                                }
-                                            ],
-                                            "set_variable": {
-                                                "name": "space_layer",
-                                                "value": 0
-                                            }
-                                        },
-                                        {
-                                            "set_variable": {
-                                                "name": "space_pending_key",
-                                                "value": 0
-                                            }
-                                        }
-                                    ],
-                                    "to_if_invoked": []
-                                },
-                                "type": "basic"
-                            },
-                            {
-                                "conditions": [
-                                    {
-                                        "name": "space_pending_key",
-                                        "type": "variable_if",
-                                        "value": 0
-                                    },
-                                    {
-                                        "name": "space_layer",
-                                        "type": "variable_if",
-                                        "value": 1
-                                    },
-                                    {
-                                        "expression": "system.now.milliseconds - space_down_ms < 125",
-                                        "type": "expression_if"
-                                    }
-                                ],
-                                "from": {
-                                    "key_code": "g",
-                                    "modifiers": { "optional": ["any"] }
-                                },
-                                "parameters": { "basic.to_delayed_action_delay_milliseconds": 1000 },
-                                "to": [
-                                    {
-                                        "set_variable": {
-                                            "name": "space_pending_key",
-                                            "value": 10
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "space_used",
-                                            "value": 1
-                                        }
-                                    }
-                                ],
-                                "to_after_key_up": [
-                                    {
-                                        "conditions": [
-                                            {
-                                                "name": "space_pending_key",
-                                                "type": "variable_if",
-                                                "value": 10
-                                            },
-                                            {
-                                                "name": "space_layer",
-                                                "type": "variable_if",
-                                                "value": 1
-                                            }
-                                        ],
-                                        "key_code": "right_arrow"
-                                    },
-                                    {
-                                        "conditions": [
-                                            {
-                                                "name": "space_pending_key",
-                                                "type": "variable_if",
-                                                "value": 10
-                                            },
-                                            {
-                                                "name": "space_layer",
-                                                "type": "variable_if",
-                                                "value": 1
-                                            }
-                                        ],
-                                        "key_code": "right_arrow"
-                                    },
-                                    {
-                                        "conditions": [
-                                            {
-                                                "name": "space_pending_key",
-                                                "type": "variable_if",
-                                                "value": 10
-                                            },
-                                            {
-                                                "name": "space_layer",
-                                                "type": "variable_if",
-                                                "value": 0
-                                            }
-                                        ],
-                                        "key_code": "spacebar"
-                                    },
-                                    {
-                                        "conditions": [
-                                            {
-                                                "name": "space_pending_key",
-                                                "type": "variable_if",
-                                                "value": 10
-                                            },
-                                            {
-                                                "name": "space_layer",
-                                                "type": "variable_if",
-                                                "value": 0
-                                            }
-                                        ],
-                                        "key_code": "g"
-                                    },
-                                    {
-                                        "conditions": [
-                                            {
-                                                "name": "space_pending_key",
-                                                "type": "variable_if",
-                                                "value": 10
-                                            },
-                                            {
-                                                "name": "space_layer",
-                                                "type": "variable_if",
-                                                "value": 0
-                                            }
-                                        ],
-                                        "set_variable": {
-                                            "name": "space_layer",
-                                            "value": 0
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "space_pending_key",
-                                            "value": 0
-                                        }
-                                    }
-                                ],
-                                "to_delayed_action": {
-                                    "to_if_canceled": [
-                                        {
-                                            "conditions": [
-                                                {
-                                                    "name": "space_pending_key",
-                                                    "type": "variable_if",
-                                                    "value": 10
-                                                }
-                                            ],
-                                            "key_code": "spacebar"
-                                        },
-                                        {
-                                            "conditions": [
-                                                {
-                                                    "name": "space_pending_key",
-                                                    "type": "variable_if",
-                                                    "value": 10
-                                                }
-                                            ],
-                                            "key_code": "g"
                                         },
                                         {
                                             "conditions": [
@@ -19632,7 +19576,7 @@
                                     },
                                     {
                                         "key_code": "left_arrow",
-                                        "modifiers": ["left_command"]
+                                        "modifiers": ["left_option"]
                                     }
                                 ],
                                 "type": "basic"
@@ -19647,6 +19591,58 @@
                                 ],
                                 "from": {
                                     "key_code": "r",
+                                    "modifiers": { "optional": ["any"] }
+                                },
+                                "to": [
+                                    {
+                                        "set_variable": {
+                                            "name": "space_used",
+                                            "value": 1
+                                        }
+                                    },
+                                    {
+                                        "key_code": "right_arrow",
+                                        "modifiers": ["left_option"]
+                                    }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "name": "space_layer",
+                                        "type": "variable_if",
+                                        "value": 1
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "a",
+                                    "modifiers": { "optional": ["any"] }
+                                },
+                                "to": [
+                                    {
+                                        "set_variable": {
+                                            "name": "space_used",
+                                            "value": 1
+                                        }
+                                    },
+                                    {
+                                        "key_code": "left_arrow",
+                                        "modifiers": ["left_command"]
+                                    }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "name": "space_layer",
+                                        "type": "variable_if",
+                                        "value": 1
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "g",
                                     "modifiers": { "optional": ["any"] }
                                 },
                                 "to": [
@@ -19683,7 +19679,7 @@
                                         }
                                     },
                                     {
-                                        "key_code": "left_arrow",
+                                        "key_code": "down_arrow",
                                         "modifiers": ["left_option"]
                                     }
                                 ],
@@ -19709,57 +19705,9 @@
                                         }
                                     },
                                     {
-                                        "key_code": "right_arrow",
+                                        "key_code": "up_arrow",
                                         "modifiers": ["left_option"]
                                     }
-                                ],
-                                "type": "basic"
-                            },
-                            {
-                                "conditions": [
-                                    {
-                                        "name": "space_layer",
-                                        "type": "variable_if",
-                                        "value": 1
-                                    }
-                                ],
-                                "from": {
-                                    "key_code": "a",
-                                    "modifiers": { "optional": ["any"] }
-                                },
-                                "to": [
-                                    {
-                                        "set_variable": {
-                                            "name": "space_used",
-                                            "value": 1
-                                        }
-                                    },
-                                    { "key_code": "left_arrow" },
-                                    { "key_code": "left_arrow" }
-                                ],
-                                "type": "basic"
-                            },
-                            {
-                                "conditions": [
-                                    {
-                                        "name": "space_layer",
-                                        "type": "variable_if",
-                                        "value": 1
-                                    }
-                                ],
-                                "from": {
-                                    "key_code": "g",
-                                    "modifiers": { "optional": ["any"] }
-                                },
-                                "to": [
-                                    {
-                                        "set_variable": {
-                                            "name": "space_used",
-                                            "value": 1
-                                        }
-                                    },
-                                    { "key_code": "right_arrow" },
-                                    { "key_code": "right_arrow" }
                                 ],
                                 "type": "basic"
                             },
