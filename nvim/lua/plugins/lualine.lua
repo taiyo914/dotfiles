@@ -1,17 +1,20 @@
-local BRANCH_MAX_LENGTH = 20
+-- ブランチ名以外の部分（モード、診断、差分、行番号、時計など）が使う幅の見込み
+local OTHER_PARTS_WIDTH = 60
+local BRANCH_MIN_LENGTH = 20
 
--- 長いブランチ名を、先頭だけ残して … で省略する
+-- 長いブランチ名を、画面の幅に入りきる分だけ先頭から残して … で省略する
 local function shorten_branch(branch)
-  if vim.fn.strchars(branch) <= BRANCH_MAX_LENGTH then
+  local max_length = math.max(vim.o.columns - OTHER_PARTS_WIDTH, BRANCH_MIN_LENGTH)
+  if vim.fn.strchars(branch) <= max_length then
     return branch
   end
-  return vim.fn.strcharpart(branch, 0, BRANCH_MAX_LENGTH - 1) .. "…"
+  return vim.fn.strcharpart(branch, 0, max_length - 1) .. "…"
 end
 
 return {
   "nvim-lualine/lualine.nvim",
   opts = function(_, opts)
-    -- 一番下の行のブランチ名を、20文字を超えたら省略して出す
+    -- 一番下の行のブランチ名を、画面の幅に入りきらないときだけ省略して出す
     opts.sections.lualine_b = { { "branch", fmt = shorten_branch } }
 
     -- 一番下の行からファイルのアイコンとパスを消す。パスはウィンドウの上の行に出している（file_winbar.lua）
