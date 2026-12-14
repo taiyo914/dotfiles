@@ -9,5 +9,6 @@ require("image-paste")
 require("input-source-badge")
 require("close-other-apps")
 require("four-finger-app-switch")
+require("three-finger-jump")
 
 hs.alert.show("Hammerspoon loaded")

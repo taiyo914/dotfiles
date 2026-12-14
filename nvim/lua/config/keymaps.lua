@@ -39,6 +39,11 @@ end
 -- 保存していないファイルがあるときは終了せずにエラーを出す
 vim.keymap.set("n", "<Esc><Esc>", "<cmd>qa<cr>", { desc = "Quit All" })
 
+-- F16 / F17 で、前にいた場所に戻る・進む（ctrl + o / ctrl + i と同じ動作）
+-- Ghostty で3本指を横にスワイプしたときに、Hammerspoon がこのキーを送る（hammerspoon/three-finger-jump.lua）
+vim.keymap.set("n", "<F16>", "<C-o>", { desc = "Jump Back" })
+vim.keymap.set("n", "<F17>", "<C-i>", { desc = "Jump Forward" })
+
 -- カーソル行（ビジュアルモードでは選択範囲）の、origin のデフォルトブランチ最新コミットでの GitHub パーマリンクをコピーし、必要ならブラウザでも開く
 -- LazyVim の Git Browse は手元の HEAD のコミットを使い、push 前だと GitHub で開けないので、自作のスクリプトを使う
 local function github_permalink(open_in_browser, blame)
