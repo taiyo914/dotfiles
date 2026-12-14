@@ -361,6 +361,15 @@ function handleCalloutClick(event) {
 // クリックしてからこの時間のうちに起きた高さの変化だけを打ち消す
 const KEEP_CLICKED_BLOCK_MS = 500;
 
+// ここをクリックしたときは、クリックした行を残さない。ページ内リンクや脚注で見出しへ飛ぶスクロールを打ち消さないため
+const LINK_SELECTOR = [
+  "a",
+  ".cm-hmd-internal-link",
+  ".cm-link",
+  ".cm-url",
+  ".cm-footref",
+].join(", ");
+
 let clickedBlock = null;
 
 function screenTopOf(view, pos) {
@@ -460,6 +469,10 @@ function handleMouseDown(event) {
   const view = editorEl && EditorView.findFromDOM(editorEl);
   if (!view || !isLivePreview(view.state) || isOnScrollbar(view, event)) return;
   if (!isBesideContentHeight(view, event.clientY)) return;
+  if (target.closest(LINK_SELECTOR)) {
+    forgetClickedBlock();
+    return;
+  }
 
   rememberClickedBlock(view, event);
   if (!isBesideText(view, target)) return;
