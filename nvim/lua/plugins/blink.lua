@@ -2,17 +2,9 @@ return {
   {
     "saghen/blink.cmp",
     opts = {
-      sources = {
-        providers = {
-          buffer = {
-            -- 日本語を含む候補は出さない。日本語を入力したあとに Enter で改行しようとして、候補が入力されてしまうのを防ぐため
-            transform_items = function(_, items)
-              return vim.tbl_filter(function(item)
-                return not item.label:find("[\128-\255]")
-              end, items)
-            end,
-          },
-        },
+      -- 補完の候補が出ても、最初から1つ目を選んだ状態にしない。Enter を押したときに候補が入らず、そのまま改行されるようにするため
+      completion = {
+        list = { selection = { preselect = false } },
       },
     },
   },
