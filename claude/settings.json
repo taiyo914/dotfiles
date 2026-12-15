@@ -93,6 +93,7 @@
     ]
   },
   "enableArtifact": false,
+  "disableAgentView": true,
   "statusLine": {
     "type": "command",
     "command": "~/.claude/scripts/statusline.sh",
