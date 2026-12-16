@@ -4,10 +4,10 @@ alias c="clear"
 alias s-zsh='source ~/.zshrc'
 
 # よく使うディレクトリへのcdエイリアス
-alias vau='cd ~/vault'
+alias vault='cd ~/vault'
 alias dev='cd ~/dev'
 alias dot='cd ~/dotfiles'
-alias book='cd ~/books'
+alias books='cd ~/books'
 alias key='cd ~/keyboards'
 alias cline='cd ~/keyboards/cline46/zmk-config'
 alias keyball='cd ~/keyboards/keyball61'
