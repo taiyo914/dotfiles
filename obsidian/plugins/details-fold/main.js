@@ -1,5 +1,7 @@
 const obsidian = require("obsidian");
 const { ViewPlugin } = require("@codemirror/view");
+const { Compartment, Prec } = require("@codemirror/state");
+const { language, StreamLanguage } = require("@codemirror/language");
 
 const DEFAULT_SETTINGS = {
   readingView: true,
@@ -294,6 +296,77 @@ async function renderIntoHost(plugin, host, lines, block, sourcePath, component)
 }
 
 // ---------------------------------------------------------------------------
+// 編集画面の構文解析：</details> の行で HTML の範囲を必ず終わらせる
+// ---------------------------------------------------------------------------
+//
+// Obsidianのエディタは、<details> から先を「開いたタグがすべて閉じるまで」HTMLとして読む。
+// 中のコードブロックも HTML として読むので、#<ActiveModel::ArraySerializer ...> のような文字を
+// 閉じられていないタグだと思い込み、</details> を書いても HTML の範囲が終わらない。
+// その結果、ファイルの最後まで見出しやコードブロックが Markdown として表示されなくなる。
+
+// </details> の行を読む直前に、<details> より内側で開いたままのタグをなかったことにする。
+function dropStrayTagsInsideDetails(state) {
+  const mixed = state.htmlState;
+  // <script> や <style> の中では、中身を別の言語として読んでいるので手を出さない
+  const xml = mixed && !mixed.localMode ? mixed.htmlState : null;
+  if (!xml) return;
+  let context = xml.context;
+  while (context && String(context.tagName).toLowerCase() !== "details") context = context.prev;
+  if (context) xml.context = context;
+}
+
+// Obsidianの Markdown の読み方（hypermd）を差し替えて、</details> の行の扱いを直す。
+class DetailsCloseFix {
+  constructor() {
+    this.parser = null;
+    this.originalToken = null;
+  }
+
+  // はじめて差し替えたときだけ true を返す。
+  install(state) {
+    if (this.parser) return false;
+    const lang = state.facet(language);
+    const parser = lang ? lang.streamParser : null;
+    if (!parser || typeof parser.token !== "function") return false;
+
+    const originalToken = parser.token;
+    parser.token = function (stream, st) {
+      if (stream.sol() && isClose(stream.string)) dropStrayTagsInsideDetails(st);
+      return originalToken.call(this, stream, st);
+    };
+    this.parser = parser;
+    this.originalToken = originalToken;
+    return true;
+  }
+
+  uninstall() {
+    if (!this.parser) return;
+    this.parser.token = this.originalToken;
+    this.parser = null;
+    this.originalToken = null;
+  }
+}
+
+// 開いているエディタを、差し替えた読み方で最初から読み直させる。
+// 本文を書き換えずに読み直させる方法がないので、言語を一瞬だけ別のものに替えて元に戻す。
+const reparseCompartment = new Compartment();
+const PLAIN_LANGUAGE = StreamLanguage.define({
+  token(stream) {
+    stream.skipToEnd();
+    return null;
+  },
+});
+
+function reparseAllEditors(app) {
+  for (const leaf of app.workspace.getLeavesOfType("markdown")) {
+    const cm = leaf.view && leaf.view.editor ? leaf.view.editor.cm : null;
+    if (!cm) continue;
+    cm.dispatch({ effects: reparseCompartment.reconfigure(Prec.highest(language.of(PLAIN_LANGUAGE))) });
+    cm.dispatch({ effects: reparseCompartment.reconfigure([]) });
+  }
+}
+
+// ---------------------------------------------------------------------------
 // 編集画面（ライブプレビュー）：タグはそのままの文字、中身は普通に描く
 // ---------------------------------------------------------------------------
 //
@@ -383,6 +456,10 @@ function livePreviewExtension(plugin) {
   return ViewPlugin.fromClass(
     class {
       constructor(view) {
+        // 読み方を差し替える前に読み終えた部分があるので、差し替えたら読み直させる
+        if (plugin.closeFix.install(view.state)) {
+          window.setTimeout(() => reparseAllEditors(plugin.app), 0);
+        }
         this.component = new obsidian.Component();
         this.component.load();
         this.timer = null;
@@ -533,11 +610,13 @@ class DetailsFoldSettingTab extends obsidian.PluginSettingTab {
 module.exports = class DetailsFoldPlugin extends obsidian.Plugin {
   cache = new BlockCache();
   openState = new OpenState();
+  closeFix = new DetailsCloseFix();
 
   async onload() {
     await this.loadSettings();
     this.addSettingTab(new DetailsFoldSettingTab(this.app, this));
-    this.registerEditorExtension(livePreviewExtension(this));
+    this.register(() => this.closeFix.uninstall());
+    this.registerEditorExtension([reparseCompartment.of([]), livePreviewExtension(this)]);
 
     this.addCommand({
       id: "diagnose",

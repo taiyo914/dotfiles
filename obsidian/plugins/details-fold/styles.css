@@ -34,6 +34,12 @@
 
 /* ---- 編集画面（Obsidianが作ったHTMLの箱の中身を差し替えたもの） ---- */
 
+/* details のブロックの範囲がわかるよう、マウスを乗せたときに出る枠線をいつも出す */
+.markdown-source-view.mod-cm6 .cm-embed-block.details-fold-box {
+  box-shadow: var(--embed-block-shadow-hover);
+  border-radius: var(--radius-s);
+}
+
 /* details のタグはそのままの文字で見せる。書いた内容だとわかるよう色を落とす */
 .details-fold-box .details-fold-tag {
   color: var(--text-muted);
