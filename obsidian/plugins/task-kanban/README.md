@@ -21,7 +21,7 @@
 
 ## 使い方
 
-コマンド「Task Kanban: タスクボードを開く」で、vault の `notes/TASKS.base` を開く。
+コマンド「Task Kanban: タスクボードを開く」で、vault 直下の `TASKS.base` を開く。
 
 - `TASKS.base` が無いときは、このフォルダの `template.base`（ひな形）をコピーして作ってから開く
 - 作った後の `TASKS.base` は vault のファイルなので、列の幅や並べ替えを変えても dotfiles には差分が出ない

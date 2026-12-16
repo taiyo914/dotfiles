@@ -34,7 +34,7 @@ const WANT_MARK = "_WANT_";
 const WANT_STATUS = "WANT";
 
 // タスクボードの .base ファイルの場所と、無いときに作るひな形（このプラグインのフォルダの中）
-const BOARD_PATH = "notes/TASKS.base";
+const BOARD_PATH = "TASKS.base";
 const BOARD_TEMPLATE_FILE = "template.base";
 
 // status の一覧。メニューや選択肢はこの順番で並べる。WANT は「やりたいが TODO ほど急がない」カード
@@ -2099,7 +2099,7 @@ module.exports = class TaskKanbanPlugin extends Plugin {
     }).open();
   }
 
-  // vault の notes/TASKS.base を開く。無いときは、このプラグインのフォルダのひな形から作ってから開く
+  // vault 直下の TASKS.base を開く。無いときは、このプラグインのフォルダのひな形から作ってから開く
   async openBoard() {
     let board = this.app.vault.getFileByPath(BOARD_PATH);
     if (!board) {
