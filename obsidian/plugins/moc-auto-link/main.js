@@ -1,14 +1,15 @@
 const obsidian = require("obsidian");
 
 const NOTES_DIR = "notes";
-const MOC_PATH = `${NOTES_DIR}/MOC.md`;
-const MARKER = "【👇 新しく作ったノートはココに配置】";
+const MOC_PATH = "MOC.md";
+// 見出しの書き方を変えても壊れないように、閲覧モードでは見えない Obsidian のコメントを目印にする
+const MARKER = "%% new-notes %%";
 // cmd+shift+D で作られるデイリーノート（YYMMDD_）だけを対象にする
 const DAILY_NOTE_RE = /^\d{6}_$/;
 
 function insertLink(content, link) {
   const lines = content.split("\n");
-  const markerIndex = lines.findIndex((line) => line.includes(MARKER));
+  const markerIndex = lines.findIndex((line) => line.trim() === MARKER);
   if (markerIndex === -1) return null;
 
   // マーカーの下の空行を飛ばして、リストの先頭に差し込む
@@ -49,16 +50,23 @@ class MocAutoLinkPlugin extends obsidian.Plugin {
 
     const link = `[[${basename}]]`;
     let added = false;
+    let markerMissing = false;
 
     await this.app.vault.process(moc, (content) => {
       if (content.includes(link)) return content;
       const next = insertLink(content, link);
-      if (next === null) return content;
+      if (next === null) {
+        markerMissing = true;
+        return content;
+      }
       added = true;
       return next;
     });
 
     if (added) new obsidian.Notice(`MOC: ${link} を追加しました`);
+    if (markerMissing) {
+      new obsidian.Notice(`MOC: ${MOC_PATH} に ${MARKER} の行がないので、${link} を追加できませんでした`);
+    }
   }
 }
 
