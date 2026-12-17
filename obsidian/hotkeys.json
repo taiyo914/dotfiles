@@ -252,7 +252,9 @@
     }
   ],
   "editor:toggle-checklist-status": [],
-  "editor:open-search-replace": [
+  "editor:open-search-replace": [],
+  "editor:open-search": [],
+  "editor-search-plus:search-current-file": [
     {
       "modifiers": [
         "Mod"
@@ -260,7 +262,6 @@
       "key": "F"
     }
   ],
-  "editor:open-search": [],
   "graph:open": [],
   "window:zoom-in": [
     {

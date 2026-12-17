@@ -407,6 +407,21 @@ module.exports = class EditorSearchPlusPlugin extends obsidian.Plugin {
       callback: () => this.toggleRegex(),
     });
 
+    // 「検索と置換」は Markdown の編集中しか開けないので、PDF や読み取りビューでは「現在のファイルを検索」を開く
+    // executeCommandById は開けなかったときも true を返すので、checkCallback(true) で開けるか先に確かめる
+    this.addCommand({
+      id: "search-current-file",
+      name: "Search current file",
+      checkCallback: (checking) => {
+        const command = ["editor:open-search-replace", "editor:open-search"]
+          .map((id) => this.app.commands.findCommand(id))
+          .find((command) => command?.checkCallback?.(true));
+        if (!command) return false;
+        if (!checking) this.app.commands.executeCommand(command);
+        return true;
+      },
+    });
+
     this.register(() => this.unpatch());
   }
 
