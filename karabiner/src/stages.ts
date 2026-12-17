@@ -1,4 +1,4 @@
-import type { Stage } from './pipe.ts'
+import { onlyWhen, type Stage } from './pipe.ts'
 import appleKeyboardsBottomModifiers from './rules/apple-keyboards-bottom-modifiers.ts'
 import appleKeyboardsCenterMacros from './rules/apple-keyboards-center-macros.ts'
 import appleKeyboardsColonFirst from './rules/apple-keyboards-colon-first.ts'
@@ -27,7 +27,14 @@ import obsidianPreviousTab from './rules/obsidian-previous-tab.ts'
 import shiftBackspaceToDelete from './rules/shift-backspace-to-delete.ts'
 import slackArrowChannelSwitch from './rules/slack-arrow-channel-switch.ts'
 import slackDisableEsc from './rules/slack-disable-esc.ts'
-import spaceLayer from './rules/space-layer.ts'
+import spaceLayer, { ifSpaceHeld } from './rules/space-layer.ts'
+
+const appleKeyboardsModifiers = [
+  appleKeyboardsBottomModifiers,
+  appleKeyboardsCtrlTapToEsc,
+  appleKeyboardsTabHoldToOption,
+  appleKeyboardsEisuuHoldToCommand,
+]
 
 // 上の段のルールが出したキーを、下の段のルールに順番に通す。
 // 同じ段に並べたルールは、上にあるものが先に判定され、お互いの出力は受け取らない。
@@ -36,14 +43,14 @@ export const stages: Stage[] = [
   [
     macbookKeyboardDisabled,
     magicKeyboardDisabled,
+    // Space を押している間だけ、修飾キーのルールを space-layer より先に判定させる。Space のあとに押した Tab や英数のキーも Option や Command にするため
+    // 修飾キーのルールをいつも上に置かないのは、D レイヤーより先に判定されると、d の直後に Tab を押したとき Option+D になってしまうため
+    onlyWhen('space-layer-modifiers', ifSpaceHeld, appleKeyboardsModifiers),
     spaceLayer,
     appleKeyboardsKanaSymbolLayer,
     // D を押している間のキーを、下のルールより先に受けて d を先に出すため、ここに置く
     appleKeyboardsDLayer,
-    appleKeyboardsBottomModifiers,
-    appleKeyboardsCtrlTapToEsc,
-    appleKeyboardsTabHoldToOption,
-    appleKeyboardsEisuuHoldToCommand,
+    ...appleKeyboardsModifiers,
     // 2 段目に置くと記号レイヤーが出す < > ? まで変えてしまうので、1 段目に置く。右 Shift を先に受けるため slash-hold-to-shift より上に置く
     appleKeyboardsShiftSymbols,
     appleKeyboardsSlashHoldToShift,

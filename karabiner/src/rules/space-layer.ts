@@ -72,6 +72,15 @@ const tapEvents: ToEvent[] = [
   ...(switchToEisuuOnTap ? [unlessImeComposing(toKey('japanese_eisuu'))] : []),
 ]
 
+const shortcutModifierKeys: FromKeyCode[] = [
+  'left_control',
+  'right_control',
+  'left_option',
+  'right_option',
+  'left_command',
+  'right_command',
+]
+
 const setVar = (name: string, value: number): ToEvent => ({ set_variable: { name, value } })
 const setNow = (name: string): ToEvent => ({ set_variable: { name, expression: 'system.now.milliseconds' } })
 const ifLayerUnused = { type: 'variable_if', name: layerUsed, value: 0 } as const
@@ -87,7 +96,7 @@ const pendingKey = 'space_pending_key'
 const pendingKeys = layerKeys.map(({ key }) => key)
 const ifPending = (key: FromKeyCode) =>
   ({ type: 'variable_if', name: pendingKey, value: pendingKeys.indexOf(key) + 1 }) as const
-const ifSpaceHeld = { type: 'variable_if', name: layerActive, value: 1 } as const
+export const ifSpaceHeld = { type: 'variable_if', name: layerActive, value: 1 } as const
 const ifSpaceReleased = { type: 'variable_if', name: layerActive, value: 0 } as const
 
 // 保留していたキーを、文章を打っていたものとして Space のあとに入力する
@@ -136,6 +145,14 @@ export default rule('space-layer').manipulators([
       ...tapEvents.map((e) => ({ ...e, conditions: [ifLayerUnused, ...(e.conditions ?? [])] })),
       { ...setNow(tappedAt), conditions: [ifLayerUnused] },
     ]),
+
+  // Ctrl・Option・Command は文章を速く打っているかの判定に入れず、そのまま通す。Space のすぐあとに押しても、Ctrl+Option+1 などを出せるようにする
+  // Shift は入れない。文章で Space のすぐあとに大文字を打つとき、Space が入力されなくなるため
+  ...shortcutModifierKeys.map((key) =>
+    map(key, null, 'any')
+      .to([setVar(layerUsed, 1), { from_event: true }])
+      .condition(ifVar(layerActive, 1)),
+  ),
 
   // Space を押してから 0.125 秒以内にレイヤーのキー以外を押したら、文章を速く打っているとみなして Space とそのキーを順番に出す
   map({ any: 'key_code', modifiers: { optional: ['any'] } })

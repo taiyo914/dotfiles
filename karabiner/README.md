@@ -71,6 +71,7 @@ Karabiner-Elements は、あるルールが出したキーをほかのルール�
 | - | - |
 | `macbook-keyboard-disabled` | 掃除用に MacBook の内蔵キーボードの全キーを無効化。Karabiner の画面で都度 ON / OFF する |
 | `magic-keyboard-disabled` | Magic Keyboard with Touch ID のキーを Touch ID 以外すべて無効化 |
+| `space-layer-modifiers` | Space を押している間も、Tab・Ctrl・英数などを修飾キーとして使えるようにする |
 | `space-layer` | Space 長押しで矢印・数字レイヤー。タップで Space ＋ 英数 |
 | `apple-keyboards-kana-symbol-layer` | かな長押しで記号レイヤー。タップでかな |
 | `apple-keyboards-bottom-modifiers` | 下の段の左の修飾キーを caps lock・Option・Ctrl・Command の並びにする |
@@ -143,6 +144,7 @@ Space を押しながら左手のキーを押すとカーソル移動、右手�
 | 押したキー | 判定 |
 | - | - |
 | レイヤーのキー（表のキー） | すぐには何も出さず、先に離したほうで決める。そのキーを先に離したら（Space はまだ押している）レイヤーのキー、Space を先に離したら Space とそのキーを順番に入力する。どちらも離す前にほかのキーを押したら、Space とそのキーを順番に入力する |
+| Ctrl・Option・Command | 判定に入れず、そのまま通す |
 | それ以外のキー | 文章を速く打っているとみなして、Space とそのキーを順番に入力する |
 
 そのため、Space を押してすぐにレイヤーのキーを押したときは、キーを押し続けても ← などは連続で出ない。連続で出したいときは、Space を押してから少し待ってからキーを押す。
@@ -150,6 +152,8 @@ Space を押しながら左手のキーを押すとカーソル移動、右手�
 日本語の入力途中かどうかは、`ime-composing` が記録する変数 `ime_composing` で判断している。Space を単独で押したときは、この変数が 0 のときだけ英数に切り替える。
 
 Space を押している間に、レイヤーのキー以外のキーを押したときは、そのキーをそのまま出す。そのキーは下の段のルールにも渡る。
+
+内蔵キーボードと Magic Keyboard で修飾キーにしているキー（Tab・A の左の Ctrl・印字が command のキー・英数）は、Space を押している間だけ、`space-layer` より上にある `space-layer-modifiers` が先に受けて、ふだんどおり修飾キーにする。そのため、Space を先に押してから Tab や Ctrl を押しても、Space + Ctrl + Tab + `H` で `Ctrl+Option+1` が出る。このルールの中身は、`apple-keyboards-bottom-modifiers`・`apple-keyboards-ctrl-tap-to-esc`・`apple-keyboards-tab-hold-to-option`・`apple-keyboards-eisuu-hold-to-command` に「Space を押している間だけ」という条件を足したもの（`src/stages.ts`）。
 
 ### 3-2. `apple-keyboards-bottom-modifiers`
 
@@ -168,7 +172,7 @@ Option と Ctrl の順番は、アルファベットの左にある Tab（長押
 
 左 Ctrl にしたキーは、タップしても何も出ない。Simple Modifications ではなくルールで付け替えているのは、Simple Modifications で左 Ctrl にすると、A の左の Ctrl と同じキーとして `apple-keyboards-ctrl-tap-to-esc` に当たり、タップで Esc になってしまうため。下の段のルールには、ほかの左 Ctrl と同じように渡る。
 
-注意: Space やかなキーを押している間に押したときは、付け替える前のキー（印字どおりの Command）のまま出る。`space-layer` と `apple-keyboards-kana-symbol-layer` が同じ 1 段目にあり、先に判定されるため。
+注意: かなキーを押している間に押したときは、付け替える前のキー（印字どおりの Command）のまま出る。`apple-keyboards-kana-symbol-layer` が同じ 1 段目にあり、先に判定されるため。Space を押している間は、`space-layer-modifiers` が先に受けるので、ふだんどおり左 Ctrl になる。
 
 ### 3-3. `apple-keyboards-d-layer`
 

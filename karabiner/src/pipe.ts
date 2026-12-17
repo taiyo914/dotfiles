@@ -40,6 +40,17 @@ export function disabledByDefault(source: RuleSource): PipeRule {
   return { ...buildRule(source), enabled: false }
 }
 
+// いくつかのルールを、条件が成り立つときだけ動く 1 つのルールにまとめる。同じルールを、条件つきでほかのルールより先に判定させたいときに使う
+export function onlyWhen(description: string, condition: Condition, sources: RuleSource[]): PipeRule {
+  const manipulators = sources.flatMap((source) => buildRule(source).manipulators)
+  return {
+    description,
+    manipulators: manipulators.map((m) =>
+      m.type === 'basic' ? { ...m, conditions: [...(m.conditions ?? []), condition] } : m,
+    ),
+  }
+}
+
 // 段を順番につなげて、Karabiner に書き出すルールの一覧を作る
 export function pipe(...stages: Stage[]): PipeRule[] {
   const [firstStage, ...laterStages] = stages.map((stage) =>
