@@ -8,6 +8,7 @@ require("window-focus-center")
 require("image-paste")
 require("input-source-badge")
 require("close-other-apps")
+require("app-hotkeys")
 require("four-finger-app-switch")
 require("three-finger-jump")
 

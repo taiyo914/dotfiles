@@ -203,5 +203,9 @@ macOS 26.7 で、この表示が出ないまま、切り替えた直後の入力
 | 選択部分を撮ってファイルに保存 | `Ctrl+Option+Shift+S` | `Shift+Cmd+4` |
 | スクリーンショットと収録のオプション | `Ctrl+Option+R` | `Shift+Cmd+5` |
 | 画面をロック | `Ctrl+Option+L` | `Cmd+Ctrl+Q` |
+| Slack を前面に出す | `Ctrl+Option+1` | なし |
+| Ghostty を前面に出す | `Ctrl+Option+2` | なし |
+| Chrome を前面に出す | `Ctrl+Option+3` | なし |
+| Obsidian を前面に出す | `Ctrl+Option+4` | なし |
 
 例外: `Cmd+Space`（Raycast を開く）と `Cmd+Tab`（アプリを切り替える）は、macOS 全体の操作に近いが `Ctrl+Option` にはしない。いちばんよく使うキーで、手がもう覚えているため。
