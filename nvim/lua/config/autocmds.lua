@@ -154,23 +154,29 @@ local function dashboard_win_if_no_file_win()
   return dashboard_win
 end
 
--- quickfix ウィンドウで Enter を押したとき、ファイルを開いているウィンドウがなければ、ダッシュボードのウィンドウにファイルを開く
+-- quickfix ウィンドウで Enter を押すかダブルクリックしたとき、項目のファイルを開いて、カーソルは quickfix ウィンドウに残す
+-- ファイルを開いているウィンドウがなければ、ダッシュボードのウィンドウにファイルを開く
 -- Neovim はダッシュボードを「ファイルを開けないウィンドウ」として扱い、quickfix ウィンドウを割って小さいウィンドウを作ってしまうため
 -- ロケーションリストは、持ち主のウィンドウにファイルを開くので、元の動作のままにする
 -- 開いたファイルでは、折りたたみを開いて、項目の行を画面の真ん中に持ってくる
+local function open_quickfix_entry_keep_focus()
+  local list_win = vim.api.nvim_get_current_win()
+  local entry_number = vim.fn.line(".")
+  local is_loclist = vim.fn.win_gettype() == "loclist"
+  local dashboard_win = not is_loclist and dashboard_win_if_no_file_win()
+  if dashboard_win then
+    vim.api.nvim_set_current_win(dashboard_win)
+  end
+  vim.cmd((is_loclist and "ll " or "cc ") .. entry_number)
+  vim.cmd("normal! zvzz")
+  vim.api.nvim_set_current_win(list_win)
+end
+
 vim.api.nvim_create_autocmd("FileType", {
   pattern = "qf",
   callback = function(event)
-    vim.keymap.set("n", "<CR>", function()
-      local entry_number = vim.fn.line(".")
-      local is_loclist = vim.fn.win_gettype() == "loclist"
-      local dashboard_win = not is_loclist and dashboard_win_if_no_file_win()
-      if dashboard_win then
-        vim.api.nvim_set_current_win(dashboard_win)
-      end
-      vim.cmd((is_loclist and "ll " or "cc ") .. entry_number)
-      vim.cmd("normal! zvzz")
-    end, { buffer = event.buf, desc = "Open Quickfix Entry" })
+    vim.keymap.set("n", "<CR>", open_quickfix_entry_keep_focus, { buffer = event.buf, desc = "Open Quickfix Entry" })
+    vim.keymap.set("n", "<2-LeftMouse>", open_quickfix_entry_keep_focus, { buffer = event.buf, desc = "Open Quickfix Entry" })
   end,
 })
 
