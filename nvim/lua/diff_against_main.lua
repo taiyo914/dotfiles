@@ -22,15 +22,6 @@ local function find_fork_point(cwd)
   return run_git(cwd, { "merge-base", "HEAD", "origin" })
 end
 
--- いまのブランチが origin のデフォルトブランチ以外かを調べる。git のリポジトリでないときや、デフォルトブランチがわからないときは false を返す
-local function is_on_non_default_branch(cwd)
-  local default_branch = run_git(cwd, { "rev-parse", "--abbrev-ref", "origin/HEAD" })
-  if not default_branch then
-    return false
-  end
-  return run_git(cwd, { "branch", "--show-current" }) ~= default_branch:gsub("^origin/", "")
-end
-
 -- 枝分かれしたコミットから HEAD までにコミットされた変更を、ファイルツリーが読む git status と同じ形で集める
 -- 「stage していない変更」の形にするのは、stage した変更の形にすると、どのファイルも ● の印になってしまうため
 local function list_committed_changes(cwd, fork_point)
@@ -114,23 +105,6 @@ function M.toggle()
       "main から枝分かれしたコミットが見つかりません。`git remote set-head origin --auto` を試してください。\n" .. (err or ""),
       vim.log.levels.ERROR
     )
-  end
-end
-
--- main 以外のブランチで Neovim を起動したときは、最初から main から枝分かれしたコミットと比べる。他の人のブランチを review しやすくするため
--- gitsigns とファイルツリーのどちらが先に準備を始めても間に合うように、両方から呼び、最初の1回だけ動く
--- gitsigns には change_base で後から伝えず、設定の base で最初から渡す。gitsigns がファイルを読み込んでいる途中に change_base を呼ぶと、そのファイルだけ切り替わらないため
-local setup_done = false
-function M.setup()
-  if setup_done then
-    return
-  end
-  setup_done = true
-  local cwd = vim.fn.getcwd()
-  if is_on_non_default_branch(cwd) and use_fork_point(cwd) then
-    vim.schedule(function()
-      vim.notify("差分の比べる相手を main に切り替えました")
-    end)
   end
 end
 
