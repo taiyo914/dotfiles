@@ -11,5 +11,6 @@ require("close-other-apps")
 require("app-hotkeys")
 require("four-finger-app-switch")
 require("three-finger-jump")
+require("mouse-button-jump")
 
 hs.alert.show("Hammerspoon loaded")

@@ -41,6 +41,7 @@ vim.keymap.set("n", "<Esc><Esc>", "<cmd>qa<cr>", { desc = "Quit All" })
 
 -- F16 / F17 で、前にいた場所に戻る・進む（ctrl + o / ctrl + i と同じ動作）
 -- Ghostty で3本指を横にスワイプしたときに、Hammerspoon がこのキーを送る（hammerspoon/three-finger-jump.lua）
+-- Ghostty でマウスの「戻る」「進む」ボタンを押したときも、Hammerspoon がこのキーを送る（hammerspoon/mouse-button-jump.lua）
 vim.keymap.set("n", "<F16>", "<C-o>", { desc = "Jump Back" })
 vim.keymap.set("n", "<F17>", "<C-i>", { desc = "Jump Forward" })
 

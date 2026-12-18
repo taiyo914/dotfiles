@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | `Cmd+Ctrl+Option+Shift+F13` | Karabiner → Hammerspoon | Chrome で `Cmd+D` を押したときに、新しいウィンドウを開いて左右に並べる（`karabiner/src/rules/chrome-split-window.ts`、`hammerspoon/chrome-split.lua`） |
 | F15〜F20 | Karabiner の中だけ | JIS キーボードの真ん中のキー（`Y` `U` `H` `J` `N` `M`）をいったんこのキーに変えて、すぐに明るさ・スクリーンショット・音量の操作に変える（`karabiner/src/apple-keyboards-layout.ts`、`karabiner/src/rules/apple-keyboards-center-macros.ts`）。Karabiner の外には出ない |
-| F16 / F17 | Hammerspoon → Neovim | Ghostty で3本指を左右にスワイプしたときに、前にいた場所に戻る・進む（`hammerspoon/three-finger-jump.lua`、`nvim/lua/config/keymaps.lua`） |
+| F16 / F17 | Hammerspoon → Neovim | Ghostty で3本指を左右にスワイプしたときや、マウスの「戻る」「進む」ボタンを押したときに、前にいた場所に戻る・進む（`hammerspoon/three-finger-jump.lua`、`hammerspoon/mouse-button-jump.lua`、`nvim/lua/config/keymaps.lua`） |
 
 - Hammerspoon が送るキーは Karabiner を通らない。そのため、Karabiner の中だけで使っているキー（F15〜F20）と同じキーを Hammerspoon から送ってもぶつからない
 - macOS で使えるファンクションキーは F20 まで
