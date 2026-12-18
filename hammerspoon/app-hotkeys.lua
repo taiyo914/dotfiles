@@ -1,9 +1,10 @@
--- control + option + 1〜4 で、よく使うアプリを前面に出す
+-- control + option + 1〜5 で、よく使うアプリを前面に出す
 local APPS_BY_KEY = {
-  { key = "1", bundleId = "com.tinyspeck.slackmacgap" }, -- Slack
+  { key = "1", bundleId = "com.apple.systempreferences" }, -- システム設定
   { key = "2", bundleId = "com.mitchellh.ghostty" }, -- Ghostty
-  { key = "3", bundleId = "com.google.Chrome" }, -- Chrome
-  { key = "4", bundleId = "md.obsidian" }, -- Obsidian
+  { key = "3", bundleId = "md.obsidian" }, -- Obsidian
+  { key = "4", bundleId = "com.google.Chrome" }, -- Chrome
+  { key = "5", bundleId = "com.tinyspeck.slackmacgap" }, -- Slack
 }
 
 -- 今いるデスクトップにある、そのアプリのウィンドウのうち一番手前のものを探す
