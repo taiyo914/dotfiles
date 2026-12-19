@@ -38,12 +38,14 @@ public リポジトリなので、 **機密情報や業務に関わる情報は�
 
 公開できない、またはそのマシンでしか使わない設定は `~/dotfiles-local` に置く。
 
-次の2つは `~/dotfiles-local` を読み込む。
+次の3つは `~/dotfiles-local` を読み込む。
 
 - zsh
   - `zsh/.zshrc` の一番下で `~/dotfiles-local/zsh/local.zsh` を読み込んでいる。
 - git
   - `git/config` の一番下で `~/dotfiles-local/git/local.config` を include している。
+- herdr
+  - `herdr/plugins/remote-branch-worktree` が、worktree を作ったときに `~/dotfiles-local/herdr/worktree-created.sh` があれば動かしている。
 
 > **Claude Codeのグローバル設定について**
 >
