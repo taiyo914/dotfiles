@@ -239,6 +239,9 @@ return {
           lsp_outgoing_calls = { layout = preview_below_layout },
           lsp_symbols = { layout = preview_below_layout },
           lsp_workspace_symbols = { layout = preview_below_layout },
+          -- quickfix とロケーションリストの一覧（Ruby の gd で定義の候補が複数あったときや、<leader>sq など）も、プレビューを一覧の下に出す
+          qflist = { layout = preview_below_layout },
+          loclist = { layout = preview_below_layout },
         },
       },
     },
