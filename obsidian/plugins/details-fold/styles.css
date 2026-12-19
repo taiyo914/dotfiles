@@ -47,6 +47,12 @@
   white-space: pre-wrap;
 }
 
+/* 引用の中の details に、まわりの引用と同じ枠線を引く。左の余白は行頭の「> 」2文字ぶん */
+.details-fold-box .details-fold-quote {
+  border-left: var(--blockquote-border-thickness) solid var(--blockquote-border-color);
+  padding-left: calc(2ch - var(--blockquote-border-thickness));
+}
+
 /* 書いたとおりの行の並びで見えるよう、空行は1行ぶんの高さを保つ */
 .details-fold-box .details-fold-blank::after {
   content: "\200B";

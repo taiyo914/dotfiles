@@ -304,18 +304,64 @@ async function renderIntoHost(plugin, host, lines, block, sourcePath, component)
 // 閉じられていないタグだと思い込み、</details> を書いても HTML の範囲が終わらない。
 // その結果、ファイルの最後まで見出しやコードブロックが Markdown として表示されなくなる。
 
-// </details> の行を読む直前に、<details> より内側で開いたままのタグをなかったことにする。
-function dropStrayTagsInsideDetails(state) {
+// HTML として読んでいる最中の、開いているタグの情報を返す。HTML の範囲の外なら null。
+function htmlTagState(state) {
   const mixed = state.htmlState;
   // <script> や <style> の中では、中身を別の言語として読んでいるので手を出さない
-  const xml = mixed && !mixed.localMode ? mixed.htmlState : null;
-  if (!xml) return;
+  return mixed && !mixed.localMode ? mixed.htmlState : null;
+}
+
+function detailsContextOf(xml) {
   let context = xml.context;
   while (context && String(context.tagName).toLowerCase() !== "details") context = context.prev;
+  return context;
+}
+
+// </details> の行を読む直前に、<details> より内側で開いたままのタグをなかったことにする。
+function dropStrayTagsInsideDetails(state) {
+  const xml = htmlTagState(state);
+  if (!xml) return;
+  const context = detailsContextOf(xml);
   if (context) xml.context = context;
 }
 
-// Obsidianの Markdown の読み方（hypermd）を差し替えて、</details> の行の扱いを直す。
+// ---------------------------------------------------------------------------
+// 編集画面の構文解析：引用の中の <details> でも、行頭の > を引用の記号として読む
+// ---------------------------------------------------------------------------
+//
+// Obsidianのエディタは、HTML の範囲に入ると行頭の > も HTML の文字として読む。
+// そのため > <details> から > </details> までの行が引用として扱われず、
+// callout や引用の枠がそこで途切れてしまう。
+
+const QUOTE_PREFIX = /^(?: {0,3}> ?)+/;
+
+function stripQuotePrefix(line) {
+  return line.replace(QUOTE_PREFIX, "");
+}
+
+function quoteLevelOf(line) {
+  const prefix = QUOTE_PREFIX.exec(line);
+  return prefix ? prefix[0].split(">").length - 1 : 0;
+}
+
+// 引用の中の <details> の行で行頭の > を1つ読み、Obsidian が引用の記号に付けるのと同じ名前を返す。
+function readQuoteMarkInsideDetails(stream, state) {
+  if (!state.quote) return null;
+  const before = stream.string.slice(0, stream.pos);
+  if (!/^(?: {0,3}> ?)*$/.test(before)) return null;
+  const level = (before.match(/>/g) || []).length + 1;
+  if (level > state.quote) return null;
+  const xml = htmlTagState(state);
+  if (!xml || !detailsContextOf(xml)) return null;
+  if (!stream.match(/^ {0,3}> ?/)) return null;
+
+  const style = `formatting formatting-quote formatting-quote-${level} quote quote-${level}`;
+  const hasNextMark = level < state.quote && /^ {0,3}>/.test(stream.string.slice(stream.pos));
+  if (hasNextMark) return style;
+  return `${style} line-HyperMD-quote line-HyperMD-quote-${level} line-parse-next`;
+}
+
+// Obsidianの Markdown の読み方（hypermd）を差し替えて、</details> の行と、引用の中の details の行の扱いを直す。
 class DetailsCloseFix {
   constructor() {
     this.parser = null;
@@ -331,7 +377,9 @@ class DetailsCloseFix {
 
     const originalToken = parser.token;
     parser.token = function (stream, st) {
-      if (stream.sol() && isClose(stream.string)) dropStrayTagsInsideDetails(st);
+      if (stream.sol() && isClose(stripQuotePrefix(stream.string))) dropStrayTagsInsideDetails(st);
+      const quoteMark = readQuoteMarkInsideDetails(stream, st);
+      if (quoteMark) return quoteMark;
       return originalToken.call(this, stream, st);
     };
     this.parser = parser;
@@ -452,6 +500,13 @@ async function renderRawTagsBlock(app, lines, from, to, container, sourcePath, c
   await flush();
 }
 
+// 引用の中の details を、引用の深さぶんの枠で囲む。中身を描く場所を返す。
+function createQuoteFrames(box, level) {
+  let frame = box;
+  for (let i = 0; i < level; i++) frame = frame.createDiv({ cls: "details-fold-quote" });
+  return frame;
+}
+
 function livePreviewExtension(plugin) {
   return ViewPlugin.fromClass(
     class {
@@ -521,9 +576,11 @@ function livePreviewExtension(plugin) {
           box.dataset.detailsFoldRaw = raw;
           box.addClass("details-fold-box");
           box.empty();
+          const target = createQuoteFrames(box, quoteLevelOf(lines[range.from]));
+          const body = lines.slice(range.from, range.to + 1).map(stripQuotePrefix);
           // CodeMirrorは箱の高さを先に見積もっている。描き終わってから測り直させないと、
           // スクロールしたときに表示範囲の計算がずれて下が真っ白になる。
-          renderRawTagsBlock(plugin.app, lines, range.from, range.to, box, sourcePath, this.component)
+          renderRawTagsBlock(plugin.app, body, 0, body.length - 1, target, sourcePath, this.component)
             .then(() => view.requestMeasure())
             .catch((e) => console.error("[details-fold] 箱の中身を描けませんでした", e));
         }
@@ -549,8 +606,8 @@ function livePreviewExtension(plugin) {
           const info = view.lineBlockAt(candidate);
           const from = doc.lineAt(info.from).number - 1;
           const to = doc.lineAt(info.to).number - 1;
-          const head = lines[from];
-          if (head === undefined) continue;
+          if (lines[from] === undefined) continue;
+          const head = stripQuotePrefix(lines[from]);
           if (matchOpen(head) || isClose(head) || matchSummary(head) !== null) return { from, to };
         }
         return null;
