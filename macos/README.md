@@ -79,11 +79,14 @@ macOS 標準の、ウィンドウを画面の半分に置く機能のショー�
 | - | - | - |
 | デスクトップを表示 | `Ctrl+Option+H` | `F11` |
 | Mission Control | `Ctrl+Option+M` | `Ctrl+↑` |
+| 左の操作スペースに移動 | `Ctrl+Option+↓` | `Ctrl+←` |
+| 右の操作スペースに移動 | `Ctrl+Option+↑` | `Ctrl+→` |
 
 設定の手順:
 
 1. `システム設定 → キーボード → キーボードショートカット… → Mission Control` を開く
 2. 「デスクトップを表示」と「Mission Control」のキーを、上の表のキーに変える
+3. 一覧の下のほうにある、左に `>` が付いた「Mission Control」を開いて、「左の操作スペースに移動」と「右の操作スペースに移動」のキーを、上の表のキーに変える
 
 <img src="images/mission-control-shortcuts.png" alt="システム設定の Mission Control のショートカット" width="600">
 
@@ -171,20 +174,7 @@ macOS 26.7 で、この表示が出ないまま、切り替えた直後の入力
 - Chrome の2本指で戻る・進むの向きが、3本指のときと逆になる。
 - 2本指で横にスクロールしたときに、間違えて戻ってしまうことがなくなる。
 
-## 3. Tips
-
-知っておくと便利な macOS のショートカット。
-
-| キー | 動作 |
-| - | - |
-| `Ctrl+←` / `Ctrl+→` | 左 / 右の仮想デスクトップに切り替える |
-| `Ctrl+1` 〜 `Ctrl+4` | その番号の仮想デスクトップに切り替える |
-| `Ctrl+↑` | Mission Control を開く（開いているウィンドウをすべて並べて表示する） |
-| `Ctrl+↓` | 今使っているアプリのウィンドウだけを並べて表示する |
-
-`Ctrl+番号` は初期設定ではオフになっている。`システム設定 → キーボード → キーボードショートカット… → Mission Control` でオンにする。
-
-## 4. Ctrl+Option のショートカットの一覧
+## 3. Ctrl+Option のショートカットの一覧
 
 アプリではなく macOS 全体の操作のショートカットは、`Ctrl+Option` にそろえている。macOS の設定（2-1 〜 2-4）と Hammerspoon で割り当てたものをまとめた。
 
@@ -199,6 +189,8 @@ macOS 26.7 で、この表示が出ないまま、切り替えた直後の入力
 | 画面を暗くするのを切り替える | `Ctrl+Option+D` | なし |
 | デスクトップを表示 | `Ctrl+Option+H` | `F11` |
 | Mission Control | `Ctrl+Option+M` | `Ctrl+↑` |
+| 左の操作スペースに移動 | `Ctrl+Option+↓` | `Ctrl+←` |
+| 右の操作スペースに移動 | `Ctrl+Option+↑` | `Ctrl+→` |
 | 選択部分を撮ってクリップボードにコピー | `Ctrl+Option+S` | `Ctrl+Shift+Cmd+4` |
 | 選択部分を撮ってファイルに保存 | `Ctrl+Option+Shift+S` | `Shift+Cmd+4` |
 | スクリーンショットと収録のオプション | `Ctrl+Option+R` | `Shift+Cmd+5` |

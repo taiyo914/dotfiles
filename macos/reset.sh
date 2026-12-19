@@ -40,6 +40,12 @@ delete_dict_entry com.apple.symbolichotkeys AppleSymbolicHotKeys 37
 delete_dict_entry com.apple.symbolichotkeys AppleSymbolicHotKeys 32
 delete_dict_entry com.apple.symbolichotkeys AppleSymbolicHotKeys 34
 
+# 操作スペースの移動
+delete_dict_entry com.apple.symbolichotkeys AppleSymbolicHotKeys 79
+delete_dict_entry com.apple.symbolichotkeys AppleSymbolicHotKeys 80
+delete_dict_entry com.apple.symbolichotkeys AppleSymbolicHotKeys 81
+delete_dict_entry com.apple.symbolichotkeys AppleSymbolicHotKeys 82
+
 # スクリーンショット
 delete_dict_entry com.apple.symbolichotkeys AppleSymbolicHotKeys 28
 delete_dict_entry com.apple.symbolichotkeys AppleSymbolicHotKeys 29

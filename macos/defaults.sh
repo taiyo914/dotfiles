@@ -40,6 +40,12 @@ defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 37 "$(ho
 defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 32 "$(hotkey 109 46 786432)"
 defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 34 "$(hotkey 109 46 917504)"
 
+# 操作スペースの移動: 左の操作スペースに移動するキーを Ctrl+Option+↓、右は Ctrl+Option+↑ にする（80 と 82 は Shift を足したときの動き）
+defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 79 "$(hotkey 65535 125 9175040)"
+defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 80 "$(hotkey 65535 125 9306112)"
+defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 81 "$(hotkey 65535 126 9175040)"
+defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 82 "$(hotkey 65535 126 9306112)"
+
 # スクリーンショット: 選択部分を撮るキーを Ctrl+Option+S（クリップボードにコピー）/ Ctrl+Option+Shift+S（ファイルに保存）にする
 defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 31 "$(hotkey 115 1 786432)"
 defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 30 "$(hotkey 115 1 917504)"
