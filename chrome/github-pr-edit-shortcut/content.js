@@ -55,12 +55,19 @@ function isTyping(el) {
   return el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName);
 }
 
+// 新しい PR の画面で、description の鉛筆ボタンを返す。
+// ボタンの class や data 属性は GitHub の更新で変わりやすいので、画面に出るボタンの名前で探している。
+function findPrEditButton() {
+  return [...document.querySelectorAll("button[aria-labelledby]")].find((button) => {
+    const label = document.getElementById(button.getAttribute("aria-labelledby"));
+    return label?.textContent.trim() === "Edit description";
+  });
+}
+
 // Edit ボタンを押すと表示中の本文が消えるので、どの画面でも Edit ボタンを押す前に読んでいた場所を覚えておく
 async function openDescriptionEditor() {
   // 新しい PR の画面: description の右上にある鉛筆ボタンを押す
-  const prEditButton = document.querySelector(
-    'button[data-dd-action-name="pull_requests.description.edit"]'
-  );
+  const prEditButton = findPrEditButton();
   if (prEditButton) {
     const readingPlace = captureReadingPlace(
       prEditButton.closest("section")?.querySelector(".markdown-body")
