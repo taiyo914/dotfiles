@@ -24,6 +24,8 @@ window-inherit-working-directory = false
 keybind = cmd+shift+minus=increase_font_size:1
 # cmd + z で ctrl + _ と同じ文字を送り、zsh で入力中の編集を1つ元に戻す
 keybind = cmd+z=text:\x1f
+# cmd + a を Neovim に届けて、ファイル全体の選択に使う（nvim/lua/config/keymaps.lua）
+keybind = cmd+a=unbind
 
 # タブ・ペイン・space の操作はすべて Ghostty では無効にして herdr に渡す
 # 割り当ては herdr/config.toml を参照する

@@ -25,6 +25,9 @@ for _, lhs in ipairs({ "<D-C>", "<D-S-c>" }) do
   vim.keymap.set({ "n", "x" }, lhs, copy_relative_file_path, { desc = "Copy relative file path" })
 end
 
+-- Cmd + A でファイル全体を選択する
+vim.keymap.set({ "i", "x", "n", "s" }, "<D-a>", "<esc>ggVG", { desc = "Select All" })
+
 -- Cmd + S でファイルを保存する（LazyVim の Ctrl + S と同じ動作）
 vim.keymap.set({ "i", "x", "n", "s" }, "<D-s>", "<cmd>w<cr><esc>", { desc = "Save File" })
 
