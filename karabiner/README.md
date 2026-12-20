@@ -86,6 +86,7 @@ Karabiner-Elements は、あるルールが出したキーをほかのルール�
 | `chrome-vertical-tabs` | Chrome で `Cmd+B` → 縦のタブバーの表示を切り替える |
 | `chrome-new-tab-group` | Chrome で `Cmd+N` → 新しいタブグループ |
 | `chrome-home` | Chrome で `Cmd+H` → ホームページ |
+| `chrome-devtools` | Chrome で `Cmd+I` → 開発者ツールを開く・閉じる |
 | `apple-keyboards-colon-first` | 記号レイヤーの `C` を、単独で `:`、Shift と一緒で `;` にする |
 | `apple-keyboards-slash-hold-to-shift` | 右 Shift をタップで `/`、ホールドで右 Shift |
 | `apple-keyboards-shift-symbols` | Shift と一緒に押したときの `,` `.` `/` を `!` `?` `\` にする |
@@ -499,3 +500,9 @@ Chrome で `Cmd+N` を押すと、新しいウィンドウの代わりに新し�
 Chrome で `Cmd+H` を押すと、今のタブでホームページを開く（Chrome のホームページを開くキー `Cmd+Shift+H` を送る）。Chrome でのみ適用。
 
 注意: Chrome を `Cmd+H` で隠す（macOS の「Google Chrome を隠す」）ことはできなくなる。
+
+### 3-30. `chrome-devtools`
+
+Chrome で `Cmd+I` を押すと、開発者ツールを開く。もう一度押すと閉じる（Chrome の開発者ツールのキー `Cmd+Option+I` を送る）。Chrome でのみ適用。
+
+注意: Chrome の中のページで `Cmd+I` を使う操作（Google ドキュメントや Gmail の斜体など）は使えなくなる。

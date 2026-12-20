@@ -11,6 +11,7 @@ import appleKeyboardsShiftSymbols from './rules/apple-keyboards-shift-symbols.ts
 import appleKeyboardsSlashHoldToShift from './rules/apple-keyboards-slash-hold-to-shift.ts'
 import appleKeyboardsTabHoldToOption from './rules/apple-keyboards-tab-hold-to-option.ts'
 import chromeArrowTabSwitch from './rules/chrome-arrow-tab-switch.ts'
+import chromeDevtools from './rules/chrome-devtools.ts'
 import chromeHome from './rules/chrome-home.ts'
 import chromeNewTabGroup from './rules/chrome-new-tab-group.ts'
 import chromeNewTabInGroup from './rules/chrome-new-tab-in-group.ts'
@@ -66,6 +67,7 @@ export const stages: Stage[] = [
     chromeNewTabGroup,
     chromeHome,
     chromeVerticalTabs,
+    chromeDevtools,
     slackArrowChannelSwitch,
     obsidianPreviousTab,
     lineEnterNewline,
