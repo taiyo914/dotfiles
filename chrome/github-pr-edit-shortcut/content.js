@@ -36,6 +36,32 @@ document.addEventListener("keydown", (event) => {
   cancelButton.click();
 });
 
+// PR の画面と PR を作る画面の入力欄で Ctrl+I を押すと、選んだ文字の中の <img> タグの大きさをそろえる
+const PR_EDITING_PATH = /^\/[^/]+\/[^/]+\/(pull|compare)(\/|$)/;
+
+document.addEventListener("keydown", (event) => {
+  if (!event.ctrlKey || event.key.toLowerCase() !== "i") return;
+  if (event.metaKey || event.altKey || event.shiftKey || event.isComposing) return;
+  if (!PR_EDITING_PATH.test(location.pathname)) return;
+  if (!(event.target instanceof HTMLTextAreaElement)) return;
+
+  const { value, selectionStart, selectionEnd } = event.target;
+  const selectedText = value.slice(selectionStart, selectionEnd);
+  const resizedText = resizeImgTags(selectedText);
+  if (resizedText === selectedText) return;
+
+  event.preventDefault();
+  // value に直接代入すると Cmd+Z で戻せなくなるので、非推奨の execCommand を使う
+  document.execCommand("insertText", false, resizedText);
+});
+
+// <img> タグの width を 800 にして、縦横比がくずれないように height を消す
+function resizeImgTags(text) {
+  return text.replace(/<img\b[^>]*>/g, (tag) =>
+    tag.replace(/\s+height="?\d+"?/, "").replace(/\bwidth="?\d+"?/, "width=800")
+  );
+}
+
 // 編集欄から親要素をたどり、別の入力欄を含む範囲に広がる前に見つかった Cancel ボタンを返す。
 // 新しい画面では編集欄が form の中にないので、form ではなく親要素をたどって探している。
 function findCancelButton(textarea) {

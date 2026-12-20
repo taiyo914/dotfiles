@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "GitHub PR Description Edit Shortcut",
-  "version": "0.3.0",
-  "description": "PR / Issue の画面で E キーを押すと description の編集画面を開く",
+  "version": "0.4.0",
+  "description": "PR / Issue の画面で E キーを押すと description の編集画面を開く。PR の入力欄で Ctrl+I を押すと画像の大きさをそろえる",
   "content_scripts": [
     {
       "matches": ["https://github.com/*"],

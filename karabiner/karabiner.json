@@ -69992,43 +69992,6 @@
                         ]
                     },
                     {
-                        "description": "chrome-img-width",
-                        "manipulators": [
-                            {
-                                "conditions": [
-                                    {
-                                        "bundle_identifiers": [
-                                            "^com\\.google\\.Chrome$"
-                                        ],
-                                        "type": "frontmost_application_if"
-                                    }
-                                ],
-                                "from": {
-                                    "key_code": "i",
-                                    "modifiers": { "mandatory": ["command", "control"] }
-                                },
-                                "parameters": { "basic.to_delayed_action_delay_milliseconds": 300 },
-                                "to": [
-                                    {
-                                        "key_code": "c",
-                                        "modifiers": ["command"]
-                                    },
-                                    { "shell_command": "sleep 0.1; /bin/sh $HOME/dotfiles/karabiner/scripts/gh-img-width.sh" }
-                                ],
-                                "to_delayed_action": {
-                                    "to_if_canceled": [],
-                                    "to_if_invoked": [
-                                        {
-                                            "key_code": "v",
-                                            "modifiers": ["command"]
-                                        }
-                                    ]
-                                },
-                                "type": "basic"
-                            }
-                        ]
-                    },
-                    {
                         "description": "apple-keyboards-colon-first",
                         "manipulators": [
                             {

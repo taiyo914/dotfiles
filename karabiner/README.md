@@ -80,7 +80,6 @@ Karabiner-Elements は、あるルールが出したキーをほかのルール�
 | `apple-keyboards-tab-hold-to-option` | Tab ホールド → 左 Option |
 | `apple-keyboards-eisuu-hold-to-command` | 英数ホールド → 左 Command |
 | `chrome-split-window` | Chrome で `Cmd+D` → 新しいウィンドウを開いて左右に並べる |
-| `chrome-img-width` | Chrome で `Cmd+Ctrl+I` → `<img>` の width を 800 に |
 | `chrome-arrow-tab-switch` | Chrome で `Cmd+↓` / `Cmd+↑` → 次 / 前のタブ |
 | `chrome-zoom-in` | Chrome で `Cmd+Shift+-` → 拡大 |
 | `chrome-new-tab-in-group` | Chrome で `Cmd+T` / `Cmd+Ctrl+T` → タブグループの中 / 外に新しいタブ |
@@ -232,9 +231,13 @@ Chrome の画面の中の分割ビューは、片方のタブだけを切り替�
 
 注意: Chrome 本来の `Cmd+D`（ブックマークに追加）は使えなくなる。
 
-### 3-6. `chrome-img-width`
+### 3-6. `line-enter-newline`
 
-`<img>` タグを含む文章を選択して `Cmd+Ctrl+I` を押すと、選択した文章の中の `<img>` タグの width を 800 にし、height を消す。GitHub に貼った画像の大きさをそろえるために使う。Chrome でのみ適用。
+LINE で Enter を押すと改行し（`Shift+Enter` を送る）、`Cmd+Enter` を押すと送信する（Enter を送る）。長い文を書いている途中で、うっかり送信しないようにするため。LINE でのみ適用。
+
+日本語の入力途中（`ime-composing` の変数 `ime_composing` が 1 のとき）の Enter は、変換の確定に使うので変えずにそのまま通す。
+
+注意: `ime_composing` は、マウスのクリックで確定したときなどに 1 のまま残ることがある（「3-17. `ime-disable-esc`」）。そのときに Enter を押すと、改行ではなく送信になる。
 
 ### 3-7. 内蔵キーボードと Magic Keyboard の配列
 
@@ -496,11 +499,3 @@ Chrome で `Cmd+N` を押すと、新しいウィンドウの代わりに新し�
 Chrome で `Cmd+H` を押すと、今のタブでホームページを開く（Chrome のホームページを開くキー `Cmd+Shift+H` を送る）。Chrome でのみ適用。
 
 注意: Chrome を `Cmd+H` で隠す（macOS の「Google Chrome を隠す」）ことはできなくなる。
-
-### 3-30. `line-enter-newline`
-
-LINE で Enter を押すと改行し（`Shift+Enter` を送る）、`Cmd+Enter` を押すと送信する（Enter を送る）。長い文を書いている途中で、うっかり送信しないようにするため。LINE でのみ適用。
-
-日本語の入力途中（`ime-composing` の変数 `ime_composing` が 1 のとき）の Enter は、変換の確定に使うので変えずにそのまま通す。
-
-注意: `ime_composing` は、マウスのクリックで確定したときなどに 1 のまま残ることがある（「3-17. `ime-disable-esc`」）。そのときに Enter を押すと、改行ではなく送信になる。

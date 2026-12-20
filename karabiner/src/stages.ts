@@ -12,7 +12,6 @@ import appleKeyboardsSlashHoldToShift from './rules/apple-keyboards-slash-hold-t
 import appleKeyboardsTabHoldToOption from './rules/apple-keyboards-tab-hold-to-option.ts'
 import chromeArrowTabSwitch from './rules/chrome-arrow-tab-switch.ts'
 import chromeHome from './rules/chrome-home.ts'
-import chromeImgWidth from './rules/chrome-img-width.ts'
 import chromeNewTabGroup from './rules/chrome-new-tab-group.ts'
 import chromeNewTabInGroup from './rules/chrome-new-tab-in-group.ts'
 import chromeSplitWindow from './rules/chrome-split-window.ts'
@@ -56,7 +55,6 @@ export const stages: Stage[] = [
     appleKeyboardsSlashHoldToShift,
     appleKeyboardsRightCommandTapToEisuu,
     appleKeyboardsCenterMacros,
-    chromeImgWidth,
   ],
   appleKeyboardsColonFirst,
   shiftBackspaceToDelete,
