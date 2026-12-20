@@ -5,12 +5,9 @@
     "tag-colors",
     "wrap-file-names",
     "wide-table",
-    "memo-callout",
+    "callout-appearance",
     "code-block-no-wrap",
     "wide-page",
-    "callout-padding",
-    "callout-notitle",
-    "pdf-callout-border",
     "active-pane-border"
   ],
   "showRibbon": false,

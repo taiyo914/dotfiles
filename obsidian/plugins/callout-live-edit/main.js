@@ -27,7 +27,7 @@ const FENCE_CLOSE_RE = /^[ \t]*(`{3,}|~{3,})[ \t]*$/;
 const TABLE_DELIMITER_RE = /^[ \t]*\|?[ \t]*:?-+:?[ \t]*(\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*$/;
 // 1 行まるごとの埋め込み。例: "![[ノート]]"、"![](画像.png)"
 const EMBED_RE = /^[ \t]*(?:!\[\[[^\]]+\]\]|!\[[^\]]*\]\([^)]+\))[ \t]*$/;
-// タイトルを消す callout の指定。例: "> [!memo|nt]"（callout-notitle.css と同じ）
+// タイトルを消す callout の指定。例: "> [!memo|nt]"（callout-appearance.css と同じ）
 const NO_TITLE_METADATA = ["notitle", "nt"];
 
 function isLivePreview(state) {

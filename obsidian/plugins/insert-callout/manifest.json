@@ -1,0 +1,9 @@
+{
+  "id": "insert-callout",
+  "name": "Insert Callout",
+  "version": "1.0.0",
+  "minAppVersion": "0.15.0",
+  "description": "ショートカットで memo・ai-generated・question のコールアウトを挿入する",
+  "author": "taiyo",
+  "isDesktopOnly": false
+}

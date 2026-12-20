@@ -217,7 +217,7 @@
       "key": "Q"
     }
   ],
-  "question-callout:insert-question-callout": [
+  "insert-callout:insert-question-callout": [
     {
       "modifiers": [
         "Ctrl",
@@ -226,7 +226,7 @@
       "key": "Q"
     }
   ],
-  "memo-callout:insert-memo-callout": [
+  "insert-callout:insert-memo-callout": [
     {
       "modifiers": [
         "Ctrl"
@@ -234,13 +234,21 @@
       "key": "M"
     }
   ],
-  "memo-callout:insert-memo-callout-nt": [
+  "insert-callout:insert-memo-callout-nt": [
     {
       "modifiers": [
         "Ctrl",
         "Shift"
       ],
       "key": "M"
+    }
+  ],
+  "insert-callout:insert-ai-generated-callout": [
+    {
+      "modifiers": [
+        "Ctrl"
+      ],
+      "key": "A"
     }
   ],
   "book-log-note:create-next-log-note": [

@@ -1,0 +1,114 @@
+/* コールアウトの上下の余白を揃える
+   末尾の <p> の margin-bottom が下パディングに上乗せされて、下だけ広くなるのを直す。
+   余白を変えたいときは --callout-edge-spacing だけ触る */
+
+.callout {
+  --callout-edge-spacing: calc(var(--p-spacing) / 1.2); /* 約 13.3px */
+}
+
+/* 上端: タイトルに余白を足す */
+.callout .callout-title {
+  margin-top: var(--callout-edge-spacing);
+}
+
+/* 下端: 末尾の段落マージンを上書きする。
+   .markdown-rendered p に詳細度で勝つため、クラス 2 つのセレクタにしている */
+.callout .callout-content > :last-child {
+  margin-bottom: var(--callout-edge-spacing);
+}
+
+/* > [!型|notitle]（|nt でも可）でコールアウトの見出し行を消す
+   "|" 以降は data-callout-metadata 属性に入る */
+
+.callout[data-callout-metadata="notitle"] > .callout-title,
+.callout[data-callout-metadata="nt"] > .callout-title {
+  display: none;
+}
+
+/* 見出しを消すと本文先頭の <p> が上端に来るので、その margin-top を上下の余白に揃える。
+   --callout-edge-spacing はこのファイルの先頭で定義している */
+.callout[data-callout-metadata="notitle"] .callout-content > :first-child,
+.callout[data-callout-metadata="nt"] .callout-content > :first-child {
+  margin-top: var(--callout-edge-spacing);
+}
+
+/* 灰色の枠だけのシンプルなコールアウト
+   > [!memo]              … 見出し「Memo」つき
+   > [!memo] 見出し        … 見出しを上書き
+   > [!memo|notitle]      … 見出しを消す */
+
+.callout[data-callout="memo"] {
+  --callout-border-width: 1px;
+  border-color: var(--background-modifier-border);
+  background-color: transparent;
+  mix-blend-mode: normal; /* ダークテーマでの色の合成を無効化 */
+}
+
+.callout[data-callout="memo"] .callout-icon {
+  display: none;
+}
+
+.callout[data-callout="memo"] .callout-title {
+  color: var(--text-normal);
+}
+
+/* callout の中を編集しているとき（callout-live-edit プラグイン）も同じ見た目にする */
+.markdown-source-view.mod-cm6.is-live-preview .cm-callout-edit[data-callout="memo"]::before {
+  border-color: var(--background-modifier-border);
+  background-color: transparent;
+}
+
+.markdown-source-view.mod-cm6.is-live-preview .cm-line.cm-callout-edit-title[data-callout="memo"] {
+  color: var(--text-normal);
+}
+
+/* AI の出力をそのまま貼ったときのコールアウト
+   > [!ai-generated]
+   今は memo と同じ見た目だが、たまたま同じなだけなので、memo とまとめずに別に書いている */
+
+.callout[data-callout="ai-generated"] {
+  --callout-border-width: 1px;
+  border-color: var(--background-modifier-border);
+  background-color: transparent;
+  mix-blend-mode: normal; /* ダークテーマでの色の合成を無効化 */
+}
+
+.callout[data-callout="ai-generated"] .callout-icon {
+  display: none;
+}
+
+.callout[data-callout="ai-generated"] .callout-title {
+  color: var(--text-normal);
+}
+
+/* callout の中を編集しているとき（callout-live-edit プラグイン）も同じ見た目にする */
+.markdown-source-view.mod-cm6.is-live-preview .cm-callout-edit[data-callout="ai-generated"]::before {
+  border-color: var(--background-modifier-border);
+  background-color: transparent;
+}
+
+.markdown-source-view.mod-cm6.is-live-preview .cm-line.cm-callout-edit-title[data-callout="ai-generated"] {
+  color: var(--text-normal);
+}
+
+/* question callout の色を優しい青に変える。 */
+
+.callout[data-callout="question"] {
+  --callout-color: rgb(60, 120, 200);
+  --callout-border-width: 1px;
+  --callout-border-opacity: 0.5;
+}
+
+/* PDF++ の色指定のない callout（> [!PDF|] ...）に灰色の枠線をつける
+   色指定のある callout（> [!PDF|yellow] ... など）は背景色で見分けられるので対象にしない
+   "|" 以降は data-callout-metadata 属性に入り、色指定がないときは空文字になる */
+
+.callout[data-callout="pdf" i][data-callout-metadata=""] {
+  --callout-border-width: 1px;
+  border-color: var(--background-modifier-border);
+}
+
+/* callout の中を編集しているとき（callout-live-edit プラグイン）も同じ枠線にする */
+.markdown-source-view.mod-cm6.is-live-preview .cm-callout-edit[data-callout="pdf" i][data-callout-metadata=""]::before {
+  border-color: var(--background-modifier-border);
+}
