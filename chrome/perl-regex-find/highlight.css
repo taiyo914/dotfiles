@@ -1,0 +1,11 @@
+/* 一致した文字すべての色 */
+::highlight(perl-regex-find-match) {
+  background-color: #ffe14d;
+  color: #000;
+}
+
+/* 今見ている一致の色 */
+::highlight(perl-regex-find-current) {
+  background-color: #ff8a1f;
+  color: #000;
+}
