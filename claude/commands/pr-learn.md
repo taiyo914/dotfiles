@@ -1,3 +1,7 @@
+---
+disable-model-invocation: true
+---
+
 PR $ARGUMENTS の review を、@~/dotfiles/claude/commands/learn.md の手順で手伝う。「タスク」は「この PR の review」と読み替え、次の点だけ変える。
 
 - ファイル名

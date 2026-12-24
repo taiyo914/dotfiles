@@ -1,4 +1,8 @@
- # image
+---
+disable-model-invocation: true
+---
+
+# image
 
 指定されたトピックを、5歳の子どもでもわかるように、大きな図と少ない言葉のシンプルな HTML ページで図解する。
 

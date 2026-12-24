@@ -1,3 +1,6 @@
+---
+disable-model-invocation: true
+---
 
 @~/vault/notes 配下にノートを作ります。
 

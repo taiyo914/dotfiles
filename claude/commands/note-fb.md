@@ -1,3 +1,7 @@
+---
+disable-model-invocation: true
+---
+
 `/note` で作ったノートについてのフィードバックを note.md に反映する。
 
 @~/dotfiles/claude/commands/note.md の `## 7. フィードバック` に反映してください。

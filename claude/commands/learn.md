@@ -1,3 +1,7 @@
+---
+disable-model-invocation: true
+---
+
 タスク $ARGUMENTS を、ユーザーが自分で解けるようになるための練習として手伝う。
 
 ## 1. ノートを2つ作る
