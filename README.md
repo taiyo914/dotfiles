@@ -82,6 +82,7 @@ https://brew.sh/ja/
 | mise                    | https://mise.jdx.dev/                                |
 | terminal-notifier       | https://github.com/julienXX/terminal-notifier        |
 | fzf                     | https://github.com/junegunn/fzf                      |
+| peco                    | https://github.com/peco/peco                         |
 | eza                     | https://github.com/eza-community/eza                 |
 | bat                     | https://github.com/sharkdp/bat                       |
 | fd                      | https://github.com/sharkdp/fd                        |

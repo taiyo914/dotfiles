@@ -15,6 +15,7 @@ brew "mise"
 brew "neovim"
 # ov は less の上位互換となる高機能なビューア（git の pager として使っている）
 brew "ov"
+brew "peco"
 brew "ripgrep"
 brew "starship"
 brew "terminal-notifier"
