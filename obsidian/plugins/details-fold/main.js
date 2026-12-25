@@ -15,27 +15,48 @@ const OPEN_STATE_LIMIT = 300;
 // ソースの解析
 // ---------------------------------------------------------------------------
 
-// ```xxx / ~~~xxx のフェンス行を判定する。
-function parseFence(line) {
-  const m = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
+const QUOTE_PREFIX = /^(?: {0,3}> ?)+/;
+
+function stripQuotePrefix(line) {
+  return line.replace(QUOTE_PREFIX, "");
+}
+
+// ```xxx / ~~~xxx のコードブロックの開始行を判定する。リストの中の字下げと、「- ```js」のような書き方も許す。
+function parseFenceOpen(line) {
+  const m = /^\s*(?:(?:[-*+]|\d+[.)])\s+)*(`{3,}|~{3,})(.*)$/.exec(line);
   if (!m) return null;
-  return { char: m[1][0], len: m[1].length, info: m[2] };
+  // ```a``` のように1行で閉じているものは、コードブロックではなくインラインコード
+  if (m[1][0] === "`" && m[2].includes("`")) return null;
+  return { char: m[1][0], len: m[1].length };
 }
 
 function isFenceClose(fence, line) {
-  const f = parseFence(line);
-  return !!f && f.char === fence.char && f.len >= fence.len && f.info.trim() === "";
+  const m = /^\s*(`{3,}|~{3,})\s*$/.exec(line);
+  return !!m && m[1][0] === fence.char && m[1].length >= fence.len;
+}
+
+// line を1行読み進める。line がコードブロックの一部かどうかと、次の行に渡すコードブロックの情報を返す。
+function stepFence(fence, line) {
+  const quoted = QUOTE_PREFIX.test(line);
+  // 引用の中のコードブロックは、閉じていなくても引用が終わればそこで終わる
+  const current = fence && fence.quoted && !quoted ? null : fence;
+  if (current) {
+    const closed = isFenceClose(current, current.quoted ? stripQuotePrefix(line) : line);
+    return { inCode: true, fence: closed ? null : current };
+  }
+  const opened = parseFenceOpen(stripQuotePrefix(line));
+  return { inCode: !!opened, fence: opened && { ...opened, quoted } };
 }
 
 // <details ...> だけの行を判定する。同じ行に <summary>...</summary> を続けた書き方も許す。
 function matchOpen(line) {
-  const m = /^<details(\s[^>]*?)?>(.*)$/.exec(line);
+  const m = /^\s*<details(\s[^>]*?)?>(.*)$/i.exec(line);
   if (!m) return null;
   const attrs = m[1] || "";
   const rest = m[2].trim();
   let summary = null;
   if (rest !== "") {
-    const s = /^<summary>([\s\S]*)<\/summary>$/.exec(rest);
+    const s = /^<summary(?:\s[^>]*)?>([\s\S]*)<\/summary>$/i.exec(rest);
     // <details> の後ろに <summary> 以外のものが続く行は、GitHubでの見え方と揃わないので対象外にする
     if (!s) return null;
     summary = s[1];
@@ -44,38 +65,51 @@ function matchOpen(line) {
 }
 
 function matchSummary(line) {
-  const m = /^<summary>([\s\S]*)<\/summary>\s*$/.exec(line);
+  const m = /^\s*<summary(?:\s[^>]*)?>([\s\S]*)<\/summary>\s*$/i.exec(line);
   return m ? m[1] : null;
 }
 
-function isClose(line) {
-  return /^<\/details>\s*$/.test(line);
+// 「本文</details>」のように、文章の後ろで閉じている行も含めて判定する。
+// </details> より前の文章を返す。閉じる行でなければ null。
+function matchClose(line) {
+  const m = /^(.*)<\/details\s*>\s*$/i.exec(line);
+  // <details> から </details> までが1行に収まっている行は対象外
+  return m && depthChange(line) < 0 ? m[1] : null;
+}
+
+// line を読むと、<details> の入れ子が何段深くなるかを返す。`<details>` のようなインラインコードは数えない。
+function depthChange(line) {
+  const text = line.replace(/(`+)(?!`).*?[^`]\1(?!`)/g, "");
+  const opened = text.match(/<details(\s[^>]*)?>/gi) || [];
+  const closed = text.match(/<\/details\s*>/gi) || [];
+  return opened.length - closed.length;
+}
+
+// i 行目が、字下げされてリストの項目の中に入っているかどうか。
+function isInsideList(lines, i) {
+  const indent = /^\s*/.exec(lines[i])[0].length;
+  if (indent === 0) return false;
+  for (let j = i - 1; j >= 0; j--) {
+    if (lines[j].trim() === "") continue;
+    const item = /^(\s*)(?:[-*+]|\d+[.)])\s/.exec(lines[j]);
+    if (item && item[1].length < indent) return true;
+    if (/^\S/.test(lines[j])) return false;
+  }
+  return false;
 }
 
 // openIdx 行の <details> に対応する </details> の行番号を返す。見つからなければ -1。
-// コードフェンスの中と入れ子の <details> は読み飛ばす。
+// コードブロックの中と入れ子の <details> は読み飛ばす。
 function findClose(lines, openIdx, to) {
   let depth = 1;
   let fence = null;
   for (let j = openIdx + 1; j < to; j++) {
     const line = lines[j];
-    if (fence) {
-      if (isFenceClose(fence, line)) fence = null;
-      continue;
-    }
-    const f = parseFence(line);
-    if (f) {
-      fence = f;
-      continue;
-    }
-    if (matchOpen(line)) {
-      depth++;
-      continue;
-    }
-    if (isClose(line)) {
-      depth--;
-      if (depth === 0) return j;
-    }
+    const step = stepFence(fence, line);
+    fence = step.fence;
+    if (step.inCode) continue;
+    depth += depthChange(line);
+    if (depth <= 0) return matchClose(line) !== null ? j : -1;
   }
   return -1;
 }
@@ -94,20 +128,16 @@ function parseNodes(lines, from, to) {
 
   while (i < to) {
     const line = lines[i];
-    if (fence) {
-      if (isFenceClose(fence, line)) fence = null;
-      i++;
-      continue;
-    }
-    const f = parseFence(line);
-    if (f) {
-      fence = f;
+    const step = stepFence(fence, line);
+    fence = step.fence;
+    if (step.inCode) {
       i++;
       continue;
     }
 
     const open = matchOpen(line);
-    if (open) {
+    // リストの中の details と、4文字以上の字下げで作るコードブロックは、Obsidian本来の表示に任せる
+    if (open && !/^(?: {4}|\t)/.test(line) && !isInsideList(lines, i)) {
       const end = findClose(lines, i, to);
       // 閉じていない <details> は何もせず、Obsidian本来の表示に任せる
       if (end >= 0) {
@@ -128,6 +158,8 @@ function parseNodes(lines, from, to) {
           open: open.open,
           summary,
           children: parseNodes(lines, bodyFrom, end),
+          // 「本文</details>」と書いたときの「本文」
+          lastText: matchClose(lines[end]).trim(),
         });
         i = end + 1;
         plainStart = i;
@@ -273,42 +305,100 @@ async function renderNodes(app, lines, nodes, container, sourcePath, component, 
     }
     const body = details.createDiv({ cls: "details-fold-body" });
     await renderNodes(app, lines, node.children, body, sourcePath, component, openState);
+    if (node.lastText) {
+      const wrap = body.createDiv({ cls: "details-fold-md" });
+      await obsidian.MarkdownRenderer.render(app, node.lastText, wrap, sourcePath, component);
+    }
   }
 }
 
-// 断片のひとつ前にある宿主（ブロック本体を描いた要素）を探す。
-function findPrecedingHost(el) {
-  let prev = el.previousElementSibling;
-  while (prev) {
-    if (prev.classList.contains("details-fold-host")) return prev;
-    prev = prev.previousElementSibling;
-  }
-  return null;
-}
-
-async function renderIntoHost(plugin, host, lines, block, sourcePath, component) {
-  const raw = rawTextOf(lines, block.from, block.to);
+// lines の [range.from, range.to] 行目を、折りたたみ付きで host の中に描く。
+async function renderIntoHost(plugin, host, lines, range, sourcePath, component) {
+  const raw = rawTextOf(lines, range.from, range.to);
   if (host.detailsFoldRaw === raw) return;
   host.detailsFoldRaw = raw;
   host.empty();
-  await renderNodes(plugin.app, lines, [block], host, sourcePath, component, plugin.openState);
+  // 描いている途中で次の描き直しが始まっても中身が混ざらないよう、毎回新しい入れ物に描く
+  const content = host.createDiv();
+  const nodes = parseNodes(lines, range.from, range.to + 1);
+  await renderNodes(plugin.app, lines, nodes, content, sourcePath, component, plugin.openState);
   notifyHeightChanged(plugin.app, host);
 }
 
+// 閲覧モードの1つのセクション（lineStart〜lineEnd 行目）を、どう描くかを決める。
+//
+// Obsidianは空行で HTML のセクションを区切るので、details の中身は別々のセクションに分かれる。
+// <details> で始まるセクションが details 全体を描き、中身のセクションは隠す。
+// </details> の次の行にすぐ <details> を書いたときや、<div> の中に書いたときは、
+// セクションの途中から details が始まるので、そのセクションの残りの行も一緒に描く。
+function planSection(lines, blocks, lineStart, lineEnd) {
+  const outer = blocks.find((b) => b.from < lineStart && lineStart <= b.to);
+  if (outer && lineEnd <= outer.to) return { hidden: true };
+
+  const started = blocks.filter((b) => lineStart <= b.from && b.from <= lineEnd);
+  if (started.length === 0) return null;
+  // リストなど、HTML 以外のセクションの途中にある details は、Obsidian本来の表示に任せる
+  if (!/^ {0,3}</.test(lines[lineStart])) return null;
+  return {
+    hidden: false,
+    range: {
+      from: outer ? outer.to + 1 : lineStart,
+      to: Math.max(lineEnd, started[started.length - 1].to),
+    },
+  };
+}
+
+// セクションを「折りたたみを描く」「隠す」「何もしない」のどれにしたかを覚えておき、見た目に反映する。
+function setSectionRole(el, plan) {
+  el.detailsFoldRole = roleOf(plan);
+  el.toggleClass("details-fold-host", el.detailsFoldRole === "host");
+  el.toggleClass("details-fold-hidden", el.detailsFoldRole === "hidden");
+}
+
+function roleOf(plan) {
+  if (!plan) return "none";
+  return plan.hidden ? "hidden" : "host";
+}
+
+// 閲覧モードは、文章が変わっても、同じ内容のセクションを描き直さずに使い回す。
+// <details> や </details> を足したり消したりすると、使い回されたセクションが
+// 隠れたままになったり、折りたたみの外にも出たままになったりするので、ずれたものだけ描き直させる。
+// まだ Obsidian が新しい文章を読み終えていなければ false を返す。
+function refreshStaleSections(plugin, renderer) {
+  if (renderer.lastText !== renderer.text) return false;
+  const { lines, blocks } = plugin.cache.get(renderer.text);
+  let stale = false;
+  for (const section of renderer.sections) {
+    const { el, start, end } = section;
+    if (!section.rendered || !start || !end || el.detailsFoldRole === undefined) continue;
+    const plan = planSection(lines, blocks, start.line, end.line);
+    const isCurrent =
+      roleOf(plan) === el.detailsFoldRole &&
+      (el.detailsFoldRole !== "host" || el.detailsFoldRaw === rawTextOf(lines, plan.range.from, plan.range.to));
+    if (isCurrent) continue;
+    section.rendered = false;
+    el.empty();
+    stale = true;
+  }
+  if (stale) renderer.queueRender();
+  return true;
+}
+
 // ---------------------------------------------------------------------------
-// 編集画面の構文解析：</details> の行で HTML の範囲を必ず終わらせる
+// 編集画面の構文解析：HTML の範囲を、対応する </details> で必ず終わらせる
 // ---------------------------------------------------------------------------
 //
 // Obsidianのエディタは、<details> から先を「開いたタグがすべて閉じるまで」HTMLとして読む。
-// 中のコードブロックも HTML として読むので、#<ActiveModel::ArraySerializer ...> のような文字を
-// 閉じられていないタグだと思い込み、</details> を書いても HTML の範囲が終わらない。
+// 中のコードも HTML として読むので、#<ActiveModel::ArraySerializer ...> や WHERE a < 1980 のような
+// 文字をタグだと思い込み、</details> を書いても HTML の範囲が終わらない。
 // その結果、ファイルの最後まで見出しやコードブロックが Markdown として表示されなくなる。
+//
+// そこで、details の中のコードはただの文字として読み飛ばし、HTML として読ませない。
+// 文章の中に閉じていないタグが残っていても、</details> のところで必ず閉じる。
 
 // HTML として読んでいる最中の、開いているタグの情報を返す。HTML の範囲の外なら null。
 function htmlTagState(state) {
-  const mixed = state.htmlState;
-  // <script> や <style> の中では、中身を別の言語として読んでいるので手を出さない
-  return mixed && !mixed.localMode ? mixed.htmlState : null;
+  return state.htmlState ? state.htmlState.htmlState : null;
 }
 
 function detailsContextOf(xml) {
@@ -317,12 +407,68 @@ function detailsContextOf(xml) {
   return context;
 }
 
-// </details> の行を読む直前に、<details> より内側で開いたままのタグをなかったことにする。
-function dropStrayTagsInsideDetails(state) {
-  const xml = htmlTagState(state);
-  if (!xml) return;
-  const context = detailsContextOf(xml);
-  if (context) xml.context = context;
+// タグの途中ではないときの、HTML の読み取り状態を返す。
+// 状態の中身は Obsidian の内部にある関数で、直接は取り出せないので、<details> を実際に読ませて手に入れる。
+function readStateOutsideTag(parser) {
+  const state = parser.startState(2);
+  // CodeMirror 6 の StringStream には、Obsidian の Markdown の読み方が使う lookAhead がない
+  const stream = new window.CodeMirror.StringStream("<details>", 4);
+  while (!stream.eol()) {
+    stream.start = stream.pos;
+    parser.token(stream, state);
+  }
+  return state.htmlState;
+}
+
+// <details> より内側で開いたままのタグと、書きかけのタグをなかったことにする。
+function dropStrayTagsInsideDetails(html, outsideTag) {
+  const xml = html.htmlState;
+  html.token = outsideTag.token;
+  html.inTag = null;
+  html.localMode = null;
+  html.localState = null;
+  xml.context = detailsContextOf(xml);
+  xml.tokenize = outsideTag.htmlState.tokenize;
+  xml.state = outsideTag.htmlState.state;
+  xml.tagName = null;
+  xml.tagStart = null;
+}
+
+// 行の中身の先頭にいるかどうか。引用の中なら、行頭の > をすべて読み終えたところを先頭とみなす。
+function isAtContentStart(stream, state) {
+  const before = stream.string.slice(0, stream.pos);
+  const quoteMarks = (before.match(/>/g) || []).length;
+  return quoteMarks <= state.quote && /^(?: {0,3}> ?)*$/.test(before);
+}
+
+// details の中の文章で、HTML のタグではない部分。
+// インラインコード、\ でエスケープした文字、a < b のような不等号、ふつうの文字の順に並んでいる。
+const TEXT_INSIDE_DETAILS = /^(?:(`+)(?!`).*?[^`]\1(?!`)|\\.|<(?![a-z/!?])|[^<&`\\]+|[`\\])/i;
+
+// details の中のコードと文章を、ただの文字として読み進める。
+// HTML のタグなど、Obsidian に読ませる部分なら、何も読まずに false を返す。
+function readTextInsideDetails(stream, state, outsideTag) {
+  const html = state.htmlState;
+  const xml = html ? html.htmlState : null;
+  if (!xml || !detailsContextOf(xml)) return false;
+
+  if (isAtContentStart(stream, state)) {
+    const step = stepFence(xml.detailsFoldFence, stream.string.slice(stream.pos));
+    // Obsidian は状態を写すときに xml の項目をすべて写すので、ここに置けば次の行に引き継がれる
+    xml.detailsFoldFence = step.fence;
+    if (step.inCode) {
+      stream.skipToEnd();
+      return true;
+    }
+  }
+
+  if (stream.match(/^<\/details\s*>/i, false)) {
+    dropStrayTagsInsideDetails(html, outsideTag);
+    return false;
+  }
+
+  const isInsideTag = html.localMode || xml.tokenize !== outsideTag.htmlState.tokenize || xml.tagName;
+  return !isInsideTag && !!stream.match(TEXT_INSIDE_DETAILS);
 }
 
 // ---------------------------------------------------------------------------
@@ -332,12 +478,6 @@ function dropStrayTagsInsideDetails(state) {
 // Obsidianのエディタは、HTML の範囲に入ると行頭の > も HTML の文字として読む。
 // そのため > <details> から > </details> までの行が引用として扱われず、
 // callout や引用の枠がそこで途切れてしまう。
-
-const QUOTE_PREFIX = /^(?: {0,3}> ?)+/;
-
-function stripQuotePrefix(line) {
-  return line.replace(QUOTE_PREFIX, "");
-}
 
 function quoteLevelOf(line) {
   const prefix = QUOTE_PREFIX.exec(line);
@@ -361,37 +501,36 @@ function readQuoteMarkInsideDetails(stream, state) {
   return `${style} line-HyperMD-quote line-HyperMD-quote-${level} line-parse-next`;
 }
 
-// Obsidianの Markdown の読み方（hypermd）を差し替えて、</details> の行と、引用の中の details の行の扱いを直す。
-class DetailsCloseFix {
+// Obsidianの Markdown の読み方（hypermd）を差し替えて、details の中の読み方を直す。
+class DetailsParserFix {
   constructor() {
-    this.parser = null;
-    this.originalToken = null;
+    // Obsidianは、ノート、canvas のカード、表のセルで別々の読み方を使うので、それぞれを差し替える
+    this.originalTokens = new Map();
   }
 
-  // はじめて差し替えたときだけ true を返す。
+  // この読み方をはじめて差し替えたときだけ true を返す。
   install(state) {
-    if (this.parser) return false;
     const lang = state.facet(language);
     const parser = lang ? lang.streamParser : null;
-    if (!parser || typeof parser.token !== "function") return false;
+    if (!parser || typeof parser.token !== "function" || this.originalTokens.has(parser)) return false;
 
     const originalToken = parser.token;
+    this.originalTokens.set(parser, originalToken);
+    const outsideTag = readStateOutsideTag(parser);
+    if (!outsideTag) return false;
+
     parser.token = function (stream, st) {
-      if (stream.sol() && isClose(stripQuotePrefix(stream.string))) dropStrayTagsInsideDetails(st);
       const quoteMark = readQuoteMarkInsideDetails(stream, st);
       if (quoteMark) return quoteMark;
+      if (readTextInsideDetails(stream, st, outsideTag)) return null;
       return originalToken.call(this, stream, st);
     };
-    this.parser = parser;
-    this.originalToken = originalToken;
     return true;
   }
 
   uninstall() {
-    if (!this.parser) return;
-    this.parser.token = this.originalToken;
-    this.parser = null;
-    this.originalToken = null;
+    for (const [parser, originalToken] of this.originalTokens) parser.token = originalToken;
+    this.originalTokens.clear();
   }
 }
 
@@ -405,10 +544,14 @@ const PLAIN_LANGUAGE = StreamLanguage.define({
   },
 });
 
-function reparseAllEditors(app) {
+// newView は、いま開かれたエディタ。canvas のカードのように、ノートの一覧に出てこないものもある。
+function reparseAllEditors(app, newView) {
+  const views = new Set([newView]);
   for (const leaf of app.workspace.getLeavesOfType("markdown")) {
-    const cm = leaf.view && leaf.view.editor ? leaf.view.editor.cm : null;
-    if (!cm) continue;
+    if (leaf.view && leaf.view.editor) views.add(leaf.view.editor.cm);
+  }
+  for (const cm of views) {
+    if (!cm || !/<details/i.test(cm.state.doc.toString())) continue;
     cm.dispatch({ effects: reparseCompartment.reconfigure(Prec.highest(language.of(PLAIN_LANGUAGE))) });
     cm.dispatch({ effects: reparseCompartment.reconfigure([]) });
   }
@@ -452,6 +595,22 @@ function addCodeFlair(wrap) {
   }
 }
 
+function isTagLine(line) {
+  // details の中に書いた引用の行は、タグがあっても引用の一部として描く
+  if (QUOTE_PREFIX.test(line)) return false;
+  return !!matchOpen(line) || matchSummary(line) !== null || matchClose(line) !== null;
+}
+
+// blankIdx 行目の空行の後ろに、chunk のリストの続きが字下げして書かれているかどうか。
+// 続きをリストと別に描くと、字下げのせいでコードブロックとして表示されてしまう。
+function continuesList(chunk, lines, blankIdx, to) {
+  if (!chunk.some((line) => /^\s*(?:[-*+]|\d+[.)])\s/.test(line))) return false;
+  for (let i = blankIdx + 1; i <= to; i++) {
+    if (lines[i].trim() !== "") return /^(?: {2}|\t)/.test(lines[i]) && !isTagLine(lines[i]);
+  }
+  return false;
+}
+
 // [from, to] の行を、タグの行はそのままの文字、それ以外はMarkdownとして描く。
 // 空行は空行のまま残すので、書いたとおりの行の並びで見える。
 async function renderRawTagsBlock(app, lines, from, to, container, sourcePath, component) {
@@ -474,30 +633,44 @@ async function renderRawTagsBlock(app, lines, from, to, container, sourcePath, c
     if (line === undefined) continue;
 
     // コードブロックの中は、空行もタグに見える行もそのまま中身として扱う
-    if (fence) {
+    const step = stepFence(fence, line);
+    fence = step.fence;
+    if (step.inCode) {
       chunk.push(line);
-      if (isFenceClose(fence, line)) fence = null;
       continue;
     }
 
-    if (matchOpen(line) || matchSummary(line) !== null || isClose(line)) {
+    if (isTagLine(line)) {
       await flush();
       container.createDiv({ cls: "details-fold-tag", text: line });
       continue;
     }
 
     if (line.trim() === "") {
+      if (continuesList(chunk, lines, i, to)) {
+        chunk.push(line);
+        continue;
+      }
       await flush();
       container.createDiv({ cls: "details-fold-blank" });
       continue;
     }
 
-    const f = parseFence(line);
-    if (f) fence = f;
     chunk.push(line);
   }
 
   await flush();
+}
+
+// 行頭の > を level 個だけ取り除く。details の中に書いた引用の > は残す。
+function stripQuoteLevels(line, level) {
+  return line.replace(new RegExp(`^(?: {0,3}> ?){0,${level}}`), "");
+}
+
+// リストの中の details は全体が字下げされているので、1行目の字下げと同じ幅をすべての行から取り除く。
+function removeOuterIndent(lines) {
+  const indent = /^\s*/.exec(lines[0])[0].length;
+  return lines.map((line) => line.slice(Math.min(indent, /^\s*/.exec(line)[0].length)));
 }
 
 // 引用の中の details を、引用の深さぶんの枠で囲む。中身を描く場所を返す。
@@ -512,8 +685,8 @@ function livePreviewExtension(plugin) {
     class {
       constructor(view) {
         // 読み方を差し替える前に読み終えた部分があるので、差し替えたら読み直させる
-        if (plugin.closeFix.install(view.state)) {
-          window.setTimeout(() => reparseAllEditors(plugin.app), 0);
+        if (plugin.parserFix.install(view.state)) {
+          window.setTimeout(() => reparseAllEditors(plugin.app, view), 0);
         }
         this.component = new obsidian.Component();
         this.component.load();
@@ -576,8 +749,12 @@ function livePreviewExtension(plugin) {
           box.dataset.detailsFoldRaw = raw;
           box.addClass("details-fold-box");
           box.empty();
-          const target = createQuoteFrames(box, quoteLevelOf(lines[range.from]));
-          const body = lines.slice(range.from, range.to + 1).map(stripQuotePrefix);
+          const quoteLevel = quoteLevelOf(lines[range.from]);
+          // 描いている途中で次の描き直しが始まっても中身が混ざらないよう、毎回新しい入れ物に描く
+          const target = createQuoteFrames(box.createDiv(), quoteLevel);
+          const body = removeOuterIndent(
+            lines.slice(range.from, range.to + 1).map((line) => stripQuoteLevels(line, quoteLevel))
+          );
           // CodeMirrorは箱の高さを先に見積もっている。描き終わってから測り直させないと、
           // スクロールしたときに表示範囲の計算がずれて下が真っ白になる。
           renderRawTagsBlock(plugin.app, body, 0, body.length - 1, target, sourcePath, this.component)
@@ -607,8 +784,7 @@ function livePreviewExtension(plugin) {
           const from = doc.lineAt(info.from).number - 1;
           const to = doc.lineAt(info.to).number - 1;
           if (lines[from] === undefined) continue;
-          const head = stripQuotePrefix(lines[from]);
-          if (matchOpen(head) || isClose(head) || matchSummary(head) !== null) return { from, to };
+          if (isTagLine(stripQuotePrefix(lines[from]))) return { from, to };
         }
         return null;
       }
@@ -667,12 +843,12 @@ class DetailsFoldSettingTab extends obsidian.PluginSettingTab {
 module.exports = class DetailsFoldPlugin extends obsidian.Plugin {
   cache = new BlockCache();
   openState = new OpenState();
-  closeFix = new DetailsCloseFix();
+  parserFix = new DetailsParserFix();
 
   async onload() {
     await this.loadSettings();
     this.addSettingTab(new DetailsFoldSettingTab(this.app, this));
-    this.register(() => this.closeFix.uninstall());
+    this.register(() => this.parserFix.uninstall());
     this.registerEditorExtension([reparseCompartment.of([]), livePreviewExtension(this)]);
 
     this.addCommand({
@@ -682,39 +858,47 @@ module.exports = class DetailsFoldPlugin extends obsidian.Plugin {
     });
 
     this.registerMarkdownPostProcessor(async (el, ctx) => {
-      if (!this.settings.readingView) return;
+      if (!this.settings.readingView) {
+        setSectionRole(el, null);
+        return;
+      }
       const info = ctx.getSectionInfo(el);
       // ファイルのセクションとして描かれたものだけを扱う（埋め込みやポップアップの中では何もしない）
       if (!info) return;
 
       const { lines, blocks } = this.cache.get(info.text);
-      if (blocks.length === 0) return;
+      const plan = planSection(lines, blocks, info.lineStart, info.lineEnd);
+      setSectionRole(el, plan);
+      // セクションが描き直された = 本文が書き換わったということなので、ほかのセクションも合っているか確かめる
+      this.scheduleRefreshStaleSections();
+      if (!plan || plan.hidden) return;
 
-      for (const block of blocks) {
-        if (info.lineStart === block.from) {
-          const child = new obsidian.MarkdownRenderChild(el);
-          ctx.addChild(child);
-          el.addClass("details-fold-host");
-          await renderIntoHost(this, el, lines, block, ctx.sourcePath, child);
-          watchHeight(this.app, el, child);
-          return;
-        }
-
-        if (info.lineStart > block.from && info.lineEnd <= block.to) {
-          // 空行でHTMLブロックが打ち切られ、折りたたみの外に飛び出した断片。
-          // 中身は宿主のほうで描き直すので、ここは隠すだけにする（消さないので取り戻せる）。
-          el.addClass("details-fold-hidden");
-          // 断片が描き直された = 本文が書き換わったということなので、宿主も最新の内容にする
-          const host = findPrecedingHost(el);
-          if (host) {
-            const child = new obsidian.MarkdownRenderChild(el);
-            ctx.addChild(child);
-            await renderIntoHost(this, host, lines, block, ctx.sourcePath, child);
-          }
-          return;
-        }
-      }
+      const child = new obsidian.MarkdownRenderChild(el);
+      ctx.addChild(child);
+      // el の中身は Obsidian が描き直したばかりなので、前に描いた内容の記録を捨てる
+      el.detailsFoldRaw = null;
+      await renderIntoHost(this, el, lines, plan.range, ctx.sourcePath, child);
+      watchHeight(this.app, el, child);
     });
+
+    this.registerEvent(this.app.workspace.on("layout-change", () => this.scheduleRefreshStaleSections()));
+    this.registerEvent(this.app.metadataCache.on("changed", () => this.scheduleRefreshStaleSections()));
+    this.register(() => window.clearTimeout(this.refreshTimer));
+  }
+
+  // Obsidian が新しい文章を読み終えるのを待ってから、閲覧モードのずれたセクションを描き直す。
+  scheduleRefreshStaleSections(retriesLeft = 20) {
+    window.clearTimeout(this.refreshTimer);
+    this.refreshTimer = window.setTimeout(() => {
+      if (!this.settings.readingView) return;
+      let allRead = true;
+      for (const leaf of this.app.workspace.getLeavesOfType("markdown")) {
+        const view = leaf.view;
+        if (!view.getMode || view.getMode() !== "preview" || !view.previewMode.renderer) continue;
+        if (!refreshStaleSections(this, view.previewMode.renderer)) allRead = false;
+      }
+      if (!allRead && retriesLeft > 0) this.scheduleRefreshStaleSections(retriesLeft - 1);
+    }, 50);
   }
 
   // うまく動かないときに、どこで止まっているかを見るためのコマンド。

@@ -79,9 +79,9 @@
 }
 
 /* 空行で間隔を作るので、描いた中身の上下には余白を付けない */
-.details-fold-box > .details-fold-md > :first-child {
+.details-fold-box .details-fold-md > :first-child {
   margin-top: 0;
 }
-.details-fold-box > .details-fold-md > :last-child {
+.details-fold-box .details-fold-md > :last-child {
   margin-bottom: 0;
 }
