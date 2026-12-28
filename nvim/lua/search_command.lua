@@ -129,8 +129,8 @@ local function fd_args(opts, filter)
   return vim.list_extend(args, paths)
 end
 
--- picker-history.lua が grep・grep_file・files の finder を関数に置き換えているので、finder の名前が文字でなければ picker の名前で見分ける
-local FINDER_OF_SOURCE = { grep = "grep", grep_file = "grep", files = "files" }
+-- picker-history.lua が grep・files の finder を関数に置き換えているので、finder の名前が文字でなければ picker の名前で見分ける
+local FINDER_OF_SOURCE = { grep = "grep", files = "files" }
 
 -- picker で今検索している内容を、rg / fd のコマンドの 1 行にする。rg / fd で検索しない picker や、何も検索していない（一覧に履歴が出ている）ときは nil を返す
 ---@param picker snacks.Picker

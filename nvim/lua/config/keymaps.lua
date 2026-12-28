@@ -25,6 +25,17 @@ for _, lhs in ipairs({ "<D-C>", "<D-S-c>" }) do
   vim.keymap.set({ "n", "x" }, lhs, copy_relative_file_path, { desc = "Copy relative file path" })
 end
 
+-- <leader>l で、今のファイルの中を Perl の正規表現で検索する。LazyVim の <leader>l（Lazy を開く）は上書きする。Lazy は :Lazy で開ける
+-- ビジュアルモードでは、選んでいる文字列を入力した状態で検索を始める
+-- 検索した後の n / N は、その検索の次 / 前の一致に移る
+vim.keymap.set("n", "<leader>l", function()
+  require("buffer_search").open()
+end, { desc = "Search in Buffer (Perl regex)" })
+vim.keymap.set("x", "<leader>l", function()
+  require("buffer_search").open_with_selection()
+end, { desc = "Search Selection in Buffer (Perl regex)" })
+require("buffer_search").setup()
+
 -- Cmd + A でファイル全体を選択する
 vim.keymap.set({ "i", "x", "n", "s" }, "<D-a>", "<esc>ggVG", { desc = "Select All" })
 

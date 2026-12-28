@@ -39,51 +39,35 @@ local function clear_input(picker)
   picker.input:set("", "")
 end
 
--- 今のファイルの中だけを、Perl の正規表現で検索する picker を開く。search を渡すと、その文字列を入力した状態で開く
----@param search? string
-local function grep_current_file(search)
-  local file = vim.api.nvim_buf_get_name(0)
-  if file == "" or not vim.uv.fs_stat(file) then
-    return Snacks.notify.warn(
-      "ファイルとして保存されていないので、検索できません",
-      { title = "Grep File" }
-    )
-  end
-  if vim.bo.modified then
-    Snacks.notify.warn("保存していない変更は、検索の対象になりません", { title = "Grep File" })
-  end
-  Snacks.picker.pick("grep_file", {
-    target_buf = vim.api.nvim_get_current_buf(),
-    dirs = { file },
-    search = search,
-    line_number_width = #tostring(vim.api.nvim_buf_line_count(0)),
-  })
-end
-
--- 開く picker の名前と、検索する言葉を入力した状態でその picker を開く関数
-local OPEN_PICKER_WITH = {
-  files = function(word)
-    LazyVim.pick("files", { pattern = word })()
+-- 検索の種類と、検索欄の文字を入力した状態でその検索を開く関数
+local OPEN_SEARCH_WITH = {
+  files = function(input_text)
+    LazyVim.pick("files", { pattern = input_text })()
   end,
-  grep = function(word)
-    LazyVim.pick("grep", { search = word })()
+  grep = function(input_text)
+    LazyVim.pick("grep", { search = input_text })()
   end,
-  grep_file = grep_current_file,
+  -- ファイル内検索では rg のオプションを使えないので、「--」の後ろを外して渡す。
+  -- 前に空白を足すのは、「-- 」で始まる入力も「--」の後ろをオプションとして読ませるため
+  buffer = function(input_text)
+    local search_word = Snacks.picker.util.parse(" " .. input_text)
+    require("buffer_search").open((search_word:gsub("^ ", "")))
+  end,
 }
 
--- 今の picker を閉じて、検索欄の文字を「--」の後ろのオプションも含めてそのまま入力した状態で、source の picker を開くアクションを作る
----@param source "files"|"grep"|"grep_file"
-local function switch_picker_action(source)
+-- 今の picker を閉じて、検索欄の文字をそのまま入力した状態で、別の種類の検索を開くアクションを作る
+---@param search_kind "files"|"grep"|"buffer"
+local function switch_search_action(search_kind)
   ---@param picker snacks.Picker
   return function(picker)
-    if picker.opts.source == source then
+    if picker.opts.source == search_kind then
       return
     end
     local input_text = picker.input:get()
     picker:close()
-    -- 閉じた picker の後片付けが終わり、元のウィンドウに戻ってから開く。<leader>l は元のウィンドウのファイルを検索するため
+    -- 閉じた picker の後片付けが終わり、元のウィンドウに戻ってから開く。ファイル内検索は元のウィンドウのファイルを検索するため
     vim.schedule(function()
-      OPEN_PICKER_WITH[source](input_text)
+      OPEN_SEARCH_WITH[search_kind](input_text)
     end)
   end
 end
@@ -95,14 +79,15 @@ local function selected_text_as_regex()
   return escaped
 end
 
--- picker を画面の 9 割の大きさで開き、上から検索欄・一覧・プレビューの順に並べる。画面の幅に関係なくプレビューを一覧の下に出す
-local preview_below_layout = {
+-- picker を画面全体に広げて開き、上から検索欄・一覧・プレビューの順に並べる。画面の幅に関係なくプレビューを一覧の下に出す。
+-- 幅と高さの 0 は「画面いっぱい」の意味。左右と下の枠は出さず、上の枠だけ picker の名前を出すために残す
+local fullscreen_layout = {
   layout = {
     backdrop = false,
-    width = 0.9,
-    height = 0.9,
+    width = 0,
+    height = 0,
     box = "vertical",
-    border = true,
+    border = "top",
     title = "{title} {live} {flags}",
     title_pos = "center",
     { win = "input", height = 1, border = "bottom" },
@@ -122,30 +107,13 @@ return {
       {
         "<leader>k",
         function()
-          OPEN_PICKER_WITH.grep(selected_text_as_regex())
+          OPEN_SEARCH_WITH.grep(selected_text_as_regex())
         end,
         mode = "x",
         desc = "Grep Selection (Root Dir)",
       },
       { "<leader><space>", function() Snacks.lazygit({ cwd = LazyVim.root.git() }) end, desc = "Lazygit (Root Dir)" },
       { "<leader>/", false },
-      -- <leader>l で今のファイルの中だけを検索する。ビジュアルモードでは、選んでいる文字列を入力した状態で開く。
-      -- LazyVim の <leader>l（Lazy を開く）は上書きする。Lazy は :Lazy で開ける
-      {
-        "<leader>l",
-        function()
-          grep_current_file()
-        end,
-        desc = "Grep Current File",
-      },
-      {
-        "<leader>l",
-        function()
-          grep_current_file(selected_text_as_regex())
-        end,
-        mode = "x",
-        desc = "Grep Selection in Current File",
-      },
     },
     opts = {
       picker = {
@@ -153,9 +121,9 @@ return {
           copy_locations = copy_locations,
           cancel_if_input_empty = cancel_if_input_empty,
           clear_input = clear_input,
-          switch_to_files = switch_picker_action("files"),
-          switch_to_grep = switch_picker_action("grep"),
-          switch_to_grep_file = switch_picker_action("grep_file"),
+          switch_to_files = switch_search_action("files"),
+          switch_to_grep = switch_search_action("grep"),
+          switch_to_buffer_search = switch_search_action("buffer"),
           -- Ctrl + q などで quickfix やロケーションリストに送ったリストに、「picker の名前: 検索した言葉」の名前を付ける。
           -- 送った後も picker は閉じない（quickfix_stack.lua）
           qflist = require("quickfix_stack").titled_send_action("qflist"),
@@ -176,7 +144,7 @@ return {
               -- 開くときの <leader>j / k / l と同じ文字にそろえている
               ["<a-j>"] = { "switch_to_files", mode = { "n", "i" } },
               ["<a-k>"] = { "switch_to_grep", mode = { "n", "i" } },
-              ["<a-l>"] = { "switch_to_grep_file", mode = { "n", "i" } },
+              ["<a-l>"] = { "switch_to_buffer_search", mode = { "n", "i" } },
             },
           },
           -- 一覧の欄でも Ctrl + y でコピーし、Option + j / k / l で検索を切り替えられるようにする
@@ -185,7 +153,7 @@ return {
               ["<c-y>"] = "copy_locations",
               ["<a-j>"] = "switch_to_files",
               ["<a-k>"] = "switch_to_grep",
-              ["<a-l>"] = "switch_to_grep_file",
+              ["<a-l>"] = "switch_to_buffer_search",
             },
           },
         },
@@ -195,8 +163,7 @@ return {
           files = {
             matcher = { sort_empty = true },
             sort = { fields = { "score:desc", "#file", "file", "idx" } },
-            -- ファイル検索も、文字列検索と同じくプレビューを一覧の下に出す
-            layout = preview_below_layout,
+            layout = fullscreen_layout,
           },
           grep = {
             -- 一覧を、一致度が同じものどうしはファイルパスの短い順、長さも同じなら文字コード順に並べる。同じファイルの中は rg が出した行の順番のままにする。
@@ -205,43 +172,21 @@ return {
             sort = { fields = { "score:desc", "#file", "file", "idx" } },
             -- rg に -P を付けて、Perl と同じ書き方の正規表現（先読み・後読みなど）を使えるようにする
             args = { "-P" },
-            layout = preview_below_layout,
+            layout = fullscreen_layout,
           },
-          -- <leader>l の、今のファイルの中だけを検索する picker。rg に -P を付けて、Perl と同じ書き方の正規表現（先読み・後読みなど）を使えるようにする。
-          -- 履歴と、一覧の表示のしかたは picker-history.lua で設定している
-          grep_file = {
-            finder = "grep",
-            regex = true,
-            live = true,
-            supports_live = true,
-            show_empty = true,
-            args = { "-P" },
-            layout = preview_below_layout,
-            -- 一致した行に、開いているバッファを結びつける。こうすると、プレビュー欄にそのバッファがそのまま出て、
-            -- treesitter で囲むクラスや関数を調べられる（code_scope.lua）
-            transform = function(item, ctx)
-              if item.file then
-                item.buf = ctx.picker.opts.target_buf
-              end
-            end,
-            -- picker を閉じたら、プレビュー欄の上に出していた外側のクラスや関数の行も消す
-            on_close = function()
-              require("code_scope").hide_preview_context()
-            end,
-          },
-          -- LSP の一覧（gd、gr、gI、gy、<leader>ss など）も、プレビューを一覧の下に出す
-          lsp_declarations = { layout = preview_below_layout },
-          lsp_definitions = { layout = preview_below_layout },
-          lsp_implementations = { layout = preview_below_layout },
-          lsp_type_definitions = { layout = preview_below_layout },
-          lsp_references = { layout = preview_below_layout },
-          lsp_incoming_calls = { layout = preview_below_layout },
-          lsp_outgoing_calls = { layout = preview_below_layout },
-          lsp_symbols = { layout = preview_below_layout },
-          lsp_workspace_symbols = { layout = preview_below_layout },
-          -- quickfix とロケーションリストの一覧（Ruby の gd で定義の候補が複数あったときや、<leader>sq など）も、プレビューを一覧の下に出す
-          qflist = { layout = preview_below_layout },
-          loclist = { layout = preview_below_layout },
+          -- LSP の一覧（gd、gr、gI、gy、<leader>ss など）も、画面全体に広げる
+          lsp_declarations = { layout = fullscreen_layout },
+          lsp_definitions = { layout = fullscreen_layout },
+          lsp_implementations = { layout = fullscreen_layout },
+          lsp_type_definitions = { layout = fullscreen_layout },
+          lsp_references = { layout = fullscreen_layout },
+          lsp_incoming_calls = { layout = fullscreen_layout },
+          lsp_outgoing_calls = { layout = fullscreen_layout },
+          lsp_symbols = { layout = fullscreen_layout },
+          lsp_workspace_symbols = { layout = fullscreen_layout },
+          -- quickfix とロケーションリストの一覧（Ruby の gd で定義の候補が複数あったときや、<leader>sq など）も、画面全体に広げる
+          qflist = { layout = fullscreen_layout },
+          loclist = { layout = fullscreen_layout },
         },
       },
     },
