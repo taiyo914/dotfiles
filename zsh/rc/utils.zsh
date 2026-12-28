@@ -11,6 +11,7 @@ alias books='cd ~/books'
 alias key='cd ~/keyboards'
 alias cline='cd ~/keyboards/cline46/zmk-config'
 alias keyball='cd ~/keyboards/keyball61'
+alias ctx='cd ~/no-ctx'
 
 # lazydocker/lazygit のエイリアス
 alias lzd='lazydocker'
