@@ -48,13 +48,14 @@ export const stages: Stage[] = [
     onlyWhen('space-layer-modifiers', ifSpaceHeld, appleKeyboardsModifiers),
     spaceLayer,
     appleKeyboardsKanaSymbolLayer,
+    // 右 Command を押している間の D や Tab を、下のルールより先に受けて Command か文章かを決めるため、ここに置く
+    appleKeyboardsRightCommandTapToEisuu,
     // D を押している間のキーを、下のルールより先に受けて d を先に出すため、ここに置く
     appleKeyboardsDLayer,
     ...appleKeyboardsModifiers,
     // 2 段目に置くと記号レイヤーが出す < > ? まで変えてしまうので、1 段目に置く。右 Shift を先に受けるため slash-hold-to-shift より上に置く
     appleKeyboardsShiftSymbols,
     appleKeyboardsSlashHoldToShift,
-    appleKeyboardsRightCommandTapToEisuu,
     appleKeyboardsCenterMacros,
   ],
   appleKeyboardsColonFirst,

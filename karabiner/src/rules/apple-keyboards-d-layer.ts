@@ -56,6 +56,11 @@ const physicallyHeld = 'd_held'
 export const recordDPressed: ToEvent[] = [setVar(physicallyHeld, 1), setNow(pressedAt)]
 export const recordDReleased: ToEvent[] = [setVar(physicallyHeld, 0)]
 
+// D を離す前に、このルールより上のルールが受けるキーを押したとき、文章を打っているとみなして d を先に入力する。d を入力し終えていれば何もしない
+export const typeDBeforeNextKey: ToEvent[] = [tapEvent, setVar(layerActive, 0), setVar(layerUsed, 1)].map((e) =>
+  withConditions(e, [{ type: 'variable_if', name: layerActive, value: 1 }, ifLayerUnused]),
+)
+
 // 保留していたキーを、文章を打っていたものとして d のあとに入力する
 const typeAfterD = (key: FromKeyCode, conditions: Condition[]): ToEvent[] => [
   ...[tapEvent, toKey(key as ToKeyCode)].map((e) => withConditions(e, conditions)),

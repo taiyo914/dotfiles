@@ -90,7 +90,7 @@ Karabiner-Elements は、あるルールが出したキーをほかのルール�
 | `apple-keyboards-colon-first` | 記号レイヤーの `C` を、単独で `:`、Shift と一緒で `;` にする |
 | `apple-keyboards-slash-hold-to-shift` | 右 Shift をタップで `/`、ホールドで右 Shift |
 | `apple-keyboards-shift-symbols` | Shift と一緒に押したときの `,` `.` `/` を `!` `?` `\` にする |
-| `apple-keyboards-right-command-tap-to-eisuu` | 右 Command タップ → 英数 |
+| `apple-keyboards-right-command-tap-to-eisuu` | 右 Command タップ → 英数。ほかのキーと一緒に押したときは、先に離したほうで Command か文章かを決める |
 | `apple-keyboards-center-macros` | アルファベットの真ん中のキー → スクリーンショットなどのマクロ |
 | `slack-disable-esc` | Slack で Esc を無効にする |
 | `slack-arrow-channel-switch` | Slack で `Cmd+↓` / `Cmd+↑` → 次 / 前のチャンネル。Shift も押すと未読のチャンネルだけ |
@@ -426,11 +426,24 @@ hold-preferredで、200 ms 以内でも他のキーと組み合わさったと�
 
 ### 3-22. `apple-keyboards-right-command-tap-to-eisuu`
 
-右 Command をタップすると、英数に切り替える。200 ms 以上長押しするか、ほかのキーと一緒に押すと右 Command になる。内蔵キーボードと Magic Keyboard のみ適用。
+右 Command をタップすると英数に切り替え、200 ms 以上長押しすると右 Command になる。内蔵キーボードと Magic Keyboard のみ適用。
 
 配列の付け替えでかなキーと右 Command を入れ替えているので、実際に押すのは印字がかなのキー。印字が右 Command のキーはかなキーとして記号レイヤー（タップでかな）になる。英数とかなの切り替えが右手だけで済む。
 
-hold-preferredで、200 ms 以内でも他のキーと組み合わさったときは Command にする。
+右 Command を押してから 200 ms 以内にほかのキーを押したときは、すぐには何も出さず、先に離したほうで決める。英数に切り替えてすぐ `w` を打ったとき、指の動きが重なって `Cmd+W` になるのを防ぐため。
+
+| 操作 | 結果 |
+| - | - |
+| 右 Command を先に離した | 英数に切り替えて、そのキーを入力する |
+| そのキーを先に離した（右 Command はまだ押している） | Command と一緒に押したことにする（`Cmd+W` など） |
+| どちらも離す前にほかのキーを押した | 文章を打っているとみなして、英数に切り替えて、そのキーを先に入力する |
+| 右 Command を 200 ms 以上押してから、そのキーを押した | すぐに Command と一緒に押したことにする |
+
+Space と Tab も、先に離したほうで決める。
+
+注意: 右 Command を押してから 200 ms 以内は、クリックやスクロールをしても Command は付かない。また、200 ms 以内にほかのキーや修飾キーを押すと、右 Command を離すまで、本物の Command は押されず、キーを押したときだけ Command が付く。そのため、`Cmd+クリック` や、`Cmd+Tab` を押したままアプリを選ぶ操作をするときは、右 Command を 200 ms 以上押してから次の操作をするか、左の Command を使う。
+
+`d` を離す前に右 Command を押したときは、`d` を先に入力してから英数に切り替える。
 
 ### 3-23. `apple-keyboards-colon-first`
 

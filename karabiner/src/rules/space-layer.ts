@@ -12,6 +12,7 @@ import {
 } from 'karabiner.ts'
 import { ifAppleKeyboards, ifOtherKeyboards } from '../conditions.ts'
 import { recordDPressed, recordDReleased } from './apple-keyboards-d-layer.ts'
+import { spaceOrCommandSpace } from './apple-keyboards-right-command-tap-to-eisuu.ts'
 import { unlessImeComposing } from './ime-composing.ts'
 
 const layerActive = 'space_layer'
@@ -67,11 +68,10 @@ const layerKeys: LayerKey[] = [
 // Space をタップしたときに英数に切り替えるかどうか。一時的に false にして、Space だけを入力するようにしている
 const switchToEisuuOnTap = false
 
+const eisuuOnTap: ToEvent[] = switchToEisuuOnTap ? [unlessImeComposing(toKey('japanese_eisuu'))] : []
+
 // Space をタップしたときに出すキー。Space を入力して英数に切り替える
-const tapEvents: ToEvent[] = [
-  toKey('spacebar'),
-  ...(switchToEisuuOnTap ? [unlessImeComposing(toKey('japanese_eisuu'))] : []),
-]
+const tapEvents: ToEvent[] = [toKey('spacebar'), ...eisuuOnTap]
 
 const shortcutModifierKeys: FromKeyCode[] = [
   'left_control',
@@ -145,7 +145,7 @@ export default rule('space-layer').manipulators([
     .to([setVar(layerActive, 1), setVar(layerUsed, 0), setNow(pressedAt)])
     .toAfterKeyUp([
       setVar(layerActive, 0),
-      ...tapEvents.map((e) => ({ ...e, conditions: [ifLayerUnused, ...(e.conditions ?? [])] })),
+      ...[...spaceOrCommandSpace, ...eisuuOnTap].map((e) => withConditions(e, [ifLayerUnused])),
       { ...setNow(tappedAt), conditions: [ifLayerUnused] },
     ]),
 

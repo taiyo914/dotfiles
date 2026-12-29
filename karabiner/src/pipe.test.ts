@@ -74,25 +74,44 @@ function render(events: ToEvent[] | undefined, key: string, passThrough: string[
   })
 }
 
-const lists = ['to', 'to_if_alone', 'to_after_key_up'] as const
+const lists = ['to', 'to_if_alone', 'to_if_held_down', 'to_after_key_up'] as const
+const passThroughOutput = (key: string, held: string[]) => ({
+  to: [{ key, mods: [...held].sort() }],
+  to_if_alone: [],
+  to_if_held_down: [],
+  to_after_key_up: [],
+})
+
+// キーごとに、そのキーに当たる可能性があるマニピュレーターだけを、順番を変えずに取り出す。毎回すべてのマニピュレーターを調べると時間がかかるため
+type FindCandidates = (key: string) => BasicManipulator[]
+function candidatesByKey(rules: PipeRule[]): FindCandidates {
+  const manipulators = rules.flatMap((r) => r.manipulators as BasicManipulator[])
+  const cache = new Map<string, BasicManipulator[]>()
+  return (key) => {
+    if (!cache.has(key)) {
+      const canMatch = (from: { key_code?: string; any?: string }) => from.key_code === key || from.any === 'key_code'
+      cache.set(key, manipulators.filter((m) => canMatch(m.from as { key_code?: string; any?: string })))
+    }
+    return cache.get(key)!
+  }
+}
 
 // 段ごとに順番にルールを通す（本来ほしい動き）
-function runStages(stageRules: PipeRule[][], key: string, held: string[], world: World) {
+function runStages(stageRules: FindCandidates[], key: string, held: string[], world: World) {
   const [first, ...rest] = stageRules
-  const firstHit = first.flatMap((r) => r.manipulators as BasicManipulator[]).find((m) => match(m, key, held, world))
+  const firstHit = first(key).find((m) => match(m, key, held, world))
   let outputs: Record<string, Array<{ key: string; mods: string[] } | Output>>
   if (firstHit) {
     const pass = match(firstHit, key, held, world)!
     outputs = Object.fromEntries(lists.map((l) => [l, render(firstHit[l], key, pass, world)]))
   } else {
-    outputs = { to: [{ key, mods: [...held].sort() }], to_if_alone: [], to_after_key_up: [] }
+    outputs = passThroughOutput(key, held)
   }
   for (const stage of rest) {
-    const manipulators = stage.flatMap((r) => r.manipulators as BasicManipulator[])
     for (const l of lists) {
       outputs[l] = outputs[l].flatMap((o) => {
         if (typeof o === 'string') return [o]
-        const hit = manipulators.find((m) => match(m, o.key, o.mods, world))
+        const hit = stage(o.key).find((m) => match(m, o.key, o.mods, world))
         if (!hit) return [o]
         return render(hit.to, o.key, match(hit, o.key, o.mods, world)!, world)
       })
@@ -102,9 +121,9 @@ function runStages(stageRules: PipeRule[][], key: string, held: string[], world:
 }
 
 // pipe() が作ったルールを Karabiner と同じ方法で動かす
-function runComposed(rules: PipeRule[], key: string, held: string[], world: World) {
-  const hit = rules.flatMap((r) => r.manipulators as BasicManipulator[]).find((m) => match(m, key, held, world))
-  if (!hit) return { to: [{ key, mods: [...held].sort() }], to_if_alone: [], to_after_key_up: [] }
+function runComposed(rules: FindCandidates, key: string, held: string[], world: World) {
+  const hit = rules(key).find((m) => match(m, key, held, world))
+  if (!hit) return passThroughOutput(key, held)
   const pass = match(hit, key, held, world)!
   return Object.fromEntries(lists.map((l) => [l, render(hit[l], key, pass, world)]))
 }
@@ -129,7 +148,8 @@ function* combinations<T>(items: T[], maxSize: number): Generator<T[]> {
 
 function checkSameAsStages(input: Stage[], worlds: World[]) {
   const stageRules = input.map((s) => pipe(...[s]).filter((r) => r.enabled !== false))
-  const composed = pipe(...input).filter((r) => r.enabled !== false)
+  const composed = candidatesByKey(pipe(...input).filter((r) => r.enabled !== false))
+  const stageCandidates = stageRules.map(candidatesByKey)
   const keys = [
     ...new Set(
       stageRules.flat().flatMap((r) => r.manipulators.map((m) => (m.from as { key_code?: string }).key_code ?? 'x')),
@@ -140,9 +160,12 @@ function checkSameAsStages(input: Stage[], worlds: World[]) {
   for (const world of worlds) {
     for (const key of keys) {
       for (const held of combinations(modifiers, 2)) {
-        const expected = withoutSides(runStages(stageRules, key, held, world))
+        const expected = withoutSides(runStages(stageCandidates, key, held, world))
         const actual = withoutSides(runComposed(composed, key, held, world))
-        assert.deepEqual(actual, expected, `${key} + [${held}] / ${JSON.stringify(world)}`)
+        // 比べる回数が多く、deepEqual を毎回使うと時間がかかるので、違いが見つかったときだけ使う
+        if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+          assert.deepEqual(actual, expected, `${key} + [${held}] / ${JSON.stringify(world)}`)
+        }
         checked++
       }
     }
@@ -150,7 +173,7 @@ function checkSameAsStages(input: Stage[], worlds: World[]) {
   return checked
 }
 
-function* worldsFor(expressions: string[]): Generator<World> {
+function* worldsFor(expressions: string[], extraVars: Record<string, number> = {}): Generator<World> {
   for (const app of ['com.google.Chrome', 'com.tinyspeck.slackmacgap', 'com.apple.Terminal'])
     for (const device of ['macbook', 'magic', 'external'] as const)
       for (const language of ['ja', 'en'])
@@ -161,7 +184,7 @@ function* worldsFor(expressions: string[]): Generator<World> {
                 app,
                 device,
                 language,
-                vars: { space_layer: spaceLayer, kana_layer: kanaLayer, ime_composing: ime, space_used: 0, kana_used: 0 },
+                vars: { space_layer: spaceLayer, kana_layer: kanaLayer, ime_composing: ime, space_used: 0, kana_used: 0, ...extraVars },
                 expressions: Object.fromEntries(expressions.map((e, i) => [e, Boolean(exprMask & (1 << i))])),
               }
 }
@@ -173,6 +196,9 @@ test('今の設定で、pipe() の結果が段ごとに順番に通した結果�
       'system.now.milliseconds - space_down_ms < 125',
       'system.now.milliseconds - kana_down_ms < 125',
     ]),
+    // 右 Command を押している間。本物の右 Command を押したままにする前と後の両方を確かめる
+    ...worldsFor(['system.now.milliseconds - rcmd_down_ms < 200'], { rcmd_layer: 1, rcmd_real: 0 }),
+    ...worldsFor([], { rcmd_layer: 1, rcmd_real: 1 }),
   ])
   assert.ok(checked > 0)
 })
