@@ -6,21 +6,32 @@
   --callout-edge-spacing: calc(var(--p-spacing) / 1.2); /* 約 13.3px */
 }
 
-/* 上端: タイトルに余白を足す */
+/* 上端: タイトルに余白を足す。
+   行の高さは本文と同じにして、編集中のタイトル行（callout-live-edit プラグイン）と高さを揃える */
 .callout .callout-title {
   margin-top: var(--callout-edge-spacing);
+  line-height: var(--line-height-normal);
 }
 
-/* タイトルと本文の間: 段落と段落の間と同じだけ空ける（約 16px）。
-   Obsidian 1.16.2 は本文の先頭の余白を 8px に縮めるので、縮める前の広さに戻す */
+/* タイトルと本文の間: ちょうど 1 行分空ける（24px）。
+   タイトルの下に空行を入れておくと、カーソルを出し入れしても高さが変わらない */
 .callout .callout-content > :first-child {
-  margin-top: var(--p-spacing);
+  margin-top: calc(var(--font-text-size) * var(--line-height-normal));
 }
 
 /* 下端: 末尾の段落マージンを上書きする。
    .markdown-rendered p に詳細度で勝つため、クラス 2 つのセレクタにしている */
 .callout .callout-content > :last-child {
   margin-bottom: var(--callout-edge-spacing);
+}
+
+/* 左端の余白と、本文の字下げ（アイコンの幅の分）。どちらも Obsidian の初期値と同じにしている。
+   memo などでこの2つを変えても、その中に入れた別のコールアウトには効かないように、ここで初期値に戻す。
+   --callout-start-spacing は callout-live-edit プラグインも使う */
+.callout {
+  --callout-start-spacing: var(--size-4-4); /* 16px */
+  --callout-content-indent: initial;
+  padding-inline-start: var(--callout-start-spacing);
 }
 
 /* > [!型|notitle]（|nt でも可）でコールアウトの見出し行を消す
@@ -44,6 +55,9 @@
    > [!memo|notitle]      … 見出しを消す */
 
 .callout[data-callout="memo"] {
+  /* アイコンがないので、本文の左端をタイトルに揃えて、左端の余白を広げる */
+  --callout-content-indent: 0px;
+  --callout-start-spacing: var(--size-4-8); /* 32px */
   --callout-border-width: 1px;
   border-color: var(--background-modifier-border);
   background-color: transparent;
@@ -73,6 +87,9 @@
    今は memo と同じ見た目だが、たまたま同じなだけなので、memo とまとめずに別に書いている */
 
 .callout[data-callout="ai-generated"] {
+  /* アイコンがないので、本文の左端をタイトルに揃えて、左端の余白を広げる */
+  --callout-content-indent: 0px;
+  --callout-start-spacing: var(--size-4-8); /* 32px */
   --callout-border-width: 1px;
   border-color: var(--background-modifier-border);
   background-color: transparent;

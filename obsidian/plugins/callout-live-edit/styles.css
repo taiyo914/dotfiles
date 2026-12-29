@@ -16,10 +16,15 @@
   /* ::before を文字の後ろ（z-index: -1）に置くために必要 */
   isolation: isolate;
   padding-block: 0;
-  padding-inline-end: var(--size-4-3);
+  padding-inline-end: calc(var(--callout-border-width) + var(--size-4-4));
   /* Obsidian が行に直接書き込む字下げ（隠した "> " の幅の分）を上書きするので !important が必要。
+     --callout-start-spacing は左端の余白で、callout-appearance.css で定義している（なければ本体の初期値に合わせる）。
+     --callout-content-indent は本文をアイコンの幅の分だけ下げる Obsidian の変数で、書かれていなければ本体と同じ初期値を使う。
      --callout-edit-indent はリスト記号などの幅で、折り返した 2 行目以降をその分だけ下げる */
-  padding-inline-start: calc(var(--size-4-6) + var(--callout-edit-indent, 0px)) !important;
+  padding-inline-start: calc(
+    var(--callout-border-width) + var(--callout-start-spacing, var(--size-4-4)) +
+      var(--callout-content-indent, calc(var(--icon-size) + var(--size-4-2))) + var(--callout-edit-indent, 0px)
+  ) !important;
   text-indent: calc(-1 * var(--callout-edit-indent, 0px)) !important;
 }
 
@@ -39,33 +44,32 @@
   background-color: color-mix(in oklch, var(--callout-color) 10%, transparent);
 }
 
-/* 1 行目と最終行。表示用の callout には上下に 1em の余白があるので、
-   編集中も同じだけ空けて、カーソルを出し入れしたときに前後の行が動く量を減らす。
+/* 1 行目と最終行。上下の余白を表示用の callout と同じにして、カーソルを出し入れしたときに前後の行が動かないようにする。
+   枠は ::before で描いていて場所を取らないので、枠の太さの分も足す。
    --callout-edge-spacing は callout-appearance.css で定義している（なければ本体の初期値に合わせる） */
 .markdown-source-view.mod-cm6.is-live-preview .cm-callout-edit-first {
-  padding-top: calc(var(--font-text-size) + var(--size-4-3) + var(--callout-edge-spacing, 0px));
+  padding-top: calc(var(--callout-border-width) + var(--size-4-4) + var(--callout-edge-spacing, 0px));
 }
 
 .markdown-source-view.mod-cm6.is-live-preview .cm-callout-edit-first::before {
-  top: var(--font-text-size);
   border-top-width: var(--callout-border-width);
   border-top-left-radius: var(--callout-radius);
   border-top-right-radius: var(--callout-radius);
 }
 
 .markdown-source-view.mod-cm6.is-live-preview .cm-callout-edit-last {
-  padding-bottom: calc(var(--font-text-size) + var(--size-4-3) + var(--callout-edge-spacing, var(--p-spacing)));
+  padding-bottom: calc(var(--callout-border-width) + var(--size-4-4) + var(--callout-edge-spacing, 0px));
 }
 
 .markdown-source-view.mod-cm6.is-live-preview .cm-callout-edit-last::before {
-  bottom: var(--font-text-size);
   border-bottom-width: var(--callout-border-width);
   border-bottom-left-radius: var(--callout-radius);
   border-bottom-right-radius: var(--callout-radius);
 }
 
-/* タイトル行 */
+/* タイトル行。本文と違って、アイコンの幅の分の字下げをしない */
 .markdown-source-view.mod-cm6.is-live-preview .cm-line.cm-callout-edit-title {
+  --callout-content-indent: 0px;
   color: var(--callout-color);
   font-weight: var(--callout-title-weight);
 }
@@ -74,9 +78,12 @@
 .markdown-source-view.mod-cm6.is-live-preview .cm-callout-edit-icon {
   display: inline-flex;
   align-items: center;
-  gap: var(--size-4-1);
-  margin-inline-end: var(--size-4-1);
   vertical-align: top;
+}
+
+/* アイコンとタイトルの間隔。アイコンを消した callout で間隔だけが残らないように、アイコンのほうに付ける */
+.markdown-source-view.mod-cm6.is-live-preview .cm-callout-edit-icon .callout-icon {
+  margin-inline-end: var(--size-4-2);
 }
 
 /* タイトルを消す callout（> [!memo|nt] など）は、カーソルがタイトル行にないとき、タイトル行の高さを 0 にする。
