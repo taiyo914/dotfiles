@@ -457,9 +457,9 @@ function prepareCell(main, cell, place) {
   return range.from + Math.max(0, Math.min(text.length, place(text)));
 }
 
-function activateCell(main, cell, pos) {
+function activateCell(main, cell, anchor, head = anchor) {
   main.dispatch({
-    selection: { anchor: pos },
+    selection: { anchor, head },
     effects: setActiveTableCell.of(cell),
     annotations: fromCellEditor.of(true),
   });
@@ -614,7 +614,9 @@ function syncCellToMain(main, update) {
     changes.push({ from: range.from + fromA, to: range.from + toA, insert: inserted.toString() });
   });
   const { anchor, head } = update.state.selection.main;
-  const userEvent = update.transactions.map((tr) => tr.annotation(Transaction.userEvent)).find(Boolean);
+  // カーソルを動かしただけのときは、操作の種類を伝えない。CodeMirror は "select.pointer"（マウスでの選択）を受け取ると、
+  // フォーカスのないエディタでもカーソルを画面に置き直すので、セルのエディタからフォーカスが外れてしまう
+  const userEvent = update.docChanged && update.transactions.map((tr) => tr.annotation(Transaction.userEvent)).find(Boolean);
   main.dispatch({
     changes,
     selection: { anchor: range.from + anchor, head: range.from + head },
@@ -669,19 +671,34 @@ function mountCellEditor(main, blockEl, contentEl, cell) {
   const cellEl = tableCellElement(contentEl, cell);
   if (!range || !cellEl) return;
   const text = main.state.sliceDoc(range.from, range.to);
-  const head = main.state.selection.main.head;
-  const offset = head >= range.from && head <= range.to ? head - range.from : text.length;
+  const { from, to, anchor, head } = main.state.selection.main;
+  const selection =
+    from >= range.from && to <= range.to
+      ? { anchor: anchor - range.from, head: head - range.from }
+      : { anchor: text.length };
 
   cellEl.empty();
   const wrapperEl = cellEl.createDiv({ cls: "table-cell-wrapper cm-callout-edit-cell" });
   const sub = new EditorView({
-    state: EditorState.create({ doc: text, selection: { anchor: offset }, extensions: cellEditorExtensions(main) }),
+    state: EditorState.create({ doc: text, selection, extensions: cellEditorExtensions(main) }),
     parent: wrapperEl,
   });
   cellEditorsByBlock.set(blockEl, sub);
   cellEditors.set(main, sub);
   sub.focus();
+  scrollTableToCell(main, contentEl, cellEl);
   keepClickedBlockAfterLayout(main);
+}
+
+// 表は作り直すたびに横のスクロールが左端に戻る。クリックしたセルなら元の位置に、キーで動いたセルなら見える位置に戻す
+function scrollTableToCell(main, contentEl, cellEl) {
+  const cell = cellEl.getBoundingClientRect();
+  if (clickedBlock?.view === main && clickedBlock.cellX !== undefined) {
+    contentEl.scrollLeft += cell.left - clickedBlock.cellX;
+    return;
+  }
+  const visible = contentEl.getBoundingClientRect();
+  if (cell.right > visible.right) contentEl.scrollLeft += Math.min(cell.right - visible.right, cell.left - visible.left);
 }
 
 function unmountCellEditor(main, blockEl) {
@@ -1357,11 +1374,24 @@ function findClickedPosition(view, callout, widgetEl, event) {
   return firstBodyPosition(doc, callout);
 }
 
-// callout の文字をドラッグで選んだ直後か
-function hasTextSelectionIn(el) {
+// 最後にマウスを押した位置
+let pressedPoint = null;
+
+function rememberPressedPoint(event) {
+  pressedPoint = { x: event.clientX, y: event.clientY };
+}
+
+function isDraggedFrom(point, event) {
+  return Math.hypot(event.clientX - point.x, event.clientY - point.y) > DRAG_THRESHOLD_PX;
+}
+
+// callout の文字をドラッグで選んだ直後か。
+// クリックのつもりでもマウスは少し動いて、1 文字だけ選ばれることがある。動いた距離が短ければドラッグとみなさない
+function hasDraggedTextIn(el, event) {
   const selection = el.ownerDocument.getSelection();
   if (!selection || selection.isCollapsed) return false;
-  return el.contains(selection.anchorNode) || el.contains(selection.focusNode);
+  if (!el.contains(selection.anchorNode) && !el.contains(selection.focusNode)) return false;
+  return !pressedPoint || isDraggedFrom(pressedPoint, event);
 }
 
 function handleCalloutClick(event) {
@@ -1371,8 +1401,6 @@ function handleCalloutClick(event) {
   if (!target || typeof target.closest !== "function") return;
   const widgetEl = target.closest(".cm-embed-block.cm-callout");
   if (!widgetEl || target.closest(INTERACTIVE_SELECTOR)) return;
-  // コピーするために選んだ文字の選択を消さない
-  if (hasTextSelectionIn(widgetEl)) return;
 
   const view = EditorView.findFromDOM(widgetEl);
   if (!view || !isLivePreview(view.state)) return;
@@ -1384,9 +1412,14 @@ function handleCalloutClick(event) {
   }
   if (!callout) return;
 
+  // コピーするために選んだ文字の選択を消さない
+  const dragged = hasDraggedTextIn(widgetEl, event);
+  if (dragged && !openDraggedCell(view, callout, widgetEl, event)) return;
+
   // Obsidian 側のクリック処理（callout 全体の選択）に届かないように止める
   event.preventDefault();
   event.stopPropagation();
+  if (dragged) return;
   const cellEl = target.closest("td, th");
   const table = cellEl && tableOfRenderedCallout(view.state, callout, widgetEl, cellEl);
   if (table) {
@@ -1409,15 +1442,22 @@ function handleRenderedBlockMouseDown(view, blockEl, contentEl, event) {
     event.preventDefault();
     return;
   }
-  if (event.button !== 0 || event.shiftKey || event.metaKey || event.ctrlKey || event.altKey) return;
   const lines = renderedBlockLines(view, blockEl);
   if (!lines) return;
   const cellEl = lines.isTable && event.target.closest("td, th");
   if (cellEl) {
+    // 右クリックや修飾キー付きのクリックでも、ブラウザに任せるとセルのエディタからフォーカスが外れるので、同じようにセルを開く
     event.preventDefault();
     openClickedCell(view, lines, cellEl, event);
+    if (event.button === 0) selectInCellWhileDragging(view, event);
     return;
   }
+  // 横に長い表のスクロールバーを押したときは、フォーカスとカーソルを動かさずに、そのままスクロールさせる
+  if (lines.isTable && event.target === contentEl && contentEl.scrollWidth > contentEl.clientWidth) {
+    event.preventDefault();
+    return;
+  }
+  if (event.button !== 0 || event.shiftKey || event.metaKey || event.ctrlKey || event.altKey) return;
 
   const doc = view.state.doc;
   const segment = segmentAtPoint(contentEl, event);
@@ -1453,22 +1493,96 @@ function tableOfRenderedCallout(state, callout, widgetEl, cellEl) {
   return findRenderedBlocks(state.doc, callout).filter((block) => block.isTable)[index] ?? null;
 }
 
-// クリックしたセルを開いて、クリックした文字の位置にカーソルを置く
-function openClickedCell(view, block, cellEl, event) {
+function cellOfElement(state, block, cellEl) {
   const rowEl = cellEl.parentElement;
-  const cell = {
-    tablePos: view.state.doc.line(block.first).from,
+  return {
+    tablePos: state.doc.line(block.first).from,
     row: [...cellEl.closest("table").rows].indexOf(rowEl),
     col: [...rowEl.cells].indexOf(cellEl),
   };
+}
+
+// 表示用の見た目のセルの中の位置が、セルの Markdown（text）の何文字目かを返す。わからなければ null。
+// "\|" やリンクのように表示と Markdown が違うところがあると、まとまり全体は見つからないので、前後の文字を減らしながら探す
+function offsetInCell(cellEl, text, segment) {
+  if (!segment) return null;
+  for (const nearby of [Infinity, 8, 4, 2, 1]) {
+    const start = Math.max(0, segment.offset - nearby);
+    const part = segment.text.slice(start, segment.offset + nearby);
+    if (!part.trim()) continue;
+    const candidates = [];
+    for (let i = text.indexOf(part); i >= 0; i = text.indexOf(part, i + 1)) candidates.push(i);
+    if (candidates.length === 0) continue;
+    const attempt = { node: segment.node, start: segment.start + start, text: part };
+    return pickSameOrderCandidate(cellEl, attempt, candidates) + segment.offset - start;
+  }
+  return null;
+}
+
+// クリックしたセルを開いて、クリックした文字の位置にカーソルを置く
+function openClickedCell(view, block, cellEl, event) {
+  const sub = cellEditors.get(view);
+  if (sub && cellEl.contains(sub.dom)) {
+    // もう開いているセルの余白を押したときは、いちばん近い文字の位置にカーソルを動かす
+    sub.focus();
+    sub.dispatch({ selection: { anchor: sub.posAtCoords({ x: event.clientX, y: event.clientY }, false) } });
+    return;
+  }
+  const cell = cellOfElement(view.state, block, cellEl);
   const segment = segmentAtPoint(cellEl, event);
-  const pos = prepareCell(view, cell, (text) => {
-    const index = segment ? text.indexOf(segment.text) : -1;
-    return index >= 0 ? index + segment.offset : text.length;
-  });
+  const pos = prepareCell(view, cell, (text) => offsetInCell(cellEl, text, segment) ?? text.length);
   if (pos === null) return;
   rememberClickedCell(view, pos, cellEl, event);
   activateCell(view, cell, pos);
+}
+
+// セルのエディタはマウスを押した後にできるので、そのままドラッグしても CodeMirror の範囲選択は始まらない。
+// 代わりに、マウスを離すまで、動かした位置に合わせてセルの中の文字を選ぶ
+function selectInCellWhileDragging(view, downEvent) {
+  const doc = view.dom.ownerDocument;
+  const listeners = new AbortController();
+  const options = { capture: true, signal: listeners.signal };
+  let selecting = null;
+  const select = (event) => {
+    const sub = cellEditors.get(view);
+    if (!sub || (!selecting && !isDraggedFrom({ x: downEvent.clientX, y: downEvent.clientY }, event))) return;
+    if (selecting && selecting.sub !== sub) return;
+    selecting ??= { sub, anchor: sub.state.selection.main.anchor };
+    const head = sub.posAtCoords({ x: event.clientX, y: event.clientY }, false);
+    sub.dispatch({ selection: { anchor: selecting.anchor, head } });
+  };
+  doc.addEventListener("mousemove", (event) => (event.buttons & 1 ? select(event) : listeners.abort()), options);
+  doc.addEventListener(
+    "mouseup",
+    (event) => {
+      select(event);
+      listeners.abort();
+    },
+    options
+  );
+}
+
+// 表示用の callout の 1 つのセルの中でドラッグして文字を選んだら、同じ文字を選んだ状態でセルを開く。
+// 何個かのセルにまたがる選択は、コピーに使えるようにそのまま残す
+function openDraggedCell(view, callout, widgetEl, event) {
+  const selection = widgetEl.ownerDocument.getSelection();
+  const cellEl = selection.anchorNode.parentElement?.closest("td, th");
+  if (!cellEl || !cellEl.contains(selection.focusNode)) return false;
+  const block = tableOfRenderedCallout(view.state, callout, widgetEl, cellEl);
+  if (!block) return false;
+  const cell = cellOfElement(view.state, block, cellEl);
+  const range = tableCellRange(view.state, cell);
+  if (!range) return false;
+  const text = view.state.sliceDoc(range.from, range.to);
+  const offsetOf = (node, offset) =>
+    offsetInCell(cellEl, text, clickedSegment({ startContainer: node, startOffset: offset }));
+  const anchor = offsetOf(selection.anchorNode, selection.anchorOffset);
+  const head = offsetOf(selection.focusNode, selection.focusOffset);
+  if (anchor === null || head === null) return false;
+  view.focus();
+  rememberClickedCell(view, range.from + head, cellEl, event);
+  activateCell(view, cell, range.from + anchor, range.from + head);
+  return true;
 }
 
 // 表示用の見た目に変えた部分のリンクを開く。エディタの中に置いた表示には、Obsidian がリンクを開く処理を付けないため
@@ -1544,6 +1658,7 @@ function rememberClickedCell(view, pos, cellEl, event) {
   clickedBlock = {
     view,
     charPos: pos,
+    cellX: rect.left,
     cellY: (rect.top + rect.bottom) / 2,
     y: event.clientY,
     until: Date.now() + KEEP_CLICKED_BLOCK_MS,
@@ -1569,6 +1684,8 @@ function clickedBlockOffset(view) {
 
 function restoreClickedBlock(view) {
   if (!clickedBlock || clickedBlock.view !== view || Date.now() > clickedBlock.until) return;
+  // クリックした直後に短いノートへ切り替わると、覚えた位置が新しいノートの中にない
+  if ((clickedBlock.charPos ?? clickedBlock.pos) > view.state.doc.length) return forgetClickedBlock();
   const diff = clickedBlockOffset(view);
   if (Math.abs(diff) >= 1) view.scrollDOM.scrollTop += diff;
 }
@@ -1668,14 +1785,13 @@ const DRAG_THRESHOLD_PX = 4;
 
 function forgetClickedBlockOnDrag(event) {
   if (!clickedBlock || event.buttons === 0) return;
-  if (Math.hypot(event.clientX - clickedBlock.x, event.clientY - clickedBlock.y) > DRAG_THRESHOLD_PX) {
-    forgetClickedBlock();
-  }
+  if (isDraggedFrom(clickedBlock, event)) forgetClickedBlock();
 }
 
 function registerDocumentEvents(plugin, doc) {
   // Obsidian と CodeMirror の処理より先に受け取るために capture を使う
   plugin.registerDomEvent(doc, "click", handleCalloutClick, { capture: true });
+  plugin.registerDomEvent(doc, "mousedown", rememberPressedPoint, { capture: true });
   plugin.registerDomEvent(doc, "mousedown", handleMouseDown, { capture: true });
   plugin.registerDomEvent(doc, "keydown", forgetClickedBlock, { capture: true });
   plugin.registerDomEvent(doc, "wheel", forgetClickedBlock, { capture: true, passive: true });

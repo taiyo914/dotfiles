@@ -111,6 +111,14 @@
   white-space: normal;
 }
 
+/* エディタの、長い単語を途中で折り返す設定を止める。そのままだと、編集を始めたときに横に長い表の列が縮む。
+   callout の幅に入らない表は、編集していないときと同じように横にスクロールする */
+.markdown-source-view.mod-cm6.is-live-preview .cm-callout-edit-rendered:has(> table) {
+  overflow-wrap: normal;
+  word-break: normal;
+  overflow-x: auto;
+}
+
 /* 前後の空行が段落の間隔になるので、上下の余白は付けない */
 .markdown-source-view.mod-cm6.is-live-preview .cm-callout-edit-rendered > :first-child {
   margin-top: 0;
@@ -139,4 +147,7 @@
   width: auto;
   max-width: none;
   padding: 0;
+  /* 長い単語を途中で折り返さない。折り返すと、編集を始めたときに列が縮んで文字が動く */
+  overflow-wrap: normal;
+  word-break: normal;
 }
