@@ -11,6 +11,12 @@
   margin-top: var(--callout-edge-spacing);
 }
 
+/* タイトルと本文の間: 段落と段落の間と同じだけ空ける（約 16px）。
+   Obsidian 1.16.2 は本文の先頭の余白を 8px に縮めるので、縮める前の広さに戻す */
+.callout .callout-content > :first-child {
+  margin-top: var(--p-spacing);
+}
+
 /* 下端: 末尾の段落マージンを上書きする。
    .markdown-rendered p に詳細度で勝つため、クラス 2 つのセレクタにしている */
 .callout .callout-content > :last-child {
@@ -111,6 +117,13 @@
 /* callout の中を編集しているとき（callout-live-edit プラグイン）も同じ枠線にする */
 .markdown-source-view.mod-cm6.is-live-preview .cm-callout-edit[data-callout="pdf" i][data-callout-metadata=""]::before {
   border-color: var(--background-modifier-border);
+}
+
+/* PDF++ の色指定のある callout（> [!PDF|yellow] ... など）の枠線を消す
+   Obsidian 1.16.2 では callout に 1px の枠線がつくが（1.15.1 では 0px）、PDF++ の --callout-color は
+   "255, 208, 0" のような数字だけで枠線の色として読めず、黒い線になるため */
+.callout[data-callout="pdf" i]:not([data-callout-metadata=""]) {
+  --callout-border-width: 0px;
 }
 
 /* PDF++ の callout は、編集しているとき（callout-live-edit プラグイン）も PDF++ と同じ背景色にする
