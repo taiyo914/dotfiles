@@ -10,6 +10,7 @@ import {
   type ToKeyCode,
 } from 'karabiner.ts'
 import { ifAppleKeyboards } from '../conditions.ts'
+import { recordDPressed, recordDReleased } from './apple-keyboards-d-layer.ts'
 
 const layerActive = 'kana_layer'
 const layerUsed = 'kana_used'
@@ -89,11 +90,13 @@ const typeAfterKana = (key: FromKeyCode, conditions: Condition[]): ToEvent[] => 
 // 判定を保留しているキーがあるときは、次のキーを保留せず、保留していたキーを出したあとに普通に入力させる
 function pendingLayerKey(key: FromKeyCode, event: ToEvent) {
   return map(key, null, 'any')
-    .to([setVar(pendingKey, pendingKeys.indexOf(key) + 1), setVar(layerUsed, 1)])
+    // D を押したまま文章と判定したときに、D レイヤーを使えるようにする
+    .to([setVar(pendingKey, pendingKeys.indexOf(key) + 1), setVar(layerUsed, 1), ...(key === 'd' ? recordDPressed : [])])
     .toAfterKeyUp([
       withConditions(event, [ifPending(key), ifKanaHeld]),
       ...typeAfterKana(key, [ifPending(key), ifKanaReleased]),
       setVar(pendingKey, 0),
+      ...(key === 'd' ? recordDReleased : []),
     ])
     .toDelayedAction([], [...typeAfterKana(key, [ifPending(key)]), setVar(pendingKey, 0)])
     .parameters({ 'basic.to_delayed_action_delay_milliseconds': 1000 })

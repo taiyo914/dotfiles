@@ -11,6 +11,7 @@ import {
   type ToKeyCode,
 } from 'karabiner.ts'
 import { ifAppleKeyboards, ifOtherKeyboards } from '../conditions.ts'
+import { recordDPressed, recordDReleased } from './apple-keyboards-d-layer.ts'
 import { unlessImeComposing } from './ime-composing.ts'
 
 const layerActive = 'space_layer'
@@ -111,11 +112,13 @@ const typeAfterSpace = (key: FromKeyCode, conditions: Condition[]): ToEvent[] =>
 // 判定を保留しているキーがあるときは、次のキーを保留せず、保留していたキーを出したあとに普通に入力させる
 function pendingLayerKey({ key, events, condition }: LayerKey) {
   return map(key, null, 'any')
-    .to([setVar(pendingKey, pendingKeys.indexOf(key) + 1), setVar(layerUsed, 1)])
+    // D を押したまま文章と判定したときに、D レイヤーを使えるようにする
+    .to([setVar(pendingKey, pendingKeys.indexOf(key) + 1), setVar(layerUsed, 1), ...(key === 'd' ? recordDPressed : [])])
     .toAfterKeyUp([
       ...events.map((e) => withConditions(e, [ifPending(key), ifSpaceHeld])),
       ...typeAfterSpace(key, [ifPending(key), ifSpaceReleased]),
       setVar(pendingKey, 0),
+      ...(key === 'd' ? recordDReleased : []),
     ])
     .toDelayedAction([], [...typeAfterSpace(key, [ifPending(key)]), setVar(pendingKey, 0)])
     .parameters({ 'basic.to_delayed_action_delay_milliseconds': 1000 })

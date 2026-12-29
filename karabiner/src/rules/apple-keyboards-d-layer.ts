@@ -49,6 +49,13 @@ const ifPending = (key: FromKeyCode) =>
 const ifDHeld = { type: 'variable_if', name: layerActive, value: 1 } as const
 const ifDReleased = { type: 'variable_if', name: layerActive, value: 0 } as const
 
+// D を実際に押している間は 1 になる変数。d_layer は文章と判定した時点で 0 に戻るので、それとは別に覚えておく
+const physicallyHeld = 'd_held'
+
+// D を押したとき・離したときに記録する。Space やかなキーのルールが先に D を受けたときも記録できるように、ほかのルールからも使う
+export const recordDPressed: ToEvent[] = [setVar(physicallyHeld, 1), setNow(pressedAt)]
+export const recordDReleased: ToEvent[] = [setVar(physicallyHeld, 0)]
+
 // 保留していたキーを、文章を打っていたものとして d のあとに入力する
 const typeAfterD = (key: FromKeyCode, conditions: Condition[]): ToEvent[] => [
   ...[tapEvent, toKey(key as ToKeyCode)].map((e) => withConditions(e, conditions)),
@@ -84,13 +91,22 @@ export default rule('apple-keyboards-d-layer', ifAppleKeyboards).manipulators([
 
   // 修飾キーと一緒に押したとき（Shift+D や Cmd+D、Ctrl+D）は、レイヤーにせず D のまま通す
   map('d')
-    .to([setVar(layerActive, 1), setVar(layerUsed, 0), setNow(pressedAt)])
-    .toAfterKeyUp([setVar(layerActive, 0), { ...tapEvent, conditions: [ifLayerUnused] }]),
+    .to([setVar(layerActive, 1), setVar(layerUsed, 0), ...recordDPressed])
+    .toAfterKeyUp([setVar(layerActive, 0), ...recordDReleased, { ...tapEvent, conditions: [ifLayerUnused] }]),
 
   ...Object.entries(layerKeys).map(([key, events]) =>
     map(key as FromKeyCode, null, 'any')
       .to([setVar(layerUsed, 1), ...events])
       .condition(ifVar(layerActive, 1)),
+  ),
+
+  // 文章と判定したあとも D を押し続けていたら、D を押してから 0.25 秒たったところで、レイヤーのキーをまた使えるようにする
+  // これがないと、D を離すまで jjjj のように文字が入力され続ける
+  // 修飾キーと一緒のときは、Cmd+J などのショートカットのつもりで押したとみなして戻さない
+  ...Object.entries(layerKeys).map(([key, events]) =>
+    map(key as FromKeyCode, null, 'caps_lock')
+      .to(events)
+      .condition(ifVar(physicallyHeld, 1), ifExpression(`system.now.milliseconds - ${pressedAt} >= 250`)),
   ),
 
   // レイヤーを使う前にほかのキーを押したら、文章を打っているとみなして d とそのキーを順番に出す
