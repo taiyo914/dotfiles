@@ -129,6 +129,52 @@ const syncEditorFocusPlugin = ViewPlugin.fromClass(
   }
 );
 
+// --- マウスのボタン ---
+// Obsidian は、エディタの中でマウスのボタンを押しているあいだ、callout の見た目を切り替えない。
+// カーソルが callout から出ても、ボタンを離して少したつまでは引用の行のまま残る。
+// そのあいだに編集中の見た目を外すと、ふつうの引用が一瞬見えるので、ボタンを押しているエディタを覚えておく。
+
+const pressedEditors = new WeakSet();
+
+// 押したとみなす条件と、離したとみなすイベントは、Obsidian と同じにしている
+const trackMousePressPlugin = ViewPlugin.fromClass(
+  class {
+    constructor(view) {
+      this.view = view;
+      this.listeners = new AbortController();
+      const options = { capture: true, signal: this.listeners.signal };
+      view.scrollDOM.addEventListener("mousedown", (event) => this.press(event), options);
+    }
+
+    press(event) {
+      if (event.button !== 0 || isOnScrollbar(this.view, event)) return;
+      pressedEditors.add(this.view);
+
+      this.releaseListeners?.abort();
+      this.releaseListeners = new AbortController();
+      const options = { capture: true, signal: this.releaseListeners.signal };
+      const doc = this.view.scrollDOM.ownerDocument;
+      doc.addEventListener("mouseup", (upEvent) => upEvent.button === 0 && this.release(), options);
+      doc.addEventListener("drag", () => this.release(), options);
+    }
+
+    release() {
+      pressedEditors.delete(this.view);
+      this.releaseListeners?.abort();
+    }
+
+    destroy() {
+      this.release();
+      this.listeners.abort();
+    }
+  }
+);
+
+function isMousePressed(state) {
+  const view = state.field(obsidian.editorEditorField, false);
+  return Boolean(view) && pressedEditors.has(view);
+}
+
 // Obsidian が表示用の見た目にせず、引用の行のまま見せている callout を上から順に返す。
 // Obsidian は、エディタにフォーカスがあって、選択範囲が callout にかかっているときにそうする
 function findEditingCallouts(state) {
@@ -1026,8 +1072,21 @@ function addCalloutDecorations(state, callout, ranges, atomic) {
   }
 }
 
-function buildEditingCallouts(state) {
-  const callouts = findEditingCallouts(state);
+// マウスのボタンを押しているあいだ、編集中の見た目を残す callout を返す
+function findHeldCallouts(value, tr) {
+  if (!isLivePreview(tr.state) || !isMousePressed(tr.state)) return [];
+  return value.callouts
+    .map((callout) => {
+      const pos = tr.changes.mapPos(tr.startState.doc.line(callout.first).from);
+      return findCallout(tr.state, tr.state.doc.lineAt(pos).number);
+    })
+    .filter(Boolean);
+}
+
+function buildEditingCallouts(state, heldCallouts = []) {
+  const editing = findEditingCallouts(state);
+  const held = heldCallouts.filter((callout) => !editing.some((c) => c.first === callout.first));
+  const callouts = [...editing, ...held].sort((a, b) => a.first - b.first);
   const ranges = [];
   const atomic = [];
   for (const callout of callouts) addCalloutDecorations(state, callout, ranges, atomic);
@@ -1036,6 +1095,7 @@ function buildEditingCallouts(state) {
     .map((callout) => hiddenLineNumberMarker.range(state.doc.line(callout.first).from));
   return {
     callouts,
+    hasHeldCallouts: held.length > 0,
     decorations: Decoration.set(ranges, true),
     atomic: Decoration.set(atomic, true),
     hiddenLineNumbers: RangeSet.of(hiddenLineNumbers, true),
@@ -1049,13 +1109,15 @@ const hiddenLineNumberMarker = new (class extends GutterMarker {
 
 // 複数行をまとめて置き換える見た目は ViewPlugin からは付けられないので、StateField で作る
 const editingCalloutsField = StateField.define({
-  create: buildEditingCallouts,
+  create: (state) => buildEditingCallouts(state),
   update(value, tr) {
     const focusChanged = tr.effects.some((effect) => effect.is(setEditorFocus));
     const livePreviewChanged = isLivePreview(tr.startState) !== isLivePreview(tr.state);
     const cellChanged = tr.startState.field(activeTableCellField, false) !== tr.state.field(activeTableCellField, false);
-    if (!tr.docChanged && !tr.selection && !focusChanged && !livePreviewChanged && !cellChanged) return value;
-    return buildEditingCallouts(tr.state);
+    // Obsidian は、ボタンを離した後の最初の更新で callout を表示用の見た目に戻すので、同じ更新で編集中の見た目を外す
+    const heldEnded = value.hasHeldCallouts && !isMousePressed(tr.state);
+    if (!tr.docChanged && !tr.selection && !focusChanged && !livePreviewChanged && !cellChanged && !heldEnded) return value;
+    return buildEditingCallouts(tr.state, findHeldCallouts(value, tr));
   },
   provide: (field) => [
     EditorView.decorations.from(field, (value) => value.decorations),
@@ -1632,6 +1694,7 @@ class CalloutLiveEditPlugin extends obsidian.Plugin {
       // editingCalloutsField が作るときに読むので、先に置く
       editorFocusField,
       syncEditorFocusPlugin,
+      trackMousePressPlugin,
       activeTableCellField,
       editingCalloutsField,
       keepCursorInActiveCell,
