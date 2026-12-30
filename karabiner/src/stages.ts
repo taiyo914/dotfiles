@@ -26,7 +26,6 @@ import magicKeyboardDisabled from './rules/magic-keyboard-disabled.ts'
 import obsidianPreviousTab from './rules/obsidian-previous-tab.ts'
 import shiftBackspaceToDelete from './rules/shift-backspace-to-delete.ts'
 import slackArrowChannelSwitch from './rules/slack-arrow-channel-switch.ts'
-import slackDisableEsc from './rules/slack-disable-esc.ts'
 import spaceLayer, { ifSpaceHeld } from './rules/space-layer.ts'
 
 const appleKeyboardsModifiers = [
@@ -73,6 +72,6 @@ export const stages: Stage[] = [
     obsidianPreviousTab,
     lineEnterNewline,
   ],
-  [slackDisableEsc, imeDisableEsc],
+  imeDisableEsc,
   imeComposing,
 ]

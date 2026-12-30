@@ -92,7 +92,6 @@ Karabiner-Elements は、あるルールが出したキーをほかのルール�
 | `apple-keyboards-shift-symbols` | Shift と一緒に押したときの `,` `.` `/` を `!` `?` `\` にする |
 | `apple-keyboards-right-command-tap-to-eisuu` | 右 Command タップ → 英数。ほかのキーと一緒に押したときは、先に離したほうで Command か文章かを決める |
 | `apple-keyboards-center-macros` | アルファベットの真ん中のキー → スクリーンショットなどのマクロ |
-| `slack-disable-esc` | Slack で Esc を無効にする |
 | `slack-arrow-channel-switch` | Slack で `Cmd+↓` / `Cmd+↑` → 次 / 前のチャンネル。Shift も押すと未読のチャンネルだけ |
 | `obsidian-previous-tab` | Obsidian で `Cmd+[` → 前のタブ |
 | `line-enter-newline` | LINE で Enter → 改行、`Cmd+Enter` → 送信 |
@@ -270,13 +269,11 @@ Cmd と一緒に押しても入れ替えるので、たとえば Ghostty では 
 
 Karabiner の画面では、Simple Modifications のタブでデバイスを選ぶと付け替えを確かめられる。画面で変えても、`npm run build` を実行すると `src/apple-keyboards-layout.ts` のとおりに戻る。
 
-### 3-8. `slack-disable-esc`
+### 3-8. `chrome-devtools`
 
-Slack が前面にあるときは、Esc キーを押しても何も起きないようにする。Esc でスレッドが閉じないようにするため。
+Chrome で `Cmd+I` を押すと、開発者ツールを開く。もう一度押すと閉じる（Chrome の開発者ツールのキー `Cmd+Option+I` を送る）。Chrome でのみ適用。
 
-Shift や Cmd と一緒に押したとき（たとえば `Shift+Esc` で全チャンネルを既読にする操作）は、そのまま使える。
-
-`apple-keyboards-ctrl-tap-to-esc` で左 Ctrl をタップしたときの Esc も、このルールに渡るので出なくなる。
+注意: Chrome の中のページで `Cmd+I` を使う操作（Google ドキュメントや Gmail の斜体など）は使えなくなる。
 
 ### 3-9. `shift-backspace-to-delete`
 
@@ -515,9 +512,3 @@ Chrome で `Cmd+N` を押すと、新しいウィンドウの代わりに新し�
 Chrome で `Cmd+H` を押すと、今のタブでホームページを開く（Chrome のホームページを開くキー `Cmd+Shift+H` を送る）。Chrome でのみ適用。
 
 注意: Chrome を `Cmd+H` で隠す（macOS の「Google Chrome を隠す」）ことはできなくなる。
-
-### 3-30. `chrome-devtools`
-
-Chrome で `Cmd+I` を押すと、開発者ツールを開く。もう一度押すと閉じる（Chrome の開発者ツールのキー `Cmd+Option+I` を送る）。Chrome でのみ適用。
-
-注意: Chrome の中のページで `Cmd+I` を使う操作（Google ドキュメントや Gmail の斜体など）は使えなくなる。
