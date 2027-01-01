@@ -79,6 +79,7 @@ Karabiner-Elements は、あるルールが出したキーをほかのルール�
 | `apple-keyboards-d-layer` | D 長押しで削除レイヤー（1 文字・2 文字・1 単語・行頭まで・行末まで）。タップで d |
 | `apple-keyboards-tab-hold-to-option` | Tab ホールド → 左 Option |
 | `apple-keyboards-eisuu-hold-to-command` | 英数ホールド → 左 Command |
+| `apple-keyboards-enter-hold-to-option` | Enter ホールド → 右 Option |
 | `chrome-split-window` | Chrome で `Cmd+D` → 新しいウィンドウを開いて左右に並べる |
 | `chrome-arrow-tab-switch` | Chrome で `Cmd+↓` / `Cmd+↑` → 次 / 前のタブ |
 | `chrome-zoom-in` | Chrome で `Cmd+Shift+-` → 拡大 |
@@ -512,3 +513,18 @@ Chrome で `Cmd+N` を押すと、新しいウィンドウの代わりに新し�
 Chrome で `Cmd+H` を押すと、今のタブでホームページを開く（Chrome のホームページを開くキー `Cmd+Shift+H` を送る）。Chrome でのみ適用。
 
 注意: Chrome を `Cmd+H` で隠す（macOS の「Google Chrome を隠す」）ことはできなくなる。
+
+### 3-30. `apple-keyboards-enter-hold-to-option`
+
+Enter をタップすると Enter を入力する。200 ms 以上長押しするか、ほかのキーと一緒に押すと右 Option になる。
+
+hold-preferredで、200 ms 以内でも他のキーと組み合わさったときは Option にする。
+
+内蔵キーボードと Magic Keyboard のみ適用。
+
+注意:
+
+- Enter は、押したときではなく離したときに入力される。押し続けても連続で入力されない
+- Enter を離す前に次の文字を押すと、Enter は入力されず、Option と一緒に押したことになる
+- `Shift+Enter` や `Cmd+Enter` は、Enter を先に離す。左 Shift や英数キー（左 Command）を先に離すと、ただの Enter になる
+- Space を押している間に Enter を押したときは、Option にならず Enter が入力される。変換の Space のすぐあとに確定の Enter を押したとき、順番が入れ替わらないようにするため。Option を使いたいときは、Enter を先に押すか Tab を使う

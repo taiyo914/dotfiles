@@ -4,6 +4,7 @@ import appleKeyboardsCenterMacros from './rules/apple-keyboards-center-macros.ts
 import appleKeyboardsColonFirst from './rules/apple-keyboards-colon-first.ts'
 import appleKeyboardsCtrlTapToEsc from './rules/apple-keyboards-ctrl-tap-to-esc.ts'
 import appleKeyboardsEisuuHoldToCommand from './rules/apple-keyboards-eisuu-hold-to-command.ts'
+import appleKeyboardsEnterHoldToOption from './rules/apple-keyboards-enter-hold-to-option.ts'
 import appleKeyboardsDLayer from './rules/apple-keyboards-d-layer.ts'
 import appleKeyboardsKanaSymbolLayer from './rules/apple-keyboards-kana-symbol-layer.ts'
 import appleKeyboardsRightCommandTapToEisuu from './rules/apple-keyboards-right-command-tap-to-eisuu.ts'
@@ -52,6 +53,8 @@ export const stages: Stage[] = [
     // D を押している間のキーを、下のルールより先に受けて d を先に出すため、ここに置く
     appleKeyboardsDLayer,
     ...appleKeyboardsModifiers,
+    // appleKeyboardsModifiers には入れない。入れると、変換の Space を離す前に確定の Enter を押して離したとき、Enter が Space より先に入力されてしまうため
+    appleKeyboardsEnterHoldToOption,
     // 2 段目に置くと記号レイヤーが出す < > ? まで変えてしまうので、1 段目に置く。右 Shift を先に受けるため slash-hold-to-shift より上に置く
     appleKeyboardsShiftSymbols,
     appleKeyboardsSlashHoldToShift,
