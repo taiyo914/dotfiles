@@ -3,6 +3,6 @@
   "name": "Sticky Quote",
   "version": "1.0.0",
   "minAppVersion": "0.15.0",
-  "description": "Enter 3 回で引用ブロックから抜けるようにする",
+  "description": "引用の最後の行では Enter 3 回で抜け、引用の途中では何回でも改行できるようにする",
   "author": "taiyo"
 }
