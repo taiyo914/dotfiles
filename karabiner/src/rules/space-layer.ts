@@ -12,7 +12,13 @@ import {
 } from 'karabiner.ts'
 import { ifAppleKeyboards, ifOtherKeyboards } from '../conditions.ts'
 import { recordDPressed, recordDReleased } from './apple-keyboards-d-layer.ts'
-import { spaceOrCommandSpace } from './apple-keyboards-right-command-tap-to-eisuu.ts'
+import {
+  allowedModifiers,
+  ifCommandNotReal,
+  ifCommandSpaceSent,
+  spaceOrCommandSpace,
+  withCommandWhileHeld,
+} from './apple-keyboards-right-command-tap-to-eisuu.ts'
 import { unlessImeComposing } from './ime-composing.ts'
 
 const layerActive = 'space_layer'
@@ -56,14 +62,29 @@ const commonLayerKeys = {
   comma: toKey('8', 'left_shift'), // *
 }
 
-type LayerKey = { key: FromKeyCode; events: ToEvent[]; condition?: ConditionBuilder }
+type LayerKey = {
+  key: FromKeyCode
+  events: ToEvent[]
+  conditions?: Array<Condition | ConditionBuilder>
+  // 一緒に押していてもよい修飾キー。書かなければ、どの修飾キーでもよい
+  optional?: Array<(typeof allowedModifiers)[number]>
+}
 
 // 5 は L の右のキーに置く。内蔵キーボードと Magic Keyboard では配列の付け替え（src/apple-keyboards-layout.ts）で L の右のキーが - になるので、キーボードごとに受けるキーを変える
 const layerKeys: LayerKey[] = [
   ...Object.entries(commonLayerKeys).map(([key, events]) => ({ key: key as FromKeyCode, events: [events].flat() })),
-  { key: 'hyphen', events: [toKey('5')], condition: ifAppleKeyboards },
-  { key: 'semicolon', events: [toKey('5')], condition: ifOtherKeyboards },
+  { key: 'hyphen', events: [toKey('5')], conditions: [ifAppleKeyboards] },
+  { key: 'semicolon', events: [toKey('5')], conditions: [ifOtherKeyboards] },
 ]
+
+// 右 Command を押してすぐ Space を押すと、本物の Command が押されない。そのときだけ、レイヤーのキーに Command を付けて出す
+// いつも付けないのは、本物の Command や左 Command が押されているときに付けると、Chrome の Cmd+↓ → Ctrl+Tab などで Command が余分に残るため
+const layerKeysWithCommand: LayerKey[] = layerKeys.map(({ key, events, conditions = [] }) => ({
+  key,
+  events: withCommandWhileHeld(events),
+  conditions: [...conditions, ...ifCommandNotReal],
+  optional: [...allowedModifiers],
+}))
 
 // Space をタップしたときに英数に切り替えるかどうか。一時的に false にして、Space だけを入力するようにしている
 const switchToEisuuOnTap = false
@@ -90,8 +111,6 @@ const withConditions = (event: ToEvent, conditions: Condition[]): ToEvent => ({
   conditions: [...conditions, ...(event.conditions ?? [])],
 })
 
-const onKeyboard = (condition?: ConditionBuilder) => (condition ? [condition] : [])
-
 // Space を押してすぐにレイヤーのキーを押したとき、レイヤーか文章かの判定を保留しているキーの番号。0 なら保留していない
 const pendingKey = 'space_pending_key'
 const pendingKeys = layerKeys.map(({ key }) => key)
@@ -110,8 +129,8 @@ const typeAfterSpace = (key: FromKeyCode, conditions: Condition[]): ToEvent[] =>
 // そのキーを先に離したら（Space はまだ押している）レイヤーのキー、Space を先に離したら文章として Space とそのキーを入力する
 // 離す前にほかのキーを押したら、文章を打っているとみなして Space とそのキーを先に入力する
 // 判定を保留しているキーがあるときは、次のキーを保留せず、保留していたキーを出したあとに普通に入力させる
-function pendingLayerKey({ key, events, condition }: LayerKey) {
-  return map(key, null, 'any')
+function pendingLayerKey({ key, events, conditions = [], optional }: LayerKey) {
+  return map(key, null, optional ?? 'any')
     // D を押したまま文章と判定したときに、D レイヤーを使えるようにする
     .to([setVar(pendingKey, pendingKeys.indexOf(key) + 1), setVar(layerUsed, 1), ...(key === 'd' ? recordDPressed : [])])
     .toAfterKeyUp([
@@ -125,7 +144,7 @@ function pendingLayerKey({ key, events, condition }: LayerKey) {
     .condition(
       ifVar(pendingKey, 0),
       ifVar(layerActive, 1),
-      ...onKeyboard(condition),
+      ...conditions,
       ifExpression(`system.now.milliseconds - ${pressedAt} < 125`),
     )
 }
@@ -134,7 +153,12 @@ function pendingLayerKey({ key, events, condition }: LayerKey) {
 export default rule('space-layer').manipulators([
   // 保留していたキーは、次のキーを押したときに toDelayedAction のキャンセルで入力される
   // Karabiner はキャンセルの処理も上のマニピュレーターから順に動かすので、一番上に置いて、次のキーより先に入力されるようにする
-  ...layerKeys.map(pendingLayerKey),
+  ...[...layerKeysWithCommand, ...layerKeys].map(pendingLayerKey),
+
+  // 右 Command を押したまま Space を素早く 2 回押したら、2 回目も Cmd+Space にする
+  map('spacebar', null, 'any')
+    .to('spacebar', 'right_command')
+    .condition(ifExpression(`system.now.milliseconds - ${tappedAt} < 200`), ...ifCommandSpaceSent),
 
   // Space をタップした直後にもう一度押したら、レイヤーにせず Space を連続で入力する
   map('spacebar', null, 'any')
@@ -162,10 +186,10 @@ export default rule('space-layer').manipulators([
     .to([...tapEvents, setVar(layerActive, 0), setVar(layerUsed, 1), { from_event: true }])
     .condition(ifVar(layerActive, 1), ifExpression(`system.now.milliseconds - ${pressedAt} < 125`)),
 
-  ...layerKeys.map(({ key, events, condition }) =>
-    map(key, null, 'any')
+  ...[...layerKeysWithCommand, ...layerKeys].map(({ key, events, conditions = [], optional }) =>
+    map(key, null, optional ?? 'any')
       .to([setVar(layerUsed, 1), ...events])
-      .condition(ifVar(layerActive, 1), ...onKeyboard(condition)),
+      .condition(ifVar(layerActive, 1), ...conditions),
   ),
 
   map({ any: 'key_code', modifiers: { optional: ['any'] } })

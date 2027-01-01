@@ -14,7 +14,7 @@ const manipulators = pipe(...stages)
 const modifierPattern = /^(left|right)_(command|control|option|shift)$/
 const covers = (a: string, b: string) => a === 'any' || a === b || b.replace(/^(left|right)_/, '') === a
 
-type Pressed = { manipulator?: BasicManipulator; at: number; alone: boolean; heldModifier?: string; outputKey?: string }
+type Pressed = { manipulator?: BasicManipulator; at: number; alone: boolean; heldModifiers?: string[]; outputKey?: string }
 type Step = [time: number, action: 'down' | 'up', key: string]
 
 // キーを押したり離したりした結果として出たキーを、出た順番に並べて返す。本物の修飾キーを押したままにしたときは「right_command を押す」のように書く
@@ -27,7 +27,7 @@ function simulate(steps: Step[], { app = 'com.apple.Terminal', until = 3000 } = 
   const delayedActions = new Map<BasicManipulator, { at: number }>()
   const outputs: string[] = []
 
-  const heldModifiers = () => [...pressed.values()].flatMap((p) => p.heldModifier ?? [])
+  const heldModifiers = () => [...pressed.values()].flatMap((p) => p.heldModifiers ?? [])
 
   const holds = (c: Condition): boolean => {
     const result = (() => {
@@ -73,8 +73,8 @@ function simulate(steps: Step[], { app = 'com.apple.Terminal', until = 3000 } = 
       }
       const key = 'from_event' in e ? fromKey : 'key_code' in e ? String(e.key_code) : JSON.stringify(e)
       if (owner && modifierPattern.test(key)) {
-        owner.heldModifier = key
-        outputs.push(`${key} を押す`)
+        owner.heldModifiers = [...((e as { modifiers?: string[] }).modifiers ?? []), key]
+        outputs.push(`${owner.heldModifiers.join('+')} を押す`)
       } else {
         press(key, (e.modifiers ?? []) as string[])
       }
@@ -135,7 +135,7 @@ function simulate(steps: Step[], { app = 'com.apple.Terminal', until = 3000 } = 
     } else {
       const current = pressed.get(key)!
       pressed.delete(key)
-      if (current.heldModifier) outputs.push(`${current.heldModifier} を離す`)
+      if (current.heldModifiers) outputs.push(`${current.heldModifiers.join('+')} を離す`)
       const m = current.manipulator
       if (!m) continue
       if (current.alone && now - current.at < (m.parameters?.['basic.to_if_alone_timeout_milliseconds'] ?? 1000)) {
@@ -220,6 +220,65 @@ const cases: { name: string; steps: Step[]; app?: string; expected: string[] }[]
     name: '右 Command を先に離すと、英数にしてから Space を入力する',
     steps: [[0, 'down', 'right_command'], [70, 'down', 'spacebar'], [100, 'up', 'right_command'], [150, 'up', 'spacebar']],
     expected: ['japanese_eisuu', 'spacebar'],
+  },
+  {
+    name: '右 Command を押したまま Space を素早く 2 回押すと、2 回とも Cmd+Space になる',
+    steps: [
+      [0, 'down', 'right_command'], [70, 'down', 'spacebar'], [120, 'up', 'spacebar'],
+      [200, 'down', 'spacebar'], [250, 'up', 'spacebar'], [400, 'up', 'right_command'],
+    ],
+    expected: ['right_command+spacebar', 'right_command+spacebar'],
+  },
+  {
+    name: 'Cmd+Space のあとに Shift を押しても、Command が付いたままになる',
+    steps: [
+      [0, 'down', 'right_command'], [70, 'down', 'spacebar'], [120, 'up', 'spacebar'],
+      [400, 'down', 'left_shift'], [450, 'up', 'left_shift'], [700, 'up', 'right_command'],
+    ],
+    expected: ['right_command+spacebar', 'right_command+left_shift を押す', 'right_command+left_shift を離す'],
+  },
+  {
+    name: 'Cmd+Space のあと、右 Command を離してから押した Shift には Command が付かない',
+    steps: [
+      [0, 'down', 'right_command'], [70, 'down', 'spacebar'], [120, 'up', 'spacebar'], [150, 'up', 'right_command'],
+      [200, 'down', 'left_shift'], [250, 'up', 'left_shift'],
+    ],
+    expected: ['right_command+spacebar', 'left_shift を押す', 'left_shift を離す'],
+  },
+  {
+    name: '右 Command なしで Space を素早く 2 回押すと、ただの Space が 2 回になる',
+    steps: [[0, 'down', 'spacebar'], [50, 'up', 'spacebar'], [130, 'down', 'spacebar'], [180, 'up', 'spacebar']],
+    expected: ['spacebar', 'spacebar'],
+  },
+  {
+    name: '右 Command のすぐあとに Space を押しても、レイヤーの矢印に Command が付く',
+    steps: [
+      [0, 'down', 'right_command'], [100, 'down', 'spacebar'], [400, 'down', 'd'], [460, 'up', 'd'], [600, 'up', 'spacebar'], [700, 'up', 'right_command'],
+    ],
+    expected: ['right_command+down_arrow'],
+  },
+  {
+    name: '右 Command、Space、レイヤーのキーを続けて素早く押しても、Command が付く',
+    steps: [
+      [0, 'down', 'right_command'], [100, 'down', 'spacebar'], [150, 'down', 'j'], [210, 'up', 'j'], [600, 'up', 'spacebar'], [700, 'up', 'right_command'],
+    ],
+    expected: ['right_command+2'],
+  },
+  {
+    name: '右 Command のすぐあとに Space を押しても、レイヤーの Cmd+↓ が Chrome のルールに渡る',
+    app: 'com.google.Chrome',
+    steps: [
+      [0, 'down', 'right_command'], [100, 'down', 'spacebar'], [400, 'down', 'd'], [460, 'up', 'd'], [600, 'up', 'spacebar'], [700, 'up', 'right_command'],
+    ],
+    expected: ['control+tab'],
+  },
+  {
+    name: '英数のあとに Space と d を素早く打ったときは、文章として入力する',
+    steps: [
+      [0, 'down', 'right_command'], [60, 'down', 'spacebar'], [110, 'down', 'd'],
+      [130, 'up', 'right_command'], [150, 'up', 'spacebar'], [190, 'up', 'd'],
+    ],
+    expected: ['japanese_eisuu', 'spacebar', 'd'],
   },
   {
     name: 'Tab を先に離すと Cmd+Tab になる',

@@ -17,6 +17,8 @@ const undecidedOrCommand = 'rcmd_layer'
 const usedWithOtherKey = 'rcmd_used'
 const realCommandHeld = 'rcmd_real'
 const pressedAt = 'rcmd_down_ms'
+// 右 Command を押している間に Cmd+Space を出したら 1 になる変数
+const commandSpaceSent = 'rcmd_space'
 
 // 右 Command と一緒に押したとき、先に離したほうで Command か文章かを決めるキー
 const targetKeys = [
@@ -46,7 +48,7 @@ const targetKeys = [
 ] as Array<FromKeyCode & ToKeyCode>
 
 // 左 Command も押しているときは、Command と一緒に押したことがはっきりしているので、判定せずにそのまま通す
-const allowedModifiers = ['shift', 'control', 'option', 'caps_lock', 'fn'] as const
+export const allowedModifiers = ['shift', 'control', 'option', 'caps_lock', 'fn'] as const
 
 const setVar = (name: string, value: number): ToEvent => ({ set_variable: { name, value } })
 const setNow = (name: string): ToEvent => ({ set_variable: { name, expression: 'system.now.milliseconds' } })
@@ -62,7 +64,25 @@ const ifReleased = { type: 'variable_if', name: undecidedOrCommand, value: 0 } a
 export const spaceOrCommandSpace: ToEvent[] = [
   withConditions(toKey('spacebar', 'right_command'), [ifHeld]),
   withConditions(setVar(usedWithOtherKey, 1), [ifHeld]),
+  withConditions(setVar(commandSpaceSent, 1), [ifHeld]),
   withConditions(toKey('spacebar'), [ifReleased]),
+]
+
+// 右 Command を押したまま Cmd+Space を出したあとかどうか。Space の連打を先に受ける space-layer からも使う
+// Karabiner は、出したキーに付けた Command を、次のキーを出すときまで離さない。次のキーにも Command を付ければ、Command を押したままにできる
+// 付けないと Command が離れて、Cmd+Space で開いた AltTab の一覧が閉じる
+export const ifCommandSpaceSent = [ifHeld, { type: 'variable_if', name: commandSpaceSent, value: 1 } as const]
+
+// 右 Command を押しているが、本物の Command はまだ押されていないときの条件。space-layer から使う
+export const ifCommandNotReal = [ifHeld, { type: 'variable_if', name: realCommandHeld, value: 0 } as const]
+
+// 右 Command をまだ押していれば Command を付けて出し、もう離していればそのまま出す。Space のレイヤーのキーを出す space-layer から使う
+export const withCommandWhileHeld = (events: ToEvent[]): ToEvent[] => [
+  withConditions(setVar(usedWithOtherKey, 1), [ifHeld]),
+  ...events.map((e) => withConditions(e, [ifReleased])),
+  ...events.map((e) =>
+    withConditions({ ...e, modifiers: [...[e.modifiers ?? []].flat(), 'right_command'] } as ToEvent, [ifHeld]),
+  ),
 ]
 
 const ifUnused = { type: 'variable_if', name: usedWithOtherKey, value: 0 } as const
@@ -116,6 +136,7 @@ export default rule('apple-keyboards-right-command-tap-to-eisuu', ifAppleKeyboar
       setVar(undecidedOrCommand, 1),
       setVar(usedWithOtherKey, 0),
       setVar(realCommandHeld, 0),
+      setVar(commandSpaceSent, 0),
       setNow(pressedAt),
     ])
     // クリックや、Cmd+Tab を押したまま選ぶ操作でも使えるように、本物の右 Command を押したままにする
@@ -131,6 +152,13 @@ export default rule('apple-keyboards-right-command-tap-to-eisuu', ifAppleKeyboar
       setVar(realCommandHeld, 0),
     ])
     .parameters({ 'basic.to_if_held_down_threshold_milliseconds': 200 }),
+
+  // Cmd+Space を出したあとに Shift を押しても、Command を離さない。AltTab の一覧で Shift を使えるようにするため
+  ...(['left_shift', 'right_shift'] as const).map((key) =>
+    map(key, null, 'any')
+      .to(key, 'right_command')
+      .condition(...ifCommandSpaceSent, ifVar(realCommandHeld, 0)),
+  ),
 
   // Tab は長押しで Option にするキー（apple-keyboards-tab-hold-to-option）なので、保留せずに、タップしたときだけ先に離したほうで決める
   map('tab', null, 'any')
