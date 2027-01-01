@@ -1,6 +1,6 @@
 # AI Chat Tab Send
 
-claude.ai、Gemini（gemini.google.com）、ChatGPT（chatgpt.com）の入力欄で、キーの役割を次のように変える Chrome 拡張機能。
+claude.ai、Gemini（gemini.google.com）、ChatGPT（chatgpt.com）、Muse（muse.ai）の入力欄で、キーの役割を次のように変える Chrome 拡張機能。
 
 | キー | 変更後の動き |
 | - | - |

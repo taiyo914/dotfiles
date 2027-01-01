@@ -1,4 +1,4 @@
-// claude.ai / Gemini / ChatGPT の入力欄で、Enter を改行（Shift + Enter）、Tab を送信（Enter）にする。
+// claude.ai / Gemini / ChatGPT / Muse の入力欄で、Enter を改行（Shift + Enter）、Tab を送信（Enter）にする。
 //
 // 押されたキーのイベントを止めて別のイベントを作り直すと、サイト側が「本物のキー入力ではない」と判断して無視することがある。
 // そこで、押されたキーのイベントはそのまま流し、サイトから見える key や shiftKey の値だけを書き換える。
