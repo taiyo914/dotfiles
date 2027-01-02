@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "AI Chat Shortcuts",
-  "version": "0.2.0",
-  "description": "claude.ai / Gemini / ChatGPT / Muse のショートカットをそろえる。Enter で改行し、Ctrl + N で新しいチャットを開く",
+  "version": "0.3.0",
+  "description": "claude.ai / Gemini / ChatGPT / Muse のショートカットをそろえる。Enter で改行し、Ctrl + N で新しいチャットを開き、Ctrl + Y で最新の回答をコピーする",
   "content_scripts": [
     {
       "matches": [
