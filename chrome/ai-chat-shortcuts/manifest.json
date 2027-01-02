@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "AI Chat Tab Send",
-  "version": "0.1.0",
-  "description": "claude.ai / Gemini / ChatGPT / Muse の入力欄で、Enter を改行、Tab を送信にする",
+  "name": "AI Chat Shortcuts",
+  "version": "0.2.0",
+  "description": "claude.ai / Gemini / ChatGPT / Muse のショートカットをそろえる。Enter で改行し、Ctrl + N で新しいチャットを開く",
   "content_scripts": [
     {
       "matches": [
