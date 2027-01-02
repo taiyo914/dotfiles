@@ -6,14 +6,7 @@
       "context": "Chat",
       "bindings": {
         "enter": "chat:newline",
-        "tab": "chat:submit",
         "ctrl+y": "command:copy"
-      }
-    },
-    {
-      "context": "Autocomplete",
-      "bindings": {
-        "shift+tab": "autocomplete:accept"
       }
     }
   ]
