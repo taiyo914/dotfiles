@@ -38,6 +38,8 @@ export default rule('ime-composing').manipulators([
     .to('delete_or_backspace', 'left_control')
     .toVar(imeComposing, 1)
     .condition(ifInputSource({ language: '^ja$' })),
+  // Esc で入力途中の文字を全部消したあとも 1 のまま残ると、LINE で Enter が改行ではなく送信になってしまうので、0 に戻す
+  map('escape', null, 'caps_lock').to('escape').toVar(imeComposing, 0),
 ])
 
 // 日本語の入力途中でないときだけ出すキーにする

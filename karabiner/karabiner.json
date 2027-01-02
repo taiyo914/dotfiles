@@ -149,11 +149,6 @@
                                         "name": "space_layer",
                                         "type": "variable_if",
                                         "value": 1
-                                    },
-                                    {
-                                        "name": "ime_composing",
-                                        "type": "variable_if",
-                                        "value": 1
                                     }
                                 ],
                                 "from": {
@@ -163,6 +158,7 @@
                                 "parameters": { "basic.to_if_alone_timeout_milliseconds": 200 },
                                 "to": [{ "key_code": "left_control" }],
                                 "to_if_alone": [
+                                    { "key_code": "escape" },
                                     {
                                         "set_variable": {
                                             "name": "ime_composing",
@@ -35733,84 +35729,6 @@
                                     {
                                         "expression": "system.now.milliseconds - space_down_ms < 125",
                                         "type": "expression_if"
-                                    },
-                                    {
-                                        "name": "ime_composing",
-                                        "type": "variable_if",
-                                        "value": 1
-                                    }
-                                ],
-                                "from": {
-                                    "key_code": "escape",
-                                    "modifiers": { "optional": ["caps_lock"] }
-                                },
-                                "to": [
-                                    { "key_code": "spacebar" },
-                                    {
-                                        "set_variable": {
-                                            "name": "space_layer",
-                                            "value": 0
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "space_used",
-                                            "value": 1
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "ime_composing",
-                                            "value": 0
-                                        }
-                                    }
-                                ],
-                                "type": "basic"
-                            },
-                            {
-                                "conditions": [
-                                    {
-                                        "name": "space_layer",
-                                        "type": "variable_if",
-                                        "value": 1
-                                    },
-                                    {
-                                        "expression": "system.now.milliseconds - space_down_ms < 125",
-                                        "type": "expression_if"
-                                    }
-                                ],
-                                "from": {
-                                    "key_code": "escape",
-                                    "modifiers": { "optional": ["any"] }
-                                },
-                                "to": [
-                                    { "key_code": "spacebar" },
-                                    {
-                                        "set_variable": {
-                                            "name": "space_layer",
-                                            "value": 0
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "space_used",
-                                            "value": 1
-                                        }
-                                    },
-                                    { "key_code": "escape" }
-                                ],
-                                "type": "basic"
-                            },
-                            {
-                                "conditions": [
-                                    {
-                                        "name": "space_layer",
-                                        "type": "variable_if",
-                                        "value": 1
-                                    },
-                                    {
-                                        "expression": "system.now.milliseconds - space_down_ms < 125",
-                                        "type": "expression_if"
                                     }
                                 ],
                                 "from": {
@@ -39076,6 +38994,80 @@
                                         }
                                     },
                                     { "key_code": "international3" }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "name": "space_layer",
+                                        "type": "variable_if",
+                                        "value": 1
+                                    },
+                                    {
+                                        "expression": "system.now.milliseconds - space_down_ms < 125",
+                                        "type": "expression_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "escape",
+                                    "modifiers": { "optional": ["caps_lock"] }
+                                },
+                                "to": [
+                                    { "key_code": "spacebar" },
+                                    {
+                                        "set_variable": {
+                                            "name": "space_layer",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "space_used",
+                                            "value": 1
+                                        }
+                                    },
+                                    { "key_code": "escape" },
+                                    {
+                                        "set_variable": {
+                                            "name": "ime_composing",
+                                            "value": 0
+                                        }
+                                    }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "name": "space_layer",
+                                        "type": "variable_if",
+                                        "value": 1
+                                    },
+                                    {
+                                        "expression": "system.now.milliseconds - space_down_ms < 125",
+                                        "type": "expression_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "escape",
+                                    "modifiers": { "optional": ["any"] }
+                                },
+                                "to": [
+                                    { "key_code": "spacebar" },
+                                    {
+                                        "set_variable": {
+                                            "name": "space_layer",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "space_used",
+                                            "value": 1
+                                        }
+                                    },
+                                    { "key_code": "escape" }
                                 ],
                                 "type": "basic"
                             },
@@ -45433,62 +45425,6 @@
                                         "name": "space_layer",
                                         "type": "variable_if",
                                         "value": 1
-                                    },
-                                    {
-                                        "name": "ime_composing",
-                                        "type": "variable_if",
-                                        "value": 1
-                                    }
-                                ],
-                                "from": {
-                                    "key_code": "escape",
-                                    "modifiers": { "optional": ["caps_lock"] }
-                                },
-                                "to": [
-                                    {
-                                        "set_variable": {
-                                            "name": "space_used",
-                                            "value": 1
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "ime_composing",
-                                            "value": 0
-                                        }
-                                    }
-                                ],
-                                "type": "basic"
-                            },
-                            {
-                                "conditions": [
-                                    {
-                                        "name": "space_layer",
-                                        "type": "variable_if",
-                                        "value": 1
-                                    }
-                                ],
-                                "from": {
-                                    "key_code": "escape",
-                                    "modifiers": { "optional": ["any"] }
-                                },
-                                "to": [
-                                    {
-                                        "set_variable": {
-                                            "name": "space_used",
-                                            "value": 1
-                                        }
-                                    },
-                                    { "key_code": "escape" }
-                                ],
-                                "type": "basic"
-                            },
-                            {
-                                "conditions": [
-                                    {
-                                        "name": "space_layer",
-                                        "type": "variable_if",
-                                        "value": 1
                                     }
                                 ],
                                 "from": {
@@ -46658,6 +46594,58 @@
                                         }
                                     },
                                     { "key_code": "international3" }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "name": "space_layer",
+                                        "type": "variable_if",
+                                        "value": 1
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "escape",
+                                    "modifiers": { "optional": ["caps_lock"] }
+                                },
+                                "to": [
+                                    {
+                                        "set_variable": {
+                                            "name": "space_used",
+                                            "value": 1
+                                        }
+                                    },
+                                    { "key_code": "escape" },
+                                    {
+                                        "set_variable": {
+                                            "name": "ime_composing",
+                                            "value": 0
+                                        }
+                                    }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "name": "space_layer",
+                                        "type": "variable_if",
+                                        "value": 1
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "escape",
+                                    "modifiers": { "optional": ["any"] }
+                                },
+                                "to": [
+                                    {
+                                        "set_variable": {
+                                            "name": "space_used",
+                                            "value": 1
+                                        }
+                                    },
+                                    { "key_code": "escape" }
                                 ],
                                 "type": "basic"
                             },
@@ -64581,116 +64569,6 @@
                                             }
                                         ],
                                         "type": "device_if"
-                                    },
-                                    {
-                                        "name": "ime_composing",
-                                        "type": "variable_if",
-                                        "value": 1
-                                    }
-                                ],
-                                "from": {
-                                    "key_code": "escape",
-                                    "modifiers": { "optional": ["caps_lock"] }
-                                },
-                                "to": [
-                                    { "key_code": "japanese_kana" },
-                                    {
-                                        "set_variable": {
-                                            "name": "ime_composing",
-                                            "value": 0
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "kana_layer",
-                                            "value": 0
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "kana_used",
-                                            "value": 1
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "ime_composing",
-                                            "value": 0
-                                        }
-                                    }
-                                ],
-                                "type": "basic"
-                            },
-                            {
-                                "conditions": [
-                                    {
-                                        "name": "kana_layer",
-                                        "type": "variable_if",
-                                        "value": 1
-                                    },
-                                    {
-                                        "expression": "system.now.milliseconds - kana_down_ms < 125",
-                                        "type": "expression_if"
-                                    },
-                                    {
-                                        "identifiers": [
-                                            { "is_built_in_keyboard": true },
-                                            {
-                                                "product_id": 666,
-                                                "vendor_id": 1452
-                                            }
-                                        ],
-                                        "type": "device_if"
-                                    }
-                                ],
-                                "from": {
-                                    "key_code": "escape",
-                                    "modifiers": { "optional": ["any"] }
-                                },
-                                "to": [
-                                    { "key_code": "japanese_kana" },
-                                    {
-                                        "set_variable": {
-                                            "name": "ime_composing",
-                                            "value": 0
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "kana_layer",
-                                            "value": 0
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "kana_used",
-                                            "value": 1
-                                        }
-                                    },
-                                    { "key_code": "escape" }
-                                ],
-                                "type": "basic"
-                            },
-                            {
-                                "conditions": [
-                                    {
-                                        "name": "kana_layer",
-                                        "type": "variable_if",
-                                        "value": 1
-                                    },
-                                    {
-                                        "expression": "system.now.milliseconds - kana_down_ms < 125",
-                                        "type": "expression_if"
-                                    },
-                                    {
-                                        "identifiers": [
-                                            { "is_built_in_keyboard": true },
-                                            {
-                                                "product_id": 666,
-                                                "vendor_id": 1452
-                                            }
-                                        ],
-                                        "type": "device_if"
                                     }
                                 ],
                                 "from": {
@@ -69260,6 +69138,112 @@
                                     }
                                 ],
                                 "from": {
+                                    "key_code": "escape",
+                                    "modifiers": { "optional": ["caps_lock"] }
+                                },
+                                "to": [
+                                    { "key_code": "japanese_kana" },
+                                    {
+                                        "set_variable": {
+                                            "name": "ime_composing",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "kana_layer",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "kana_used",
+                                            "value": 1
+                                        }
+                                    },
+                                    { "key_code": "escape" },
+                                    {
+                                        "set_variable": {
+                                            "name": "ime_composing",
+                                            "value": 0
+                                        }
+                                    }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "name": "kana_layer",
+                                        "type": "variable_if",
+                                        "value": 1
+                                    },
+                                    {
+                                        "expression": "system.now.milliseconds - kana_down_ms < 125",
+                                        "type": "expression_if"
+                                    },
+                                    {
+                                        "identifiers": [
+                                            { "is_built_in_keyboard": true },
+                                            {
+                                                "product_id": 666,
+                                                "vendor_id": 1452
+                                            }
+                                        ],
+                                        "type": "device_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "escape",
+                                    "modifiers": { "optional": ["any"] }
+                                },
+                                "to": [
+                                    { "key_code": "japanese_kana" },
+                                    {
+                                        "set_variable": {
+                                            "name": "ime_composing",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "kana_layer",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "kana_used",
+                                            "value": 1
+                                        }
+                                    },
+                                    { "key_code": "escape" }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "name": "kana_layer",
+                                        "type": "variable_if",
+                                        "value": 1
+                                    },
+                                    {
+                                        "expression": "system.now.milliseconds - kana_down_ms < 125",
+                                        "type": "expression_if"
+                                    },
+                                    {
+                                        "identifiers": [
+                                            { "is_built_in_keyboard": true },
+                                            {
+                                                "product_id": 666,
+                                                "vendor_id": 1452
+                                            }
+                                        ],
+                                        "type": "device_if"
+                                    }
+                                ],
+                                "from": {
                                     "any": "key_code",
                                     "modifiers": { "optional": ["any"] }
                                 },
@@ -72705,82 +72689,6 @@
                                             }
                                         ],
                                         "type": "device_if"
-                                    },
-                                    {
-                                        "name": "ime_composing",
-                                        "type": "variable_if",
-                                        "value": 1
-                                    }
-                                ],
-                                "from": {
-                                    "key_code": "escape",
-                                    "modifiers": { "optional": ["caps_lock"] }
-                                },
-                                "to": [
-                                    {
-                                        "set_variable": {
-                                            "name": "kana_used",
-                                            "value": 1
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "ime_composing",
-                                            "value": 0
-                                        }
-                                    }
-                                ],
-                                "type": "basic"
-                            },
-                            {
-                                "conditions": [
-                                    {
-                                        "name": "kana_layer",
-                                        "type": "variable_if",
-                                        "value": 1
-                                    },
-                                    {
-                                        "identifiers": [
-                                            { "is_built_in_keyboard": true },
-                                            {
-                                                "product_id": 666,
-                                                "vendor_id": 1452
-                                            }
-                                        ],
-                                        "type": "device_if"
-                                    }
-                                ],
-                                "from": {
-                                    "key_code": "escape",
-                                    "modifiers": { "optional": ["any"] }
-                                },
-                                "to": [
-                                    {
-                                        "set_variable": {
-                                            "name": "kana_used",
-                                            "value": 1
-                                        }
-                                    },
-                                    { "key_code": "escape" }
-                                ],
-                                "type": "basic"
-                            },
-                            {
-                                "conditions": [
-                                    {
-                                        "name": "kana_layer",
-                                        "type": "variable_if",
-                                        "value": 1
-                                    },
-                                    {
-                                        "identifiers": [
-                                            { "is_built_in_keyboard": true },
-                                            {
-                                                "product_id": 666,
-                                                "vendor_id": 1452
-                                            }
-                                        ],
-                                        "type": "device_if"
                                     }
                                 ],
                                 "from": {
@@ -74397,6 +74305,78 @@
                                         }
                                     },
                                     { "key_code": "international3" }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "name": "kana_layer",
+                                        "type": "variable_if",
+                                        "value": 1
+                                    },
+                                    {
+                                        "identifiers": [
+                                            { "is_built_in_keyboard": true },
+                                            {
+                                                "product_id": 666,
+                                                "vendor_id": 1452
+                                            }
+                                        ],
+                                        "type": "device_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "escape",
+                                    "modifiers": { "optional": ["caps_lock"] }
+                                },
+                                "to": [
+                                    {
+                                        "set_variable": {
+                                            "name": "kana_used",
+                                            "value": 1
+                                        }
+                                    },
+                                    { "key_code": "escape" },
+                                    {
+                                        "set_variable": {
+                                            "name": "ime_composing",
+                                            "value": 0
+                                        }
+                                    }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "name": "kana_layer",
+                                        "type": "variable_if",
+                                        "value": 1
+                                    },
+                                    {
+                                        "identifiers": [
+                                            { "is_built_in_keyboard": true },
+                                            {
+                                                "product_id": 666,
+                                                "vendor_id": 1452
+                                            }
+                                        ],
+                                        "type": "device_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "escape",
+                                    "modifiers": { "optional": ["any"] }
+                                },
+                                "to": [
+                                    {
+                                        "set_variable": {
+                                            "name": "kana_used",
+                                            "value": 1
+                                        }
+                                    },
+                                    { "key_code": "escape" }
                                 ],
                                 "type": "basic"
                             },
@@ -106505,11 +106485,6 @@
                                             }
                                         ],
                                         "type": "device_if"
-                                    },
-                                    {
-                                        "name": "ime_composing",
-                                        "type": "variable_if",
-                                        "value": 1
                                     }
                                 ],
                                 "from": {
@@ -106580,6 +106555,21 @@
                                             "name": "ime_composing",
                                             "value": 0
                                         }
+                                    },
+                                    {
+                                        "conditions": [
+                                            {
+                                                "name": "rcmd_pending_key",
+                                                "type": "variable_if",
+                                                "value": 54
+                                            },
+                                            {
+                                                "name": "rcmd_layer",
+                                                "type": "variable_if",
+                                                "value": 0
+                                            }
+                                        ],
+                                        "key_code": "escape"
                                     },
                                     {
                                         "conditions": [
@@ -106666,6 +106656,16 @@
                                                 "name": "ime_composing",
                                                 "value": 0
                                             }
+                                        },
+                                        {
+                                            "conditions": [
+                                                {
+                                                    "name": "rcmd_pending_key",
+                                                    "type": "variable_if",
+                                                    "value": 54
+                                                }
+                                            ],
+                                            "key_code": "escape"
                                         },
                                         {
                                             "conditions": [
@@ -123905,124 +123905,6 @@
                                             "^com\\.google\\.Chrome$"
                                         ],
                                         "type": "frontmost_application_if"
-                                    },
-                                    {
-                                        "name": "ime_composing",
-                                        "type": "variable_if",
-                                        "value": 1
-                                    }
-                                ],
-                                "from": {
-                                    "key_code": "escape",
-                                    "modifiers": { "mandatory": ["command"] }
-                                },
-                                "to": [
-                                    {
-                                        "key_code": "f13",
-                                        "modifiers": ["command", "control", "option", "shift"]
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "d_layer",
-                                            "value": 0
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "d_used",
-                                            "value": 1
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "ime_composing",
-                                            "value": 0
-                                        }
-                                    }
-                                ],
-                                "type": "basic"
-                            },
-                            {
-                                "conditions": [
-                                    {
-                                        "name": "d_layer",
-                                        "type": "variable_if",
-                                        "value": 1
-                                    },
-                                    {
-                                        "name": "d_used",
-                                        "type": "variable_if",
-                                        "value": 0
-                                    },
-                                    {
-                                        "identifiers": [
-                                            { "is_built_in_keyboard": true },
-                                            {
-                                                "product_id": 666,
-                                                "vendor_id": 1452
-                                            }
-                                        ],
-                                        "type": "device_if"
-                                    },
-                                    {
-                                        "bundle_identifiers": [
-                                            "^com\\.google\\.Chrome$"
-                                        ],
-                                        "type": "frontmost_application_if"
-                                    }
-                                ],
-                                "from": {
-                                    "key_code": "escape",
-                                    "modifiers": { "mandatory": ["command"] }
-                                },
-                                "to": [
-                                    {
-                                        "key_code": "f13",
-                                        "modifiers": ["command", "control", "option", "shift"]
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "d_layer",
-                                            "value": 0
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "d_used",
-                                            "value": 1
-                                        }
-                                    },
-                                    { "key_code": "escape" }
-                                ],
-                                "type": "basic"
-                            },
-                            {
-                                "conditions": [
-                                    {
-                                        "name": "d_layer",
-                                        "type": "variable_if",
-                                        "value": 1
-                                    },
-                                    {
-                                        "name": "d_used",
-                                        "type": "variable_if",
-                                        "value": 0
-                                    },
-                                    {
-                                        "identifiers": [
-                                            { "is_built_in_keyboard": true },
-                                            {
-                                                "product_id": 666,
-                                                "vendor_id": 1452
-                                            }
-                                        ],
-                                        "type": "device_if"
-                                    },
-                                    {
-                                        "bundle_identifiers": [
-                                            "^com\\.google\\.Chrome$"
-                                        ],
-                                        "type": "frontmost_application_if"
                                     }
                                 ],
                                 "from": {
@@ -128183,6 +128065,66 @@
                                         }
                                     },
                                     { "key_code": "international3" }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "name": "d_layer",
+                                        "type": "variable_if",
+                                        "value": 1
+                                    },
+                                    {
+                                        "name": "d_used",
+                                        "type": "variable_if",
+                                        "value": 0
+                                    },
+                                    {
+                                        "identifiers": [
+                                            { "is_built_in_keyboard": true },
+                                            {
+                                                "product_id": 666,
+                                                "vendor_id": 1452
+                                            }
+                                        ],
+                                        "type": "device_if"
+                                    },
+                                    {
+                                        "bundle_identifiers": [
+                                            "^com\\.google\\.Chrome$"
+                                        ],
+                                        "type": "frontmost_application_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "escape",
+                                    "modifiers": { "mandatory": ["command"] }
+                                },
+                                "to": [
+                                    {
+                                        "key_code": "f13",
+                                        "modifiers": ["command", "control", "option", "shift"]
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "d_layer",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "d_used",
+                                            "value": 1
+                                        }
+                                    },
+                                    { "key_code": "escape" },
+                                    {
+                                        "set_variable": {
+                                            "name": "ime_composing",
+                                            "value": 0
+                                        }
+                                    }
                                 ],
                                 "type": "basic"
                             },
@@ -128263,226 +128205,6 @@
                                         "type": "device_if"
                                     },
                                     {
-                                        "name": "ime_composing",
-                                        "type": "variable_if",
-                                        "value": 1
-                                    },
-                                    {
-                                        "input_sources": [{ "language": "^ja$" }],
-                                        "type": "input_source_if"
-                                    }
-                                ],
-                                "from": {
-                                    "key_code": "escape",
-                                    "modifiers": { "optional": ["caps_lock"] }
-                                },
-                                "to": [
-                                    { "key_code": "d" },
-                                    {
-                                        "set_variable": {
-                                            "name": "ime_composing",
-                                            "value": 1
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "d_layer",
-                                            "value": 0
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "d_used",
-                                            "value": 1
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "ime_composing",
-                                            "value": 0
-                                        }
-                                    }
-                                ],
-                                "type": "basic"
-                            },
-                            {
-                                "conditions": [
-                                    {
-                                        "name": "d_layer",
-                                        "type": "variable_if",
-                                        "value": 1
-                                    },
-                                    {
-                                        "name": "d_used",
-                                        "type": "variable_if",
-                                        "value": 0
-                                    },
-                                    {
-                                        "identifiers": [
-                                            { "is_built_in_keyboard": true },
-                                            {
-                                                "product_id": 666,
-                                                "vendor_id": 1452
-                                            }
-                                        ],
-                                        "type": "device_if"
-                                    },
-                                    {
-                                        "name": "ime_composing",
-                                        "type": "variable_if",
-                                        "value": 1
-                                    }
-                                ],
-                                "from": {
-                                    "key_code": "escape",
-                                    "modifiers": { "optional": ["caps_lock"] }
-                                },
-                                "to": [
-                                    { "key_code": "d" },
-                                    {
-                                        "set_variable": {
-                                            "name": "d_layer",
-                                            "value": 0
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "d_used",
-                                            "value": 1
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "ime_composing",
-                                            "value": 0
-                                        }
-                                    }
-                                ],
-                                "type": "basic"
-                            },
-                            {
-                                "conditions": [
-                                    {
-                                        "name": "d_layer",
-                                        "type": "variable_if",
-                                        "value": 1
-                                    },
-                                    {
-                                        "name": "d_used",
-                                        "type": "variable_if",
-                                        "value": 0
-                                    },
-                                    {
-                                        "identifiers": [
-                                            { "is_built_in_keyboard": true },
-                                            {
-                                                "product_id": 666,
-                                                "vendor_id": 1452
-                                            }
-                                        ],
-                                        "type": "device_if"
-                                    },
-                                    {
-                                        "input_sources": [{ "language": "^ja$" }],
-                                        "type": "input_source_if"
-                                    }
-                                ],
-                                "from": {
-                                    "key_code": "escape",
-                                    "modifiers": { "optional": ["shift", "caps_lock"] }
-                                },
-                                "to": [
-                                    { "key_code": "d" },
-                                    {
-                                        "set_variable": {
-                                            "name": "ime_composing",
-                                            "value": 1
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "d_layer",
-                                            "value": 0
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "d_used",
-                                            "value": 1
-                                        }
-                                    },
-                                    { "key_code": "escape" }
-                                ],
-                                "type": "basic"
-                            },
-                            {
-                                "conditions": [
-                                    {
-                                        "name": "d_layer",
-                                        "type": "variable_if",
-                                        "value": 1
-                                    },
-                                    {
-                                        "name": "d_used",
-                                        "type": "variable_if",
-                                        "value": 0
-                                    },
-                                    {
-                                        "identifiers": [
-                                            { "is_built_in_keyboard": true },
-                                            {
-                                                "product_id": 666,
-                                                "vendor_id": 1452
-                                            }
-                                        ],
-                                        "type": "device_if"
-                                    }
-                                ],
-                                "from": {
-                                    "key_code": "escape",
-                                    "modifiers": { "optional": ["any"] }
-                                },
-                                "to": [
-                                    { "key_code": "d" },
-                                    {
-                                        "set_variable": {
-                                            "name": "d_layer",
-                                            "value": 0
-                                        }
-                                    },
-                                    {
-                                        "set_variable": {
-                                            "name": "d_used",
-                                            "value": 1
-                                        }
-                                    },
-                                    { "key_code": "escape" }
-                                ],
-                                "type": "basic"
-                            },
-                            {
-                                "conditions": [
-                                    {
-                                        "name": "d_layer",
-                                        "type": "variable_if",
-                                        "value": 1
-                                    },
-                                    {
-                                        "name": "d_used",
-                                        "type": "variable_if",
-                                        "value": 0
-                                    },
-                                    {
-                                        "identifiers": [
-                                            { "is_built_in_keyboard": true },
-                                            {
-                                                "product_id": 666,
-                                                "vendor_id": 1452
-                                            }
-                                        ],
-                                        "type": "device_if"
-                                    },
-                                    {
                                         "input_sources": [{ "language": "^ja$" }],
                                         "type": "input_source_if"
                                     }
@@ -132279,6 +132001,218 @@
                                         }
                                     },
                                     { "key_code": "international3" }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "name": "d_layer",
+                                        "type": "variable_if",
+                                        "value": 1
+                                    },
+                                    {
+                                        "name": "d_used",
+                                        "type": "variable_if",
+                                        "value": 0
+                                    },
+                                    {
+                                        "identifiers": [
+                                            { "is_built_in_keyboard": true },
+                                            {
+                                                "product_id": 666,
+                                                "vendor_id": 1452
+                                            }
+                                        ],
+                                        "type": "device_if"
+                                    },
+                                    {
+                                        "input_sources": [{ "language": "^ja$" }],
+                                        "type": "input_source_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "escape",
+                                    "modifiers": { "optional": ["caps_lock"] }
+                                },
+                                "to": [
+                                    { "key_code": "d" },
+                                    {
+                                        "set_variable": {
+                                            "name": "ime_composing",
+                                            "value": 1
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "d_layer",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "d_used",
+                                            "value": 1
+                                        }
+                                    },
+                                    { "key_code": "escape" },
+                                    {
+                                        "set_variable": {
+                                            "name": "ime_composing",
+                                            "value": 0
+                                        }
+                                    }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "name": "d_layer",
+                                        "type": "variable_if",
+                                        "value": 1
+                                    },
+                                    {
+                                        "name": "d_used",
+                                        "type": "variable_if",
+                                        "value": 0
+                                    },
+                                    {
+                                        "identifiers": [
+                                            { "is_built_in_keyboard": true },
+                                            {
+                                                "product_id": 666,
+                                                "vendor_id": 1452
+                                            }
+                                        ],
+                                        "type": "device_if"
+                                    },
+                                    {
+                                        "input_sources": [{ "language": "^ja$" }],
+                                        "type": "input_source_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "escape",
+                                    "modifiers": { "optional": ["shift", "caps_lock"] }
+                                },
+                                "to": [
+                                    { "key_code": "d" },
+                                    {
+                                        "set_variable": {
+                                            "name": "ime_composing",
+                                            "value": 1
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "d_layer",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "d_used",
+                                            "value": 1
+                                        }
+                                    },
+                                    { "key_code": "escape" }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "name": "d_layer",
+                                        "type": "variable_if",
+                                        "value": 1
+                                    },
+                                    {
+                                        "name": "d_used",
+                                        "type": "variable_if",
+                                        "value": 0
+                                    },
+                                    {
+                                        "identifiers": [
+                                            { "is_built_in_keyboard": true },
+                                            {
+                                                "product_id": 666,
+                                                "vendor_id": 1452
+                                            }
+                                        ],
+                                        "type": "device_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "escape",
+                                    "modifiers": { "optional": ["caps_lock"] }
+                                },
+                                "to": [
+                                    { "key_code": "d" },
+                                    {
+                                        "set_variable": {
+                                            "name": "d_layer",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "d_used",
+                                            "value": 1
+                                        }
+                                    },
+                                    { "key_code": "escape" },
+                                    {
+                                        "set_variable": {
+                                            "name": "ime_composing",
+                                            "value": 0
+                                        }
+                                    }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "name": "d_layer",
+                                        "type": "variable_if",
+                                        "value": 1
+                                    },
+                                    {
+                                        "name": "d_used",
+                                        "type": "variable_if",
+                                        "value": 0
+                                    },
+                                    {
+                                        "identifiers": [
+                                            { "is_built_in_keyboard": true },
+                                            {
+                                                "product_id": 666,
+                                                "vendor_id": 1452
+                                            }
+                                        ],
+                                        "type": "device_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "escape",
+                                    "modifiers": { "optional": ["any"] }
+                                },
+                                "to": [
+                                    { "key_code": "d" },
+                                    {
+                                        "set_variable": {
+                                            "name": "d_layer",
+                                            "value": 0
+                                        }
+                                    },
+                                    {
+                                        "set_variable": {
+                                            "name": "d_used",
+                                            "value": 1
+                                        }
+                                    },
+                                    { "key_code": "escape" }
                                 ],
                                 "type": "basic"
                             },
@@ -132423,11 +132357,6 @@
                                             }
                                         ],
                                         "type": "device_if"
-                                    },
-                                    {
-                                        "name": "ime_composing",
-                                        "type": "variable_if",
-                                        "value": 1
                                     }
                                 ],
                                 "from": {
@@ -132437,6 +132366,7 @@
                                 "parameters": { "basic.to_if_alone_timeout_milliseconds": 200 },
                                 "to": [{ "key_code": "left_control" }],
                                 "to_if_alone": [
+                                    { "key_code": "escape" },
                                     {
                                         "set_variable": {
                                             "name": "ime_composing",
@@ -133641,33 +133571,6 @@
                         ]
                     },
                     {
-                        "description": "ime-disable-esc",
-                        "manipulators": [
-                            {
-                                "conditions": [
-                                    {
-                                        "name": "ime_composing",
-                                        "type": "variable_if",
-                                        "value": 1
-                                    }
-                                ],
-                                "from": {
-                                    "key_code": "escape",
-                                    "modifiers": { "optional": ["caps_lock"] }
-                                },
-                                "to": [
-                                    {
-                                        "set_variable": {
-                                            "name": "ime_composing",
-                                            "value": 0
-                                        }
-                                    }
-                                ],
-                                "type": "basic"
-                            }
-                        ]
-                    },
-                    {
                         "description": "ime-composing",
                         "manipulators": [
                             {
@@ -134841,6 +134744,22 @@
                                         "set_variable": {
                                             "name": "ime_composing",
                                             "value": 1
+                                        }
+                                    }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "from": {
+                                    "key_code": "escape",
+                                    "modifiers": { "optional": ["caps_lock"] }
+                                },
+                                "to": [
+                                    { "key_code": "escape" },
+                                    {
+                                        "set_variable": {
+                                            "name": "ime_composing",
+                                            "value": 0
                                         }
                                     }
                                 ],

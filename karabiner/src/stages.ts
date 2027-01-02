@@ -20,7 +20,6 @@ import chromeSplitWindow from './rules/chrome-split-window.ts'
 import chromeVerticalTabs from './rules/chrome-vertical-tabs.ts'
 import chromeZoomIn from './rules/chrome-zoom-in.ts'
 import imeComposing from './rules/ime-composing.ts'
-import imeDisableEsc from './rules/ime-disable-esc.ts'
 import lineEnterNewline from './rules/line-enter-newline.ts'
 import macbookKeyboardDisabled from './rules/macbook-keyboard-disabled.ts'
 import magicKeyboardDisabled from './rules/magic-keyboard-disabled.ts'
@@ -75,6 +74,5 @@ export const stages: Stage[] = [
     obsidianPreviousTab,
     lineEnterNewline,
   ],
-  imeDisableEsc,
   imeComposing,
 ]

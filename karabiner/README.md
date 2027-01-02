@@ -98,7 +98,6 @@ Karabiner-Elements は、あるルールが出したキーをほかのルール�
 | `line-enter-newline` | LINE で Enter → 改行、`Cmd+Enter` → 送信 |
 | `shift-backspace-to-delete` | `Shift+Backspace` → Delete forward |
 | `ime-composing` | 日本語の入力途中かどうかを変数 `ime_composing` に記録する |
-| `ime-disable-esc` | 日本語の入力途中に Esc を押しても文字が消えないようにする |
 
 ## 3. 各ルールの使い方
 
@@ -240,7 +239,7 @@ LINE で Enter を押すと改行し（`Shift+Enter` を送る）、`Cmd+Enter` 
 
 日本語の入力途中（`ime-composing` の変数 `ime_composing` が 1 のとき）の Enter は、変換の確定に使うので変えずにそのまま通す。
 
-注意: `ime_composing` は、マウスのクリックで確定したときなどに 1 のまま残ることがある（「3-17. `ime-disable-esc`」）。そのときに Enter を押すと、改行ではなく送信になる。
+注意: `ime_composing` は、マウスのクリックで確定したときや、Backspace や `Ctrl+G` で入力途中の文字を全部消したときなどに 1 のまま残る。そのときに Enter を押すと、改行ではなく送信になる。
 
 ### 3-7. 内蔵キーボードと Magic Keyboard の配列
 
@@ -329,6 +328,7 @@ MacBook のキーボードを掃除するときに、MacBook の内蔵キーボ�
 - 日本語入力でアルファベット・数字・記号を打つと 1 にする。`-` で打つ「ー」のように、数字や記号から入力を始めても入力途中になるため
 - 日本語入力で `Ctrl+Backspace`（確定した文字を変換の途中に戻すキー）を押すと 1 にする。戻した変換の候補を Space で選ぶときに、英数に切り替わって確定してしまわないようにするため
 - Enter・英数・かなキーを押すと 0 にする
+- Esc を押すと 0 にする。Esc で入力途中の文字を全部消したあとに LINE で Enter を押したとき、改行ではなく送信になるのを防ぐため。変換中の Esc はひらがなに戻るだけで、まだ入力途中だが、区別できないので同じように 0 にする
 
 ほかのルールが出したアルファベットや英数キーも見て記録するため、`src/stages.ts` の一番下の段に置く。
 
@@ -356,15 +356,7 @@ Chrome で新しいタブを開くときに、タブグループに入れるか�
 
 Karabiner は今のタブがタブグループに入っているかどうかを調べられないので、拡張機能 `chrome/new-tab-in-group` のショートカット（`Option+Shift+T` / `Option+Shift+Y`）を送り、タブを開く処理は拡張機能が行う。この拡張機能を読み込んでいないと、`Cmd+T` / `Cmd+Ctrl+T` で何も起きない。ショートカットは `chrome://extensions/shortcuts` で確かめられる。
 
-### 3-17. `ime-disable-esc`
-
-日本語の入力途中（`ime-composing` の変数 `ime_composing` が 1 のとき）に Esc を押しても、何も起きないようにする。IME が Esc で入力途中の文字をすべて消してしまうのを防ぐため。
-
-Esc を押すと `ime_composing` を 0 に戻すので、続けてもう一度 Esc を押すと、その Esc はそのまま出る。`ime_composing` は、マウスのクリックで確定したときや、Backspace で入力途中の文字を全部消したときなどに 1 のまま残る。そのときに Esc がずっと使えなくならないようにするため。
-
-`apple-keyboards-ctrl-tap-to-esc` で左 Ctrl をタップしたときの Esc も、このルールに渡る。
-
-### 3-18. `apple-keyboards-kana-symbol-layer`
+### 3-17. `apple-keyboards-kana-symbol-layer`
 
 かなキーを押しながらキーを押すと記号になる。CLine46（`~/keyboards/cline46/zmk-config/config/CLine46.keymap` の `layer_2`）の記号レイヤーと同じ位置にしている。内蔵キーボードと Magic Keyboard のみ適用。
 
@@ -395,7 +387,7 @@ Esc を押すと `ime_composing` を 0 に戻すので、続けてもう一度 E
 
 注意: 表にないキーを押したときは、そのキーをそのまま出す。
 
-### 3-19. `slack-arrow-channel-switch`
+### 3-18. `slack-arrow-channel-switch`
 
 Slack でサイドバーのチャンネルや DM を `Cmd+↓` / `Cmd+↑` で移る。herdr でスペースを移るキー（`Cmd+↓` / `Cmd+↑`）や `chrome-arrow-tab-switch` とそろえるため。Slack でのみ適用。
 
@@ -408,13 +400,13 @@ Space レイヤーの `Cmd+Space+D` / `Cmd+Space+E` でも同じようにチャ�
 
 注意: Slack のメッセージ入力欄での本来の `Cmd+↓` / `Cmd+↑`（文章の末尾 / 先頭にカーソルを移す）と、`Cmd+Shift+↓` / `Cmd+Shift+↑`（末尾 / 先頭まで選択する）は使えなくなる。
 
-### 3-20. `apple-keyboards-slash-hold-to-shift`
+### 3-19. `apple-keyboards-slash-hold-to-shift`
 
 右 Shift をタップすると `/` を入力する。200 ms 以上長押しするか、ほかのキーと一緒に押すと右 Shift になる。配列の付け替えで、右 Shift の位置に `/` を置いたため。内蔵キーボードと Magic Keyboard のみ適用。
 
 左 Shift を押しながらタップすると `\` になる（`apple-keyboards-shift-symbols`）。
 
-### 3-21. `apple-keyboards-eisuu-hold-to-command`
+### 3-20. `apple-keyboards-eisuu-hold-to-command`
 
 英数キーをタップすると英数に切り替える。200 ms 以上長押しするか、ほかのキーと一緒に押すと左 Command になる。
 
@@ -422,7 +414,7 @@ hold-preferredで、200 ms 以内でも他のキーと組み合わさったと�
 
 内蔵キーボードと Magic Keyboard のみ適用。
 
-### 3-22. `apple-keyboards-right-command-tap-to-eisuu`
+### 3-21. `apple-keyboards-right-command-tap-to-eisuu`
 
 右 Command をタップすると英数に切り替え、200 ms 以上長押しすると右 Command になる。内蔵キーボードと Magic Keyboard のみ適用。
 
@@ -447,7 +439,7 @@ Space と Tab も、先に離したほうで決める。
 
 `d` を離す前に右 Command を押したときは、`d` を先に入力してから英数に切り替える。
 
-### 3-23. `apple-keyboards-colon-first`
+### 3-22. `apple-keyboards-colon-first`
 
 記号レイヤー（`apple-keyboards-kana-symbol-layer`）の `C` で出す `;` を、文字を打つときだけ `:` を先にする。Cmd・Ctrl・Option と一緒に押したときは US 配列の `;` のキーのまま送るので、ショートカットはアプリの説明どおりのキーで使える。内蔵キーボードと Magic Keyboard のみ適用。
 
@@ -460,11 +452,11 @@ Space と Tab も、先に離したほうで決める。
 
 記号レイヤーが出した `;` を受けるために、`src/stages.ts` の 2 段目に置く。
 
-### 3-24. `apple-keyboards-ctrl-tap-to-esc`
+### 3-23. `apple-keyboards-ctrl-tap-to-esc`
 
 左 Ctrl（A の左のキー）をタップで Esc にする。200 ms 以上長押しするか、ほかのキーと一緒に押すと Ctrl になる。内蔵キーボードと Magic Keyboard のみ適用。
 
-### 3-25. `apple-keyboards-center-macros`
+### 3-24. `apple-keyboards-center-macros`
 
 アルファベットの真ん中にある 6 つのキーを、画面の明るさ・スクリーンショット・音量のキーにする。内蔵キーボードと Magic Keyboard のみ適用。
 
@@ -482,7 +474,7 @@ Space と Tab も、先に離したほうで決める。
 
 配列の付け替え（「3-7. 内蔵キーボードと Magic Keyboard の配列」）で、これらのキーをいったん F15〜F20 にしてから、このルールで送るキーに変える。右手のアルファベットを 2 つ右にずらしているので、たとえば JIS の `H` のキーをルールで直接受けると、`H` が出るキー（JIS の `K`）と区別できないため。
 
-### 3-26. `apple-keyboards-shift-symbols`
+### 3-25. `apple-keyboards-shift-symbols`
 
 Shift と一緒に押したときの `,` `.` `/` の記号を変える。内蔵キーボードと Magic Keyboard のみ適用。
 
@@ -500,25 +492,25 @@ Cmd などと一緒に押したとき（たとえば `Cmd+Shift+.`）は変え�
 
 注意: Space や かなキーを押している間に押したときは変わらない。Space レイヤーや記号レイヤーが先にキーを受け取るため。
 
-### 3-27. `chrome-vertical-tabs`
+### 3-26. `chrome-vertical-tabs`
 
 Chrome で `Cmd+B` を押すと、縦のタブバーの表示を切り替える（Chrome の切り替えのキー `Cmd+Shift+L` を送る）。Chrome でのみ適用。
 
 注意: Chrome の中のページで `Cmd+B` を使う操作（Google ドキュメントや Gmail の太字など）は使えなくなる。
 
-### 3-28. `chrome-new-tab-group`
+### 3-27. `chrome-new-tab-group`
 
 Chrome で `Cmd+N` を押すと、新しいウィンドウの代わりに新しいタブグループを作る（Chrome のタブグループを作るキー `Cmd+Ctrl+P` を送る）。Chrome のウィンドウは増やさず、タブグループで分けて使うため。Chrome でのみ適用。
 
 新しいウィンドウを開きたいときは、メニューの「ファイル」→「新規ウィンドウ」を使う。左右に並べたいときは `chrome-split-window` の `Cmd+D` を使う。
 
-### 3-29. `chrome-home`
+### 3-28. `chrome-home`
 
 Chrome で `Cmd+H` を押すと、今のタブでホームページを開く（Chrome のホームページを開くキー `Cmd+Shift+H` を送る）。Chrome でのみ適用。
 
 注意: Chrome を `Cmd+H` で隠す（macOS の「Google Chrome を隠す」）ことはできなくなる。
 
-### 3-30. `apple-keyboards-enter-hold-to-option`
+### 3-29. `apple-keyboards-enter-hold-to-option`
 
 Enter をタップすると Enter を入力する。200 ms 以上長押しするか、ほかのキーと一緒に押すと右 Option になる。
 
