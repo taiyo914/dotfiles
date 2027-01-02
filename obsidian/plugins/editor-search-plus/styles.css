@@ -10,6 +10,17 @@
   box-shadow: 0 0 0 1px var(--color-orange);
 }
 
+/* callout や表など、表示用の HTML の中の一致。色は上の 2 つと揃える。
+   ::highlight() では角丸と枠線を使えないので、今いる 1 件は下線を付ける */
+::highlight(esp-match) {
+  background-color: rgba(var(--color-yellow-rgb), 0.35);
+}
+
+::highlight(esp-match-current) {
+  background-color: rgba(var(--color-orange-rgb), 0.6);
+  text-decoration: underline 2px var(--color-orange);
+}
+
 /* 正規表現が ON のときのボタン */
 .document-search-button.esp-regex-button.is-active {
   color: var(--text-on-accent);
