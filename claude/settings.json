@@ -92,8 +92,8 @@
       }
     ]
   },
-  "enableArtifact": false,
   "disableAgentView": true,
+  "enableArtifact": false,
   "statusLine": {
     "type": "command",
     "command": "~/.claude/scripts/statusline.sh",
@@ -102,15 +102,21 @@
   "enabledPlugins": {
     "ruby-lsp@claude-plugins-official": true
   },
+  "language": "Japanese",
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "high"
+    }
+  },
   "tui": "fullscreen",
   "skipWorkflowUsageWarning": true,
   "theme": "auto",
   "preferredNotifChannel": "notifications_disabled",
   "skipAutoPermissionPrompt": true,
   "notifications": "notifications_disabled",
-  "modelSettings": {
-    "claude-opus-5-5": {
-      "effortLevel": "high"
-    }
+  "voiceEnabled": true,
+  "voice": {
+    "enabled": true,
+    "mode": "tap"
   }
 }
